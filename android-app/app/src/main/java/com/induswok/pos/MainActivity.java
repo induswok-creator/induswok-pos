@@ -346,6 +346,16 @@ public class MainActivity extends Activity {
             } catch (Throwable t) { toastOnUi("service not running: " + t.getMessage()); return false; }
         }
 
+        /** Stop the background order siren when staff accepts/mutes an order in POS. */
+        @JavascriptInterface public boolean stopOrderAlert() {
+            try {
+                Intent i = new Intent(MainActivity.this, OrderNotifyService.class);
+                i.setAction(OrderNotifyService.ACTION_STOP_SIREN);
+                startService(i);
+                return true;
+            } catch (Throwable t) { return false; }
+        }
+
         /** Diagnostics line for the POS help screen. */
         @JavascriptInterface public String alertStatus() {
             String notif;

@@ -6,7 +6,7 @@
 <title>Indus Wok — Restaurant POS</title>
 <link rel="icon" type="image/png" href="favicon.png">
 <meta name="theme-color" content="#b91327">
-<meta name="app-version" content="15.1.1">
+<meta name="app-version" content="15.3.0">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -311,6 +311,11 @@
     <div id="bootSyncStatus" style="font-size:11px;min-height:18px;margin-top:6px;font-weight:700;color:#8a6d00"></div>
     <div id="loginErr" style="color:#b91327;font-size:12px;min-height:18px;margin-top:6px;font-weight:700"></div>
     <button id="offlineContinueBtn" class="btn-ghost" style="display:none;width:100%;margin-top:8px;font-size:12px" onclick="continueOffline()">Continue offline on this device</button>
+    <div style="margin-top:10px;padding-top:10px;border-top:1px dashed var(--line);font-size:11px;color:var(--muted);display:flex;justify-content:center;gap:8px;flex-wrap:wrap">
+      <a href="customer-order.html" target="_blank" style="color:var(--red);font-weight:700;text-decoration:none">📱 Customer Order Page ↗</a>
+      <span>·</span>
+      <a href="#" onclick="copyCustomerOrderUrl('delivery');return false" style="color:#555;font-weight:700;text-decoration:none">📋 Copy Order Link</a>
+    </div>
   </div>
 </div>
 
@@ -368,13 +373,16 @@
 
     <!-- KDS -->
     <section class="page" id="page-kds">
-      <div class="row" style="align-items:center;margin-bottom:6px">
+      <div class="row" style="align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px">
         <h2 style="margin:0">🍳 Kitchen Display (KDS)</h2>
+        <span class="pill" style="background:#e8fff1;color:#138a4a;font-size:11px;font-weight:700">🔊 Press to Read Out Mode (No Waiter Interference)</span>
         <div class="grow"></div>
+        <button class="btn-primary" onclick="readAllActiveKots()">🔊 Read All Active KOTs</button>
+        <button class="btn-ghost" onclick="stopKotSpeech()">🔇 Stop Voice</button>
         <button class="btn-ghost" onclick="renderKDS()">🔄 Refresh</button>
         <button class="btn-ghost" onclick="clearDoneKOTs()">🧹 Clear Done</button>
       </div>
-      <div id="kdsGrid" class="tables-grid" style="grid-template-columns:repeat(auto-fill,minmax(220px,1fr))"></div>
+      <div id="kdsGrid" class="tables-grid" style="grid-template-columns:repeat(auto-fill,minmax(250px,1fr))"></div>
     </section>
 
     <!-- ===== PRINT STATION ===== -->
@@ -461,33 +469,77 @@
 
     <!-- ===== MENU ===== -->
     <section class="page" id="page-menu">
-      <h2>🍽️ Menu Management</h2>
+      <div class="row" style="align-items:center;margin-bottom:10px;flex-wrap:wrap">
+        <h2 style="margin:0">🍽️ Menu &amp; Stock Manager</h2>
+        <div class="grow"></div>
+        <span id="menuStockSummary" class="pill" style="background:#e8fff1;color:#138a4a;font-size:12px;font-weight:800"></span>
+      </div>
+
+      <!-- Customer Online Order URL Card -->
+      <div class="card" style="margin-bottom:14px;border-left:4px solid var(--red);background:linear-gradient(135deg,#fff8f5,#fff)">
+        <div class="row" style="align-items:center;flex-wrap:wrap;gap:10px">
+          <div style="flex:1;min-width:240px">
+            <h3 style="margin:0 0 4px;color:var(--red-d)">📱 Customer Online Order URL (Live Menu &amp; Order Tracking)</h3>
+            <p class="muted" style="font-size:12px;margin:0">Any dish you add, remove, or mark <b>Out of Stock</b> here updates on the Customer Order page in real time.</p>
+          </div>
+          <div class="row" style="gap:6px;flex-wrap:wrap">
+            <button class="btn-primary" onclick="copyCustomerOrderUrl('delivery')">📋 Copy Delivery Link</button>
+            <button class="btn-ghost" onclick="copyCustomerOrderUrl('takeaway')">🛍️ Copy Takeaway Link</button>
+            <button class="btn-ok" onclick="shareCustomerOrderWhatsApp()">💬 Share on WhatsApp</button>
+            <a id="menuOpenCustUrl" href="customer-order.html" target="_blank" class="btn-ghost" style="text-decoration:none;display:inline-flex;align-items:center">🌐 Open Customer Page ↗</a>
+          </div>
+        </div>
+        <div class="row" style="margin-top:8px;gap:8px;align-items:center;flex-wrap:wrap">
+          <input id="menuCustOrderUrlInput" readonly style="flex:1;min-width:220px;font-size:12px;background:#fff;color:#333;font-family:monospace" value="https://induswok-pos.induswok.workers.dev/customer-order.html" onclick="this.select()">
+          <a href="menu-editor.html" target="_blank" class="btn-ghost" style="font-size:12px;text-decoration:none">⚡ Standalone Menu Editor ↗</a>
+        </div>
+      </div>
+
       <div class="grid2">
         <div class="card">
-          <h3>⬆️ Auto-Add Menu (Excel / CSV / Photo)</h3>
+          <h3>➕ Add New Dish / Edit Dish</h3>
+          <div class="field"><label>Dish Name *</label><input id="miName" placeholder="e.g. Chicken Burnt Garlic Noodles"></div>
+          <div class="row">
+            <div class="grow field"><label>Category</label><input id="miCat" list="catList" placeholder="e.g. Noodles / Starters"><datalist id="catList"></datalist></div>
+            <div class="grow field"><label>Subcategory</label><input id="miSub" list="subList" placeholder="e.g. Veg / Chicken / Paneer"><datalist id="subList"></datalist></div>
+          </div>
+          <div class="row">
+            <div class="grow field"><label>Full Price ₹ *</label><input id="miFull" type="number" placeholder="220"></div>
+            <div class="grow field"><label>Half Price ₹ (optional)</label><input id="miHalf" type="number" placeholder="140"></div>
+            <div class="grow field"><label>Type</label><select id="miVeg"><option value="veg">🟢 Veg</option><option value="nonveg">🔴 Non-veg</option></select></div>
+          </div>
+          <div class="row" style="margin-bottom:10px;align-items:center">
+            <label style="display:flex;align-items:center;gap:6px;font-size:12px;cursor:pointer"><input type="checkbox" id="miQrHalf" style="width:auto"> Allow Half portion on Customer QR Menu</label>
+          </div>
+          <div class="row" style="gap:8px">
+            <button class="btn-primary grow" onclick="saveMenuItem()">💾 Save Dish</button>
+            <button class="btn-ghost" onclick="cancelMenuEdit()">Clear Form</button>
+          </div>
+        </div>
+        <div class="card">
+          <h3>⬆️ Bulk Import Menu (Excel / CSV / Photo)</h3>
           <p class="muted" style="font-size:12px;margin-top:0">Upload an Excel/CSV with columns: <b>Category, Subcategory, Item, Full, Half, Veg</b>. Or upload a menu <b>photo</b> — AI reads it and you confirm before adding.</p>
           <div class="field"><label>📊 Excel / CSV file</label><input type="file" id="excelInput" accept=".xlsx,.xls,.csv"></div>
           <div class="field"><label>🖼️ Menu photo (needs AI key in Settings)</label><input type="file" id="photoInput" accept="image/*"></div>
-          <button class="btn-ghost" onclick="downloadTemplate()">⬇️ Download Excel Template</button>
-        </div>
-        <div class="card">
-          <h3>➕ Add / Edit Item</h3>
-          <div class="field"><label>Item Name</label><input id="miName"></div>
-          <div class="row">
-            <div class="grow field"><label>Category</label><input id="miCat" list="catList"><datalist id="catList"></datalist></div>
-            <div class="grow field"><label>Subcategory</label><input id="miSub" list="subList" placeholder="e.g. Veg / Non-veg / Paneer / Prawn"><datalist id="subList"></datalist></div>
+          <div class="row" style="gap:8px;flex-wrap:wrap">
+            <button class="btn-ghost" onclick="downloadTemplate()">⬇️ Download Excel Template</button>
+            <button class="btn-primary" onclick="pushMenuToAll()">☁️ Push Menu to All Devices</button>
           </div>
-          <div class="row">
-            <div class="grow field"><label>Full Price ₹</label><input id="miFull" type="number"></div>
-            <div class="grow field"><label>Half Price ₹ (optional)</label><input id="miHalf" type="number"></div>
-            <div class="grow field"><label>Type</label><select id="miVeg"><option value="veg">Veg</option><option value="nonveg">Non-veg</option></select></div>
-          </div>
-          <button class="btn-primary" onclick="saveMenuItem()">💾 Save Item</button>
         </div>
       </div>
       <div class="card" style="margin-top:14px">
-        <div class="row" style="align-items:center"><h3 style="margin:0">📋 Menu Items (<span id="menuCount">0</span>)</h3><div class="grow"></div><input id="menuMgrSearch" placeholder="Search..." style="max-width:200px"><button class="btn-warn" onclick="clearAllMenu()">🗑️ Clear All</button></div>
-        <div class="scroll" style="margin-top:8px"><table id="menuTable"><thead><tr><th>Item</th><th>Category</th><th>Sub</th><th>Full</th><th>Half</th><th>Type</th><th>Stock</th><th></th></tr></thead><tbody></tbody></table></div>
+        <div class="row" style="align-items:center;flex-wrap:wrap;gap:8px">
+          <h3 style="margin:0">📋 Dishes (<span id="menuCount">0</span>)</h3>
+          <div class="row" style="gap:4px">
+            <button class="btn-ghost" id="mfAll" onclick="setMenuStockFilter('all')" style="padding:5px 10px;font-size:12px">All</button>
+            <button class="btn-ghost" id="mfIn" onclick="setMenuStockFilter('in')" style="padding:5px 10px;font-size:12px;color:#138a4a">🟢 In Stock</button>
+            <button class="btn-ghost" id="mfOut" onclick="setMenuStockFilter('out')" style="padding:5px 10px;font-size:12px;color:#d93025">🚫 Out of Stock</button>
+          </div>
+          <div class="grow"></div>
+          <input id="menuMgrSearch" placeholder="🔍 Search dish or category..." style="max-width:220px">
+          <button class="btn-warn" id="clearAllMenuBtn" onclick="clearAllMenu()">🗑️ Clear All</button>
+        </div>
+        <div class="scroll" style="margin-top:8px"><table id="menuTable"><thead><tr><th>Dish</th><th>Category</th><th>Sub</th><th>Full</th><th>Half</th><th>Type</th><th>QR Half</th><th>Stock (Tap to Toggle)</th><th>Actions</th></tr></thead><tbody></tbody></table></div>
       </div>
     </section>
 
@@ -1040,7 +1092,7 @@
             <div class="field"><input id="setFirebaseApiKey" placeholder="Firebase API Key (e.g. AIza...)" style="margin-bottom:6px"></div>
             <div class="field"><input id="setFirebaseProjectId" placeholder="Firebase Project ID (e.g. my-pos-1234)" style="margin-bottom:6px"></div>
             <div class="field"><input id="setFirebaseAppId" placeholder="Firebase App ID (optional, e.g. 1:123456:web:abc...)" style="margin-bottom:6px"></div>
-            <div class="field"><input id="setFirebaseDocPath" placeholder="Firestore doc path (default: pos/default)" style="margin-bottom:6px"></div>
+            <div class="field"><input id="setFirebaseDocPath" placeholder="Firestore doc path (default: pos/induswok-default)" style="margin-bottom:6px"></div>
             <div class="row"><button class="btn-primary" onclick="saveFirebase()">💾 Save & Connect</button></div>
             <div id="syncDiag" style="display:none;margin-top:8px;padding:10px;border-radius:8px;background:#fff;border:1px solid var(--line);font-size:12px;line-height:1.5"></div>
             <div class="row" style="margin-top:8px;align-items:center">
@@ -1063,7 +1115,7 @@
         <div class="row" style="margin-bottom:8px">
           <input id="uName" placeholder="Username" style="max-width:160px">
           <input id="uPin" placeholder="4-digit PIN" maxlength="4" style="max-width:120px">
-          <select id="uRole" style="max-width:140px"><option>Owner</option><option>Manager</option><option>Cashier</option><option>Waiter</option><option>Partner</option></select>
+          <select id="uRole" style="max-width:150px"><option>Owner</option><option>Manager</option><option>Cashier</option><option>Waiter</option><option value="Kitchen">Kitchen Staff</option><option value="MenuManager">Menu Manager</option><option>Partner</option></select>
           <button class="btn-primary" onclick="addUser()">➕ Add User</button>
         </div>
         <div class="scroll"><table id="usersTable"><thead><tr><th>User</th><th>Role</th><th>PIN</th><th></th></tr></thead><tbody></tbody></table></div>
@@ -1109,7 +1161,7 @@ const LS='induswok_pos_v1';
 // not a security boundary; protect Firestore and rotate this value before use.
 const DEV_SECRET_PIN='8746';
 const MENU_VERSION=3; // kept for legacy data; no longer triggers any auto-replace
-const APP_VERSION='15.2.9'; // v15.2.9: added fast standalone menu-editor.html (add/edit menu without loading full POS)
+const APP_VERSION='15.3.0'; // v15.3.0: Firestore sync reliability overhaul — REST fallback, conflict re-push, WebChannel long-polling, empty-doc auto-init, deletion tombstones & clock-skew protection
 // v14: hardcoded defaults of the OLD Firebase project — scrubbed from saved data so
 // upgraded devices can't silently reconnect to the retired database.
 const OLD_FB_DEFAULTS={firebaseApiKey:'AIzaSyBHYkp_aqgewS7MUy2cfk3r98aXEftlcsM',firebaseProjectId:'induswokpos',firebaseAppId:'1:761865480325:web:2ff33ec8a2e00dd057e1ec'};
@@ -1192,6 +1244,28 @@ function pruneCartTombstones(){
   Object.keys(DB.cartTombstones).forEach(k=>{if(cartTombstoneTs(DB.cartTombstones[k])<cut)delete DB.cartTombstones[k];});
 }
 
+// v15.3: synced record-deletion tombstones so deleting an expense, vendor, customer,
+// table, inventory item, recipe, payment, or KOT is never resurrected when a pull
+// lands before push completes.
+const RECORD_TOMBSTONE_RETENTION_MS=30*24*3600000;
+function _recTombTs(v){ return +(v&&(v.ts||v))||0; }
+function ensureDeletedRecordsMap(d){ if(!d.deletedRecords||typeof d.deletedRecords!=='object'||Array.isArray(d.deletedRecords))d.deletedRecords={}; return d.deletedRecords; }
+function addDeletedRecordTombstone(id){
+  id=String(id||'').trim(); if(!id||!DB)return;
+  try{ const map=ensureDeletedRecordsMap(DB), ts=Date.now(); if(ts>=_recTombTs(map[id]))map[id]={ts,by:DEVICE_ID}; }catch(e){}
+}
+function isDeletedRecord(id){
+  id=String(id||'').trim(); if(!id)return false;
+  try{ const map=(DB&&DB.deletedRecords)||{}; return !!map[id]; }catch(e){ return false; }
+}
+function pruneRecordTombstones(){
+  try{
+    if(!DB||!DB.deletedRecords)return;
+    const cut=Date.now()-RECORD_TOMBSTONE_RETENTION_MS;
+    Object.keys(DB.deletedRecords).forEach(k=>{ if(_recTombTs(DB.deletedRecords[k])<cut)delete DB.deletedRecords[k]; });
+  }catch(e){}
+}
+
 function getLocalPrinterSettings(){
   try{ const j=JSON.parse(localStorage.getItem(PRINTER_LOCAL_KEY)||'null'); return j||null; }catch(e){ return null; }
 }
@@ -1249,14 +1323,26 @@ function renderHeaderLic(){/* license banner removed */}
 /* ---------- DB ---------- */
 let DB=load();
 if(!DB._meta)DB._meta={settingsAt:0,menuAt:0,usersAt:0};
-// v14: edit timestamps for singleton blobs (settings/menu/users) — sync LWW anchors
-function markMeta(k){ if(!DB._meta)DB._meta={settingsAt:0,menuAt:0,usersAt:0}; DB._meta[k]=Date.now(); }
+// v14/v15.3: edit timestamps for singleton blobs (settings/menu/users) — monotonic & clock-skew safe
+function markMeta(k){ if(!DB._meta)DB._meta={settingsAt:0,menuAt:0,usersAt:0}; DB._meta[k]=Math.max(Date.now(),(+DB._meta[k]||0)+1); }
 window.DB = DB;
 function ensurePartnerUser(d){
   if(!d.users)d.users=[];
-  let p=d.users.find(u=>String(u.name||'').toLowerCase()==='partner');
-  if(p){ p.name='Partner'; p.role='Partner'; if(!p.pin)p.pin='4444'; }
+  let p=d.users.find(u=>String(u.name||'').toLowerCase()==='partner'||u.role==='Partner');
+  if(p){ p.name=p.name||'Partner'; p.role='Partner'; if(!p.pin)p.pin='4444'; }
   else d.users.push({name:'Partner',pin:'4444',role:'Partner'});
+}
+function ensureKitchenUser(d){
+  if(!d.users)d.users=[];
+  let k=d.users.find(u=>u.role==='Kitchen'||String(u.name||'').toLowerCase()==='kitchen');
+  if(k){ k.name=k.name||'Kitchen'; k.role='Kitchen'; if(!k.pin)k.pin='5555'; }
+  else d.users.push({name:'Kitchen',pin:'5555',role:'Kitchen'});
+}
+function ensureMenuManagerUser(d){
+  if(!d.users)d.users=[];
+  let m=d.users.find(u=>u.role==='MenuManager'||String(u.name||'').toLowerCase()==='menu mgr'||String(u.name||'').toLowerCase()==='menu manager');
+  if(m){ m.name=m.name||'Menu Mgr'; m.role='MenuManager'; if(!m.pin)m.pin='6666'; }
+  else d.users.push({name:'Menu Mgr',pin:'6666',role:'MenuManager'});
 }
 function ensureDeveloperUser(d){
   if(!d.users)d.users=[];
@@ -1264,7 +1350,7 @@ function ensureDeveloperUser(d){
   if(u){ u.name='Developer'; u.role='Developer'; if(u.pin===undefined)u.pin=DEV_SECRET_PIN; u.hidden=true; }
   else d.users.push({name:'Developer',pin:DEV_SECRET_PIN,role:'Developer',hidden:true});
 }
-function ensureSystemUsers(d){ensurePartnerUser(d);ensureDeveloperUser(d);}
+function ensureSystemUsers(d){ensurePartnerUser(d);ensureKitchenUser(d);ensureMenuManagerUser(d);ensureDeveloperUser(d);}
 // Owner and Developer can use correction/audit tools. The shortcut below is
 // retained for compatibility, but real authorization must come from Firestore
 // rules/Firebase Auth rather than this client-side code.
@@ -1289,24 +1375,27 @@ function load(){
     // v14: never auto-inject a Firebase project. Scrub the old hardcoded project so
     // upgraded devices stop syncing into the retired database.
     Object.keys(OLD_FB_DEFAULTS).forEach(k=>{ if(d.settings[k]===OLD_FB_DEFAULTS[k]) d.settings[k]=''; });
-    if(d.settings.firebaseDocPath===undefined)d.settings.firebaseDocPath='pos/induswok-default';
+    if(d.settings.firebaseDocPath===undefined || d.settings.firebaseDocPath==='pos/default')d.settings.firebaseDocPath='pos/induswok-default';
     // v14.8fix: bills-archive cutoff — bills older than this were archived ON PURPOSE
     // (stale devices must not merge them back into the cloud)
     if(d.billsArchiveCutoff===undefined){
       try{ let mx=0; (d.archivedBills||[]).forEach(b=>{ const t=+((b&&(b.ts||b.updatedAt))||0)||0; if(t>mx)mx=t; }); d.billsArchiveCutoff=mx; }catch(e){ d.billsArchiveCutoff=0; }
     }
+    if(d.billsArchiveCutoff > Date.now()) d.billsArchiveCutoff = Date.now();
     // v15.2: synced deletion guards + ts backfill so no bill can dodge filters
     ensureDeletedBillsMap(d);
+    ensureDeletedRecordsMap(d);
     ['bills','archivedBills'].forEach(kk=>{ (d[kk]||[]).forEach(b=>{ if(b&&!(b.ts||b.updatedAt)){ const t=billTs(b); if(t)b.ts=t; } }); });
     try{ let dirtySet=false; Object.keys(d.deletedBills||{}).forEach(no=>{ if(!_deletedBillNos.has(no)){_deletedBillNos.add(no);dirtySet=true;} });
       if(dirtySet)localStorage.setItem(DELETED_BILLS_KEY, JSON.stringify([..._deletedBillNos].slice(-500))); }catch(e){}
     pruneBillTombstones();
+    pruneRecordTombstones();
     if(!d._meta)d._meta={settingsAt:0,menuAt:0,usersAt:0};
     if(!d.settings.phone || d.settings.phone.includes('98765') || d.settings.phone.includes('8850231477')) d.settings.phone='8850241377';
     if(!d.settings.upi || d.settings.upi.includes('induswok@upi') || d.settings.upi==='Q781941663@ybl') d.settings.upi='Q781941663@ybl'; // PhonePe smart-speaker VPA — bill QRs announce on it
     if(d.settings.autoTableQrKitchen===undefined)d.settings.autoTableQrKitchen=true;
     ensurePrintSettings(d.settings);
-    ensurePartnerUser(d);
+    ensureSystemUsers(d);
     // v14: the demo menu is NEVER auto-restored. The old "menuVersion upgrade" used
     // to replace the live menu and PUSH it to every synced device — the "old menu
     // keeps coming back" bug. Seeding happens only on a truly fresh install, or via
@@ -1372,6 +1461,7 @@ function _pruneArchivedDupes(){
     // Strip bills that were deliberately deleted on ANY synced device.
     DB.bills=(DB.bills||[]).filter(b=>!isDeletedBill(b&&(b.no||b.id)));
     DB.archivedBills=(DB.archivedBills||[]).filter(b=>!isDeletedBill(b&&(b.no||b.id)));
+    if(DB.billsArchiveCutoff > Date.now()) DB.billsArchiveCutoff = Date.now();
     const cut=DB.billsArchiveCutoff||0; if(!cut)return;
     // v15.2: bills with no usable timestamp are older than any cutoff — drop
     // them instead of letting them survive every archive/clear guard forever.
@@ -1502,8 +1592,8 @@ a("Sizzlers","","Chinese Mixed Grill",450,0,"nonveg");
   const _recipesDummy=[
   ];
   return {
-    settings:{name:'Indus Wok',tagline:'Asian · Chinese · Pan-Asian Kitchen',phone:'8850241377',addr1:'',addr2:'',gst:'',upi:'Q781941663@ybl',thanks:'Thank you! Visit again 🥢',gstEnabled:false,cgst:2.5,sgst:2.5,roll:58,font:11,autoPrint:true,billRoll:58,billFont:11,billAutoPrint:true,kotRoll:58,kotFont:11,kotAutoPrint:true,rawbtBill:true,rawbtKot:true,rawbtChars:32,rawbtQR:true,rawbtCut:true,voiceAnnounce:true,autoTableQrKitchen:true,rbac:{Manager:{disc:true,void:true,menu:true,rep:true},Cashier:{disc:true,void:false,menu:false,rep:false},Waiter:{disc:false,void:false,menu:false,rep:false},Partner:{disc:false,void:false,menu:false,rep:true}},syncUrl:'',licenseUrl:'',aiProv:'gemini',aiKey:'',firebaseApiKey:'',firebaseProjectId:'',firebaseAppId:'',firebaseDocPath:'pos/induswok-default'},
-    users:[{name:'Owner',pin:'1111',role:'Owner'},{name:'Cashier',pin:'2222',role:'Cashier'},{name:'Waiter',pin:'3333',role:'Waiter'},{name:'Partner',pin:'4444',role:'Partner'},{name:'Developer',pin:DEV_SECRET_PIN,role:'Developer',hidden:true}],
+    settings:{name:'Indus Wok',tagline:'Asian · Chinese · Pan-Asian Kitchen',phone:'8850241377',addr1:'',addr2:'',gst:'',upi:'Q781941663@ybl',thanks:'Thank you! Visit again 🥢',gstEnabled:false,cgst:2.5,sgst:2.5,roll:58,font:11,autoPrint:true,billRoll:58,billFont:11,billAutoPrint:true,kotRoll:58,kotFont:11,kotAutoPrint:true,rawbtBill:true,rawbtKot:true,rawbtChars:32,rawbtQR:true,rawbtCut:true,voiceAnnounce:true,autoTableQrKitchen:true,rbac:{Manager:{disc:true,void:true,menu:true,rep:true},Cashier:{disc:true,void:false,menu:false,rep:false},Waiter:{disc:false,void:false,menu:false,rep:false},Kitchen:{disc:false,void:true,menu:false,rep:false},MenuManager:{disc:false,void:false,menu:true,rep:false},Partner:{disc:false,void:false,menu:false,rep:true}},syncUrl:'',licenseUrl:'',aiProv:'gemini',aiKey:'',firebaseApiKey:'',firebaseProjectId:'',firebaseAppId:'',firebaseDocPath:'pos/induswok-default'},
+    users:[{name:'Owner',pin:'1111',role:'Owner'},{name:'Cashier',pin:'2222',role:'Cashier'},{name:'Waiter',pin:'3333',role:'Waiter'},{name:'Kitchen',pin:'5555',role:'Kitchen'},{name:'Menu Mgr',pin:'6666',role:'MenuManager'},{name:'Partner',pin:'4444',role:'Partner'},{name:'Developer',pin:DEV_SECRET_PIN,role:'Developer',hidden:true}],
     menuVersion:MENU_VERSION,
     menu,tables,bills:[],expenses:[],inventory,vendors,recipes,vendorTxns:[],deductions:[],staff:[],attendance:[],sessions:[],payments:[],customers:[],kots:[],archivedBills:[],
     carts:{},closedCarts:{},cartTombstones:{}
@@ -1537,6 +1627,8 @@ function renderLogin(){
     {name:'Owner',pin:'1111',role:'Owner'},
     {name:'Cashier',pin:'2222',role:'Cashier'},
     {name:'Waiter',pin:'3333',role:'Waiter'},
+    {name:'Kitchen',pin:'5555',role:'Kitchen'},
+    {name:'Menu Mgr',pin:'6666',role:'MenuManager'},
     {name:'Partner',pin:'4444',role:'Partner'}
   ];
   var loginUsers=[];
@@ -1549,10 +1641,11 @@ function renderLogin(){
       if(typeof schedulePush==='function') schedulePush();
     }catch(e){}
   }
+  const roleIcon=function(r){ return r==='Owner'?'👑 ':r==='Cashier'?'💵 ':r==='Waiter'?'🤵 ':r==='Kitchen'?'👨‍🍳 ':r==='MenuManager'?'🍽️ ':r==='Partner'?'🤝 ':'👤 '; };
   loginUsers.forEach(function(u,i){
     var b=document.createElement('button');
-    b.textContent=u.name;
-    b.style.cssText='background:#fbeceb;color:#7e0c1a;font-weight:600;border:1px solid #f0d5d5;border-radius:10px;padding:10px 14px;cursor:pointer;min-width:84px;margin:3px';
+    b.textContent=roleIcon(u.role)+u.name;
+    b.style.cssText='background:#fbeceb;color:#7e0c1a;font-weight:600;border:1px solid #f0d5d5;border-radius:10px;padding:10px 12px;cursor:pointer;min-width:84px;margin:3px;font-size:13px';
     b.onmouseenter=function(){ if(!b.classList.contains('sel')) b.style.background='#f7d9d7'; };
     b.onmouseleave=function(){ if(!b.classList.contains('sel')) b.style.background='#fbeceb'; };
     b.onclick=function(){
@@ -1585,8 +1678,8 @@ function updateBootSyncUI(){
   const gated=typeof firebaseEnabled==='function'&&firebaseEnabled()&&!_bootSyncReady&&!_offlineMode;
   if(status){
     if(_initialPullInProgress)status.textContent='☁️ Syncing latest restaurant data…';
-    else if(gated&&_serverPullOk&&!_cloudDocExists)status.textContent='⚠️ Cloud database is empty at this path. Ask the owner to initialize it.';
-    else if(gated)status.textContent='⚠️ Cloud sync is unavailable. Local data is not opened automatically.';
+    else if(gated&&_serverPullOk&&!_cloudDocExists)status.textContent='⚠️ Cloud database is empty at this path. Sign in as Owner to initialize it.';
+    else if(gated)status.textContent='⚠️ Cloud sync is unavailable'+(typeof _lastSyncError==='string'&&_lastSyncError?(' ('+_lastSyncError+')'):'')+'. Local data is not opened automatically.';
     else if(_offlineMode)status.textContent='📴 Offline mode — changes stay on this phone until sync is restored.';
     else status.textContent='';
     status.style.color=gated?'#b91327':(_offlineMode?'#8a6d00':'#8a6d00');
@@ -1594,8 +1687,9 @@ function updateBootSyncUI(){
   if(offline)offline.style.display=gated?'block':'none';
 }
 function continueOffline(){
-  _offlineMode=true;_bootSyncReady=true;
+  _offlineMode=true;_bootSyncReady=true;_initialPullInProgress=false;
   try{updateBootSyncUI();renderLogin();}catch(e){}
+  try{if(!_syncEnabled&&typeof startSync==='function')startSync();}catch(e){}
   toast('📴 Offline mode enabled on this device');
 }
 function keypad(k){
@@ -1645,20 +1739,26 @@ const TABS=[
 // Which tabs each role may use. Owner/Manager = everything.
 const ROLE_TABS={
   Partner:['dash','sales'],
+  Kitchen:['kds'],
+  MenuManager:['menu'],
   Cashier:['tables','kds','menu','billing','print','qr'],
   Waiter:['tables','kds','menu','billing','print','qr']
 };
 
 const DEFAULT_RBAC = {
-  Manager: { disc: true, void: true, menu: true, rep: true },
-  Cashier: { disc: true, void: false, menu: false, rep: false },
-  Waiter:  { disc: false, void: false, menu: false, rep: false },
-  Partner: { disc: false, void: false, menu: false, rep: true }
+  Manager:     { disc: true,  void: true,  menu: true,  rep: true  },
+  Cashier:     { disc: true,  void: false, menu: false, rep: false },
+  Waiter:      { disc: false, void: false, menu: false, rep: false },
+  Kitchen:     { disc: false, void: true,  menu: false, rep: false },
+  MenuManager: { disc: false, void: false, menu: true,  rep: false },
+  Partner:     { disc: false, void: false, menu: false, rep: true  }
 };
 function getRbac(role){
   if(role==='Owner' || role==='Developer') return { disc: true, void: true, menu: true, rep: true };
+  if(role==='MenuManager') return { disc: false, void: false, menu: true, rep: false };
+  if(role==='Kitchen') return { disc: false, void: true, menu: false, rep: false };
   const r = (DB && DB.settings && DB.settings.rbac) || DEFAULT_RBAC;
-  return r[role] || { disc: false, void: false, menu: false, rep: false };
+  return r[role] || DEFAULT_RBAC[role] || { disc: false, void: false, menu: false, rep: false };
 }
 function renderRbac(){
   const tb = document.querySelector('#rbacTable tbody');
@@ -1689,6 +1789,7 @@ function saveRbac(){
   });
   if(!DB.settings) DB.settings = {};
   DB.settings.rbac = r;
+  markMeta('settingsAt');
   save(); toast('✅ Role access permissions saved!');
 }
 window.renderRbac = renderRbac; window.saveRbac = saveRbac; window.getRbac = getRbac;
@@ -1759,7 +1860,8 @@ function initApp(){
   $('#whoBox').innerHTML=`👤 <b>${CUR.name}</b> · ${CUR.role}<br><a href="#" onclick="logout();return false" style="color:var(--red)">Logout</a>`;
   updateDayBadge();
   renderHeaderLic();
-  go(canAccess('dash')?'dash':'tables'); // Partner lands on Dashboard; cashier/waiter land on Tables
+  const startTab = canAccess('dash') ? 'dash' : (allowedTabs()[0] || 'tables');
+  go(startTab); // Partner/Owner -> dash, Kitchen -> kds, MenuManager -> menu, Cashier/Waiter -> tables
   wire();
   setTimeout(checkArchiveHealth, 800);
   setInterval(()=>{ try{renderSyncBadge(); if(_syncEnabled){ refreshActivePage(); } }catch(e){} }, 2000);
@@ -1776,11 +1878,12 @@ function updateDayBadge(){
   // both buttons always visible; the non-applicable one is disabled/dimmed
   const inB=$('#dayInBtn'),outB=$('#dayOutBtn');
   const isPartner=CUR&&CUR.role==='Partner';
+  const hideDayBtns=CUR&&(CUR.role==='Partner'||CUR.role==='Kitchen'||CUR.role==='MenuManager');
   const pr=$('#partnerReportsBtn'), pa=$('#partnerAllReportsBtn');
   if(pr)pr.style.display=isPartner?'inline-block':'none';
   if(pa)pa.style.display=isPartner?'inline-block':'none';
-  if(inB){inB.style.display=isPartner?'none':'inline-block'; inB.disabled=!!s; inB.style.opacity=s?'.45':'1'; inB.style.cursor=s?'not-allowed':'pointer';}
-  if(outB){outB.style.display=isPartner?'none':'inline-block'; outB.disabled=!s; outB.style.opacity=s?'1':'.45'; outB.style.cursor=s?'pointer':'not-allowed';}
+  if(inB){inB.style.display=hideDayBtns?'none':'inline-block'; inB.disabled=!!s; inB.style.opacity=s?'.45':'1'; inB.style.cursor=s?'not-allowed':'pointer';}
+  if(outB){outB.style.display=hideDayBtns?'none':'inline-block'; outB.disabled=!s; outB.style.opacity=s?'1':'.45'; outB.style.cursor=s?'pointer':'not-allowed';}
 }
 function businessDate(d){
   d = d || new Date();
@@ -1895,6 +1998,82 @@ let curArea=null;
    };
  })();
 
+function buildKotSpeechText(k){
+  if(!k) return '';
+  const parts = [];
+  const tbl = String(k.table || 'Order').replace(/#/g, ' number ');
+  parts.push(`Kitchen order for ${tbl}, ${k.type || ''}.`);
+  if(k.cust) parts.push(`Customer ${k.cust}.`);
+  if(k.addr) parts.push(`Address: ${k.addr}.`);
+  if(k.orderNote) parts.push(`Order note: ${k.orderNote}.`);
+  (k.items || []).forEach((i, idx) => {
+    const qty = +i.qty || 1;
+    const size = i.size === 'half' ? 'Half' : 'Full';
+    const inst = typeof itemInstructionText === 'function' ? itemInstructionText(i) : ((i.mods||[]).concat(i.note?[i.note]:[]).join(', '));
+    if(i.cancelled){
+      parts.push(`Cancelled item: ${qty} ${size} ${i.name}.`);
+    } else {
+      let line = `Item ${idx + 1}: ${qty} ${size} ${i.name}`;
+      if(i.sub) line += `, ${i.sub}`;
+      if(inst) line += `, instruction: ${inst}`;
+      parts.push(line + '.');
+    }
+  });
+  return parts.join(' ');
+}
+function stopKotSpeech(){
+  try{
+    if('speechSynthesis' in window) window.speechSynthesis.cancel();
+    toast('🔇 Voice stopped');
+  }catch(e){}
+}
+function readOutKot(id){
+  // Local-only TTS readout: never writes to DB or triggers sync, so it NEVER interferes with the waiter app.
+  const k = (DB.kots || []).find(x => x.id === id);
+  if(!k){ toast('KOT not found'); return; }
+  const text = buildKotSpeechText(k);
+  if(!text) return;
+  try{
+    if(!('speechSynthesis' in window)){
+      toast('⚠️ Speech synthesis not supported on this browser');
+      return;
+    }
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+    const inVoice = voices.find(v => /en[-_]?IN/i.test(v.lang)) || voices.find(v => /^en/i.test(v.lang));
+    if(inVoice) u.voice = inVoice;
+    u.lang = (inVoice && inVoice.lang) || 'en-IN';
+    u.rate = 0.92;
+    u.pitch = 1.0;
+    window.speechSynthesis.speak(u);
+    toast('🔊 Reading KOT: ' + (k.table || k.id));
+  }catch(e){ toast('⚠️ Could not read KOT aloud'); }
+}
+function readAllActiveKots(){
+  const active = (DB.kots || []).filter(k => k.status !== 'done').sort((a,b) => a.ts - b.ts);
+  if(!active.length){ toast('No active KOTs to read'); return; }
+  const fullText = `Reading ${active.length} active kitchen order${active.length>1?'s':''}. ` + active.map(buildKotSpeechText).join(' Next order: ');
+  try{
+    if(!('speechSynthesis' in window)){
+      toast('⚠️ Speech synthesis not supported on this browser');
+      return;
+    }
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(fullText);
+    const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+    const inVoice = voices.find(v => /en[-_]?IN/i.test(v.lang)) || voices.find(v => /^en/i.test(v.lang));
+    if(inVoice) u.voice = inVoice;
+    u.lang = (inVoice && inVoice.lang) || 'en-IN';
+    u.rate = 0.92;
+    window.speechSynthesis.speak(u);
+    toast('🔊 Reading all ' + active.length + ' active KOTs');
+  }catch(e){}
+}
+window.readOutKot = readOutKot;
+window.readAllActiveKots = readAllActiveKots;
+window.stopKotSpeech = stopKotSpeech;
+
 function renderKDS(){
   const g=$('#kdsGrid');if(!g)return;
   const active=DB.kots.filter(k=>k.status!=='done').sort((a,b)=>a.ts-b.ts);
@@ -1917,15 +2096,25 @@ function renderKDS(){
       slaBorder = '#d93025';
       slaBg = '#fff5f5';
     }
+    const statusPill = k.status==='preparing'
+      ? `<span style="font-size:10px;padding:2px 7px;background:#fff3cd;color:#b45309;border-radius:99px;font-weight:800">🍳 COOKING</span>`
+      : `<span style="font-size:10px;padding:2px 7px;background:#fee2e2;color:#b91327;border-radius:99px;font-weight:800">🆕 NEW</span>`;
+    const custAddrHtml = (k.cust || k.phone || k.addr || k.orderNote) ? `<div style="font-size:11px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:6px 8px;margin-bottom:8px;color:#334155">
+      ${k.cust?`<div><b>👤 ${escHTML(k.cust)}</b>${k.phone?` · 📞 ${escHTML(k.phone)}`:''}</div>`:''}
+      ${k.addr?`<div style="margin-top:2px">📍 <b>Address:</b> ${escHTML(k.addr)}</div>`:''}
+      ${k.orderNote?`<div style="margin-top:2px;color:#b45309">📝 <b>Note:</b> ${escHTML(k.orderNote)}</div>`:''}
+    </div>` : '';
     const card=document.createElement('div');
     card.className='table-cell';
     card.style.cssText='text-align:left;padding:12px;border:2px solid '+slaBorder+';background:'+slaBg+';cursor:default;border-radius:12px;box-shadow:0 3px 10px rgba(0,0,0,.05)';
-    card.innerHTML=`<div class="row" style="align-items:center;margin-bottom:4px"><b style="font-size:15px;color:#111">${k.table}</b><div class="grow"></div>${slaBadge}</div>
-      <div class="row" style="justify-content:space-between;font-size:11px;color:var(--muted);margin-bottom:8px;border-bottom:1px dashed var(--line);padding-bottom:4px"><span>${k.type} · by ${k.by}</span><span>🕒 ${k.time} (${mins}m ago)</span></div>
+    card.innerHTML=`<div class="row" style="align-items:center;margin-bottom:4px;gap:6px"><b style="font-size:15px;color:#111">${escHTML(k.table)}</b>${statusPill}<div class="grow"></div>${slaBadge}</div>
+      <div class="row" style="justify-content:space-between;font-size:11px;color:var(--muted);margin-bottom:8px;border-bottom:1px dashed var(--line);padding-bottom:4px"><span>${escHTML(k.type)} · by ${escHTML(k.by||'')}</span><span>🕒 ${escHTML(k.time)} (${mins}m ago)</span></div>
+      ${custAddrHtml}
       ${k.items.map(i=>{const d=[i.sub,itemInstructionText(i)].filter(Boolean).join(' · '),can=!!i.cancelled;const nm=`${i.qty}× ${escHTML(i.name)}${i.size==='half'?' <small>(H)</small>':''}`;return `<div style="font-size:14px;font-weight:600;margin-bottom:4px;${can?'color:#777':''}">${can?`<span style="text-decoration:line-through">${nm}</span> <span style="color:var(--red);font-weight:900">(CANCELLED)</span>`:nm}${d?`<div style="font-size:12px;color:${can?'#777':'var(--red-d)'};font-weight:700;margin-left:14px">${escHTML(d)}</div>`:''}</div>`;}).join('')}
-      <div class="row" style="margin-top:10px">
+      <div class="row" style="margin-top:10px;gap:6px;flex-wrap:wrap">
+        <button class="btn-primary" style="font-size:12px;padding:8px 10px;border-radius:8px;background:#1d4ed8;width:100%" onclick="readOutKot('${k.id}')">🔊 Read Out KOT</button>
         ${k.status==='new'?`<button class="btn-warn grow" style="font-size:12px;padding:8px;border-radius:8px" onclick="kotStatus('${k.id}','preparing')">👨‍🍳 Start Preparing</button>`:''}
-        <button class="btn-ok grow" style="font-size:12px;padding:8px;border-radius:8px" onclick="kotStatus('${k.id}','done')">✅ Mark Done</button>
+        <button class="btn-ok grow" style="font-size:12px;padding:8px;border-radius:8px" onclick="kotStatus('${k.id}','done')">✅ Mark Ready / Done</button>
       </div>`;
     g.appendChild(card);
   });
@@ -1934,9 +2123,23 @@ function kotStatus(id,st){
   if(st==='done' && CUR && typeof getRbac==='function' && !getRbac(CUR.role).void && !canAccess('kds')){
     toast('⛔ Permission denied: Role restricted from clearing KOTs'); return;
   }
-  const k=DB.kots.find(x=>x.id===id);if(k){k.status=st;save();renderKDS();}
+  const k=DB.kots.find(x=>x.id===id);
+  if(k){
+    k.status=st;k.updatedAt=Date.now();
+    // If this KOT belongs to a Customer QR order, sync the live status to induswok_qr_orders
+    // so the customer's Live Order Tracker updates automatically!
+    const qrId = k.sourceQrId || (String(k.id||'').startsWith('KOT_QR_') ? String(k.id).slice(7) : '');
+    if(qrId && typeof window.qrSyncKitchenStatus === 'function'){
+      try{ window.qrSyncKitchenStatus(qrId, st === 'done' ? 'ready' : 'preparing'); }catch(e){}
+    }
+    save();renderKDS();
+  }
 }
-function clearDoneKOTs(){DB.kots=DB.kots.filter(k=>k.status!=='done');save();renderKDS();}
+function clearDoneKOTs(){
+  (DB.kots||[]).forEach(k=>{ if(k&&k.status==='done'&&k.id) addDeletedRecordTombstone(k.id); });
+  DB.kots=(DB.kots||[]).filter(k=>k.status!=='done');
+  save();renderKDS();
+}
 
 /* ---------- PRINT STATION ---------- */
 let _recentShardedBills=[];
@@ -2070,7 +2273,7 @@ async function remoteKotToRestaurant(key){
   const label=tableNoFor(key);
   const b={no:'R'+Date.now().toString().slice(-4), date:todayStr(), time:nowTime(),
     type:'REMOTE KOT', table:label, items:JSON.parse(JSON.stringify(c.items||[])),
-    cust:c.cust||'', by:(CUR&&CUR.name||'Owner')+' (remote)'};
+    cust:c.cust||'', phone:c.phone||'', addr:c.addr||'', by:(CUR&&CUR.name||'Owner')+' (remote)'};
   const text=(buildRawbtText(b,true)||'').replace(/₹/g,'Rs.');
   try{
     await _firestoreDB.collection('induswok_print_jobs').doc(uid('pj')).set({
@@ -2128,6 +2331,9 @@ function printStationKOT(key) {
     ts: Date.now(),
     table: label,
     type: type,
+    cust: b.cust || '',
+    phone: b.phone || '',
+    addr: b.addr || '',
     items: b.items.map(i => ({name: i.name, size: i.size, qty: i.qty, sub: itemSub(i), mods: i.mods || [], note: i.note || '', cancelled: !!i.cancelled})),
     status: 'new',
     by: CUR.name,
@@ -2295,6 +2501,7 @@ window.deleteTable = function(id){
   const t=(DB.tables||[]).find(x=>x.id===id); if(!t)return;
   if(DB.carts[id]&&((DB.carts[id].items||[]).length||hasKotSent(DB.carts[id]))){toast('Cannot delete: table has active order','warning');return;}
   if(!confirm('Delete '+tableDisplay(t)+'?'))return;
+  addDeletedRecordTombstone(id);
   DB.tables=DB.tables.filter(x=>x.id!==id);
   if(DB.carts[id]){recordCartTombstone(id,'table-deleted');delete DB.carts[id];}
   save();closeModal();renderTables();toast('Table deleted');
@@ -2704,10 +2911,16 @@ function buildReceiptHTML(bill,isKOT){
     return `<div class="receipt" style="width:${w}mm;font-size:${f}px">
       <div class="c b big">*** KOT ***</div>
       <div class="c">${escHTML(bill.type)}${bill.table?' · '+escHTML(bill.table):''}</div>
-      <div class="c">${bill.date} ${bill.time}</div><hr>
+      <div class="c">${bill.date} ${bill.time}${bill.no&&bill.no!=='KOT'?' · #'+escHTML(bill.no):''}</div><hr>
+      ${(bill.cust||bill.phone||bill.addr||bill.orderNote)?`<div style="text-align:left;margin:4px 0">
+        ${bill.cust?`<div class="b">Cust: ${escHTML(bill.cust)}</div>`:''}
+        ${bill.phone?`<div>Ph: ${escHTML(bill.phone)}</div>`:''}
+        ${bill.addr?`<div class="b" style="margin-top:2px">Addr: ${escHTML(bill.addr)}</div>`:''}
+        ${bill.orderNote?`<div class="b" style="margin-top:2px">Note: ${escHTML(bill.orderNote)}</div>`:''}
+      </div><hr>`:''}
       <table><thead><tr><th>Item / Subcategory / Note</th><th class="r">Qty</th></tr></thead><tbody>
       ${bill.items.map(i=>`<tr><td>${detail(i,true)}</td><td class="r b">${i.cancelled?'<span style="text-decoration:line-through">'+i.qty+'</span>':i.qty}</td></tr>`).join('')}
-      </tbody></table><hr>${bill.cust?`<div class="c">${escHTML(bill.cust)}</div>`:''}<div class="c" style="font-size:${Math.max(f-2,9)}px">Sent by ${escHTML(bill.by||'')}</div><br></div>`;
+      </tbody></table><hr>${bill.cust&&!bill.addr?`<div class="c">${escHTML(bill.cust)}</div>`:''}<div class="c" style="font-size:${Math.max(f-2,9)}px">Sent by ${escHTML(bill.by||'')}</div><br></div>`;
   }
   const t=bill.totals;
   const upiQR=s.upi?`<div class="c" style="margin-top:4px">Pay via UPI: ${escHTML(s.upi)}</div>`:'';
@@ -2794,8 +3007,15 @@ function buildRawbtText(bill,isKOT){
   if(isKOT){
     o+=DH_ON+BOLD_ON+'*** KOT ***'+BOLD_OFF+DH_OFF+LF;
     o+=(bill.type||'')+(bill.table?' - '+bill.table:'')+LF;
-    o+=bill.date+'  '+bill.time+LF;
+    o+=bill.date+'  '+bill.time+(bill.no&&bill.no!=='KOT'?'  #'+bill.no:'')+LF;
     o+=AL_L+rbLine('-')+LF;
+    if(bill.cust||bill.phone||bill.addr||bill.orderNote){
+      if(bill.cust)o+=BOLD_ON+rbWrap('Cust: '+bill.cust)+BOLD_OFF+LF;
+      if(bill.phone)o+=rbWrap('Ph:   '+bill.phone)+LF;
+      if(bill.addr)o+=BOLD_ON+rbWrap('ADDR: '+bill.addr)+BOLD_OFF+LF;
+      if(bill.orderNote)o+=BOLD_ON+rbWrap('NOTE: '+bill.orderNote)+BOLD_OFF+LF;
+      o+=rbLine('-')+LF;
+    }
     bill.items.forEach(i=>{
       normalizeCartItem(i);
       const size=i.size==='half'?' (Half)':'';
@@ -2805,7 +3025,7 @@ function buildRawbtText(bill,isKOT){
       const inst=itemInstructionText(i); if(inst)o+=rbWrap('  Note: '+inst)+LF;
     });
     o+=rbLine('-')+LF;
-    if(bill.cust)o+=AL_C+bill.cust+LF;
+    if(bill.cust&&!bill.addr)o+=AL_C+bill.cust+LF;
     o+=AL_C+'Sent by '+(bill.by||'')+LF+LF;
     if(cutOn){o+=GS+'V\x42\x00';}else{o+=LF+LF+LF;}
     return o;
@@ -2957,6 +3177,7 @@ function printKOT(){
   if(!b){toast('No new or cancelled items for KOT');return;}
   // Save only the NEW / CANCELLED lot to Kitchen Display System
   DB.kots.push({id:uid('k'),time:nowTime(),ts:Date.now(),table:b.table||curOrder.type,type:curOrder.type,
+    cust:b.cust||'',phone:b.phone||'',addr:b.addr||'',
     items:b.items.map(i=>({name:i.name,size:i.size,qty:i.qty,sub:itemSub(i),mods:i.mods||[],note:i.note||'',cancelled:!!i.cancelled})),status:'new',by:CUR.name});
   commitKOTState(cart);
   clearNewTableOrder(cart,cart.key);
@@ -3203,18 +3424,18 @@ function autoFillCustomer(phone){
 function saveCustomerFromBill(b){
   const n=normPhone(b.phone);if(n.length<4)return; // need a real phone
   let c=DB.customers.find(x=>normPhone(x.phone)===n);
-  if(!c){c={id:uid('c'),phone:b.phone,name:b.cust||'',addr:b.addr||'',orders:0,spend:0,lastOrder:''};DB.customers.push(c);}
+  if(!c){c={id:uid('c'),phone:b.phone,name:b.cust||'',addr:b.addr||'',orders:0,spend:0,lastOrder:'',updatedAt:Date.now()};DB.customers.push(c);}
   // update details if new info provided
   if(b.cust)c.name=b.cust;
   if(b.addr)c.addr=b.addr;
-  c.orders=(c.orders||0)+1;c.spend=(c.spend||0)+b.total;c.lastOrder=b.date;
+  c.orders=(c.orders||0)+1;c.spend=(c.spend||0)+b.total;c.lastOrder=b.date;c.updatedAt=Date.now();
   save();
 }
 function upsertCustomer(phone,name,addr){
   const n=normPhone(phone);if(n.length<4)return false;
   let c=DB.customers.find(x=>normPhone(x.phone)===n);
-  if(!c){c={id:uid('c'),phone,name:name||'',addr:addr||'',orders:0,spend:0,lastOrder:''};DB.customers.push(c);}
-  else{if(name)c.name=name;if(addr)c.addr=addr;}
+  if(!c){c={id:uid('c'),phone,name:name||'',addr:addr||'',orders:0,spend:0,lastOrder:'',updatedAt:Date.now()};DB.customers.push(c);}
+  else{if(name)c.name=name;if(addr)c.addr=addr;c.updatedAt=Date.now();}
   return true;
 }
 /* Excel/CSV customer import */
@@ -3261,12 +3482,12 @@ let custEditId=null;
 function saveCustomer(){
   const phone=$('#ncPhone').value.trim();const name=$('#ncName').value.trim();const addr=$('#ncAddr').value.trim();
   if(normPhone(phone).length<4){toast('Enter a valid phone');return;}
-  if(custEditId){const c=DB.customers.find(x=>x.id===custEditId);if(c){c.phone=phone;c.name=name;c.addr=addr;}custEditId=null;}
+  if(custEditId){const c=DB.customers.find(x=>x.id===custEditId);if(c){c.phone=phone;c.name=name;c.addr=addr;c.updatedAt=Date.now();}custEditId=null;}
   else{if(!upsertCustomer(phone,name,addr)){toast('Invalid');return;}}
   save();$('#ncPhone').value='';$('#ncName').value='';$('#ncAddr').value='';renderCustomers();refreshCustomerDatalist();toast('Customer saved');
 }
 function editCustomer(id){const c=DB.customers.find(x=>x.id===id);if(!c)return;custEditId=id;$('#ncName').value=c.name||'';$('#ncPhone').value=c.phone||'';$('#ncAddr').value=c.addr||'';window.scrollTo(0,0);}
-function delCustomer(id){confirmDlg('Delete this customer?',function(){DB.customers=DB.customers.filter(c=>c.id!==id);save();renderCustomers();refreshCustomerDatalist();},'Delete');}
+function delCustomer(id){confirmDlg('Delete this customer?',function(){addDeletedRecordTombstone(id);DB.customers=DB.customers.filter(c=>c.id!==id);save();renderCustomers();refreshCustomerDatalist();},'Delete');}
 function exportCustomersCSV(){
   const rows=[['Name','Phone','Address','Orders','Total Spend','Last Order']];
   DB.customers.forEach(c=>rows.push([c.name||'',c.phone,c.addr||'',c.orders||0,c.spend||0,c.lastOrder||'']));
@@ -3274,30 +3495,98 @@ function exportCustomersCSV(){
 }
 
 /* ---------- MENU MANAGER ---------- */
+let _menuStockFilter = 'all';
+function getCustomerOrderUrl(mode){
+  let base = 'https://induswok-pos.induswok.workers.dev/';
+  try{
+    if(location && location.origin && location.origin !== 'null' && !location.origin.startsWith('file:')){
+      base = location.origin + location.pathname.replace(/index\.html?$/,'').replace(/\/$/, '/');
+    }
+  }catch(e){}
+  const m = mode === 'takeaway' ? '?mode=takeaway' : '';
+  return base + 'customer-order.html' + m;
+}
+function copyCustomerOrderUrl(mode){
+  const url = getCustomerOrderUrl(mode);
+  const inp = document.getElementById('menuCustOrderUrlInput');
+  if(inp) inp.value = url;
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(url).then(()=>toast('📋 Customer Order URL copied!')).catch(()=>toast(url));
+  } else {
+    toast(url);
+  }
+}
+function shareCustomerOrderWhatsApp(){
+  const url = getCustomerOrderUrl('delivery');
+  const txt = `🥢 *Order Online from Indus Wok* 🥢\nFresh Pan-Asian & Chinese delivered hot to your doorstep!\n\n👉 Order & Track Live here:\n${url}`;
+  window.open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank');
+}
+function setMenuStockFilter(f){
+  _menuStockFilter = f || 'all';
+  renderMenuMgr();
+}
+function cancelMenuEdit(){
+  editId = null;
+  ['miName','miCat','miSub','miFull','miHalf'].forEach(i=>{ if($('#'+i)) $('#'+i).value=''; });
+  if($('#miQrHalf')) $('#miQrHalf').checked=false;
+}
+window.getCustomerOrderUrl = getCustomerOrderUrl;
+window.copyCustomerOrderUrl = copyCustomerOrderUrl;
+window.shareCustomerOrderWhatsApp = shareCustomerOrderWhatsApp;
+window.setMenuStockFilter = setMenuStockFilter;
+window.cancelMenuEdit = cancelMenuEdit;
+
 function renderMenuMgr(){
+  try{
+    const url = getCustomerOrderUrl('delivery');
+    const inp = document.getElementById('menuCustOrderUrlInput');
+    if(inp) inp.value = url;
+    const openLink = document.getElementById('menuOpenCustUrl');
+    if(openLink) openLink.href = url;
+    const clearBtn = document.getElementById('clearAllMenuBtn');
+    if(clearBtn) clearBtn.style.display = (CUR && CUR.role==='MenuManager') ? 'none' : '';
+  }catch(e){}
   $('#catList').innerHTML=[...new Set(DB.menu.map(m=>m.cat))].map(c=>`<option>${c}</option>`).join('');
   $('#subList').innerHTML=[...new Set(DB.menu.map(m=>m.sub).filter(Boolean))].map(c=>`<option>${c}</option>`).join('');
   const q=($('#menuMgrSearch').value||'').toLowerCase();
   const tb=$('#menuTable tbody');tb.innerHTML='';
-  const items=DB.menu.filter(m=>!q||m.name.toLowerCase().includes(q)||m.cat.toLowerCase().includes(q));
-  items.forEach(m=>{
-    const stockBtn = `<button class="btn-ghost" style="padding:4px 8px;font-size:11px;background:${m.outOfStock ? '#fce8e6' : '#e8fff1'};color:${m.outOfStock ? '#d93025' : '#138a4a'};font-weight:700;border-radius:6px" onclick="toggleStock('${m.id}')">${m.outOfStock ? '🚫 Sold Out' : '🟢 In Stock'}</button>`;
-    tb.innerHTML+=`<tr><td>${m.name}</td><td>${m.cat}</td><td>${m.sub||'-'}</td><td>${money(m.full)}</td><td>${m.half?money(m.half):'-'}</td><td>${m.veg==='veg'?'🟢':'🔴'}</td><td>${m.qrHalf?'✅':'-'}</td><td>${stockBtn}</td><td><button class="btn-ghost" onclick="editMenu('${m.id}')">✏️</button> <button class="btn-ghost" onclick="delMenu('${m.id}')">🗑️</button></td></tr>`;
+  const totalCount = DB.menu.length;
+  const outCount = DB.menu.filter(m=>m.outOfStock).length;
+  const inCount = totalCount - outCount;
+  const sumEl = document.getElementById('menuStockSummary');
+  if(sumEl) sumEl.textContent = `🟢 ${inCount} In Stock · 🚫 ${outCount} Sold Out`;
+  ['All','In','Out'].forEach(k=>{
+    const btn = document.getElementById('mf'+k);
+    if(btn){
+      const active = _menuStockFilter === k.toLowerCase();
+      btn.style.background = active ? '#b91327' : '';
+      btn.style.color = active ? '#fff' : (k==='In'?'#138a4a':k==='Out'?'#d93025':'');
+    }
   });
-  $('#menuCount').textContent=DB.menu.length;
+  const items=DB.menu.filter(m=>{
+    if(_menuStockFilter==='in' && m.outOfStock) return false;
+    if(_menuStockFilter==='out' && !m.outOfStock) return false;
+    return !q||m.name.toLowerCase().includes(q)||m.cat.toLowerCase().includes(q)||(m.sub||'').toLowerCase().includes(q);
+  });
+  items.forEach(m=>{
+    const stockBtn = `<button class="btn-ghost" style="padding:6px 10px;font-size:12px;background:${m.outOfStock ? '#fce8e6' : '#e8fff1'};color:${m.outOfStock ? '#d93025' : '#138a4a'};border-color:${m.outOfStock ? '#f5c2c7' : '#badbcc'};font-weight:800;border-radius:8px" onclick="toggleStock('${m.id}')">${m.outOfStock ? '🚫 Out of Stock (Tap to Enable)' : '🟢 In Stock (Tap for Sold Out)'}</button>`;
+    tb.innerHTML+=`<tr style="${m.outOfStock?'background:#fff8f8':''}"><td><b>${escHTML(m.name)}</b></td><td>${escHTML(m.cat)}</td><td>${escHTML(m.sub||'-')}</td><td>${money(m.full)}</td><td>${m.half?money(m.half):'-'}</td><td>${m.veg==='veg'?'🟢 Veg':'🔴 Non-Veg'}</td><td>${m.qrHalf?'✅':'-'}</td><td>${stockBtn}</td><td><button class="btn-ghost" onclick="editMenu('${m.id}')">✏️ Edit</button> <button class="btn-ghost" style="color:#d93025" onclick="delMenu('${m.id}')">🗑️ Remove</button></td></tr>`;
+  });
+  $('#menuCount').textContent=items.length + (items.length!==totalCount ? (' of '+totalCount) : '');
 }
 function toggleStock(id){
   const m = DB.menu.find(x=>x.id===id); if(!m) return;
   m.outOfStock = !m.outOfStock;
+  DB.menuVersion=(typeof DB.menuVersion==='number'?DB.menuVersion:0)+1;
+  markMeta('menuAt');
   save(); renderMenuMgr();
   if(typeof renderMenuGrid==='function') renderMenuGrid();
-  if(typeof pushMenuToAll==='function') pushMenuToAll();
   toast(`${m.name} → ${m.outOfStock ? '🚫 Sold Out' : '🟢 In Stock'}`);
 }
 window.toggleStock = toggleStock;
 let editId=null;
 function editMenu(id){const m=DB.menu.find(x=>x.id===id);editId=id;$('#miName').value=m.name;$('#miCat').value=m.cat;$('#miSub').value=m.sub||'';$('#miFull').value=m.full;$('#miHalf').value=m.half||'';$('#miVeg').value=m.veg;if($('#miQrHalf'))$('#miQrHalf').checked=!!m.qrHalf;window.scrollTo(0,0);}
-function delMenu(id){confirmDlg('Delete this menu item?',function(){DB.menu=DB.menu.filter(x=>x.id!==id);markMeta('menuAt');save();renderMenuMgr();},'Delete');}
+function delMenu(id){confirmDlg('Delete this menu item?',function(){DB.menu=DB.menu.filter(x=>x.id!==id);DB.menuVersion=(typeof DB.menuVersion==='number'?DB.menuVersion:0)+1;markMeta('menuAt');save();renderMenuMgr();},'Delete');}
 function clearAllMenu(){
   if(!DB.menu.length){toast('Menu is already empty');return;}
   const n=DB.menu.length;
@@ -3314,6 +3603,7 @@ function saveMenuItem(){
   const obj={name,cat:$('#miCat').value.trim()||'Other',sub:$('#miSub').value.trim(),full:+$('#miFull').value||0,half:+$('#miHalf').value||0,veg:$('#miVeg').value,qrHalf:!!($('#miQrHalf')&&$('#miQrHalf').checked)};
   if(editId){Object.assign(DB.menu.find(x=>x.id===editId),obj);editId=null;}
   else DB.menu.push({id:uid('m'),...obj});
+  DB.menuVersion=(typeof DB.menuVersion==='number'?DB.menuVersion:0)+1;
   markMeta('menuAt');save();['miName','miFull','miHalf','miSub'].forEach(i=>$('#'+i).value='');if($('#miQrHalf'))$('#miQrHalf').checked=false;renderMenuMgr();toast('Saved');
 }
 function downloadTemplate(){
@@ -3378,6 +3668,7 @@ function confirmImport(parsed){
 function doImport(replace){
   if(replace)DB.menu=[];
   pendingImport.forEach(p=>DB.menu.push({id:uid('m'),cat:p.cat||'Other',sub:p.sub||'',name:p.name,full:+p.full||0,half:+p.half||0,veg:p.veg==='nonveg'?'nonveg':'veg'}));
+  DB.menuVersion=(typeof DB.menuVersion==='number'?DB.menuVersion:0)+1;
   markMeta('menuAt');save();closeModal();renderMenuMgr();toast('Imported '+pendingImport.length+' items ✅');pendingImport=[];
 }
 
@@ -3825,7 +4116,7 @@ function renderExpenses(){
   if(!DB.expenses.length){tb.innerHTML='<tr><td colspan="6" class="muted">No expenses.</td></tr>';return;}
   tb.innerHTML=DB.expenses.slice().reverse().map(e=>{const d=new Date(e.ts).toLocaleDateString('en-IN');return `<tr><td>${d}</td><td>${e.cat}</td><td>${money(e.amt)}</td><td>${e.desc||''}</td><td>${e.mode}</td><td><button class="btn-ghost" onclick="delExp('${e.id}')">🗑️</button></td></tr>`;}).join('');
 }
-function delExp(id){DB.expenses=DB.expenses.filter(e=>e.id!==id);save();renderExpenses();}
+function delExp(id){addDeletedRecordTombstone(id);DB.expenses=DB.expenses.filter(e=>e.id!==id);save();renderExpenses();}
 
 /* ---------- INVENTORY ---------- */
 function saveInv(){
@@ -3840,7 +4131,7 @@ function renderInv(){
   if(!DB.inventory.length){tb.innerHTML='<tr><td colspan="5" class="muted">No items.</td></tr>';return;}
   tb.innerHTML=DB.inventory.map(i=>{const low=i.qty<=i.min;return `<tr><td>${i.name}</td><td>${i.qty} ${i.unit}</td><td>${i.min}</td><td>${low?'<span class="pill" style="background:#fdeceb;color:var(--red)">LOW</span>':'<span class="pill" style="background:#e7f7ee;color:var(--ok)">OK</span>'}</td><td><button class="btn-ghost" onclick="delInv('${i.id}')">🗑️</button></td></tr>`;}).join('');
 }
-function delInv(id){DB.inventory=DB.inventory.filter(i=>i.id!==id);DB.recipes=DB.recipes.filter(r=>r.invId!==id);save();renderInv();}
+function delInv(id){addDeletedRecordTombstone(id);(DB.recipes||[]).forEach(r=>{if(r.invId===id&&r.id)addDeletedRecordTombstone(r.id);});DB.inventory=DB.inventory.filter(i=>i.id!==id);DB.recipes=DB.recipes.filter(r=>r.invId!==id);save();renderInv();}
 
 /* ---------- SMART STOCK / RECIPES ---------- */
 function renderRecipeControls(){
@@ -3855,9 +4146,9 @@ function renderRecipeControls(){
 function addRecipeLine(){
   const dishId=$('#rcDish').value,invId=$('#rcIng').value,qty=+$('#rcQty').value||0;
   if(!dishId||!invId||!qty){toast('Pick dish, ingredient & qty');return;}
-  DB.recipes.push({id:uid('r'),dishId,invId,qty});save();$('#rcQty').value='';renderRecipeControls();toast('Recipe added');
+  DB.recipes.push({id:uid('r'),dishId,invId,qty,updatedAt:Date.now()});save();$('#rcQty').value='';renderRecipeControls();toast('Recipe added');
 }
-function delRecipe(id){DB.recipes=DB.recipes.filter(r=>r.id!==id);save();renderRecipeControls();}
+function delRecipe(id){addDeletedRecordTombstone(id);DB.recipes=DB.recipes.filter(r=>r.id!==id);save();renderRecipeControls();}
 
 function saveCustomerLive(){
   try{
@@ -3868,10 +4159,11 @@ function saveCustomerLive(){
     const addr = (cart && cart.addr) ? cart.addr : (document.getElementById('custAddr')?.value || '');
     if(!name && !addr) return;
     let c = DB.customers.find(x=>normPhone(x.phone)===n);
-    if(!c){ c={id:uid('c'),phone:phone,name:name||'',addr:addr||'',orders:0,spend:0,lastOrder:''}; DB.customers.push(c); }
+    if(!c){ c={id:uid('c'),phone:phone,name:name||'',addr:addr||'',orders:0,spend:0,lastOrder:'',updatedAt:Date.now()}; DB.customers.push(c); }
     else {
       if(name) c.name = name;
       if(addr) c.addr = addr;
+      c.updatedAt = Date.now();
     }
     touchCart(); persist(); schedulePush();
     refreshCustomerDatalist();
@@ -3884,6 +4176,7 @@ function deductStock(bill){
       const inv=DB.inventory.find(x=>x.id===r.invId);if(!inv)return;
       const used=r.qty*it.qty*(it.size==='half'?0.6:1);
       inv.qty=Math.round((inv.qty-used)*1000)/1000;
+      inv.updatedAt=Date.now();
       DB.deductions.push({ts:Date.now(),bill:bill.no,invId:r.invId,name:inv.name,qty:used});
     });
   });
@@ -3925,7 +4218,7 @@ async function aiReorder(){
 /* ---------- VENDORS ---------- */
 function saveVendor(){
   const name=$('#vnName').value.trim();if(!name){toast('Name?');return;}
-  DB.vendors.push({id:uid('v'),name,cat:$('#vnCat').value,phone:$('#vnPhone').value,outstanding:+$('#vnOut').value||0});
+  DB.vendors.push({id:uid('v'),name,cat:$('#vnCat').value,phone:$('#vnPhone').value,outstanding:+$('#vnOut').value||0,updatedAt:Date.now()});
   save();$('#vnName').value='';$('#vnPhone').value='';$('#vnOut').value='0';renderVendors();toast('Vendor added');
 }
 function saveVendorTxn(){
@@ -3933,10 +4226,11 @@ function saveVendorTxn(){
   if(!vid||!amt){toast('Vendor & amount?');return;}
   const v=DB.vendors.find(x=>x.id===vid);
   if(type==='purchase')v.outstanding+=amt;else v.outstanding-=amt;
-  const txn={id:uid('vt'),ts:Date.now(),vendorId:vid,vendor:v.name,type,amt,note:$('#poNote').value};
+  v.updatedAt=Date.now();
+  const txn={id:uid('vt'),ts:Date.now(),updatedAt:Date.now(),vendorId:vid,vendor:v.name,type,amt,note:$('#poNote').value};
   // a purchase is also a cash/credit expense record
   if(type==='purchase'){
-    const exp={id:uid('e'),ts:txn.ts,cat:'Raw Materials',amt,desc:txn.note||('Purchase: '+v.name),vendor:v.name,mode:'Credit',by:CUR.name,source:'vendorTxn',sourceId:txn.id};
+    const exp={id:uid('e'),ts:txn.ts,updatedAt:txn.updatedAt,cat:'Raw Materials',amt,desc:txn.note||('Purchase: '+v.name),vendor:v.name,mode:'Credit',by:CUR.name,source:'vendorTxn',sourceId:txn.id};
     DB.expenses.push(exp); txn.expenseId=exp.id;
   }
   DB.vendorTxns.push(txn);
@@ -3962,12 +4256,13 @@ function renderVendors(){
     return `<tr><td>${new Date(t.ts).toLocaleDateString('en-IN')}</td><td>${t.vendor}</td><td>${t.type==='purchase'?'🛒 Purchase':'💸 Payment'}</td><td>${money(t.amt)}</td><td>${t.note||''}</td><td>${acts}</td></tr>`;
   }).join('');
 }
-function delVendor(id){confirmDlg('Delete this vendor?',function(){DB.vendors=DB.vendors.filter(v=>v.id!==id);save();renderVendors();},'Delete');}
+function delVendor(id){confirmDlg('Delete this vendor?',function(){addDeletedRecordTombstone(id);DB.vendors=DB.vendors.filter(v=>v.id!==id);save();renderVendors();},'Delete');}
 
 function vendorTxnEffect(type,amt){return type==='purchase'?(+amt||0):-(+amt||0);}
 function applyVendorTxnEffect(vendorId,type,amt,reverse){
   const v=DB.vendors.find(x=>x.id===vendorId); if(!v)return;
   v.outstanding += vendorTxnEffect(type,amt) * (reverse?-1:1);
+  v.updatedAt = Date.now();
 }
 function findVendorExpense(txn){
   if(!txn||txn.type!=='purchase')return null;
@@ -3980,11 +4275,11 @@ function syncVendorExpense(txn, oldTxn){
   const oldWasPurchase=oldTxn&&oldTxn.type==='purchase';
   const newIsPurchase=txn&&txn.type==='purchase';
   let e=oldWasPurchase?findVendorExpense(oldTxn):findVendorExpense(txn);
-  if(oldWasPurchase && !newIsPurchase){ if(e)DB.expenses=DB.expenses.filter(x=>x.id!==e.id); txn.expenseId=''; return; }
+  if(oldWasPurchase && !newIsPurchase){ if(e){addDeletedRecordTombstone(e.id);DB.expenses=DB.expenses.filter(x=>x.id!==e.id);} txn.expenseId=''; return; }
   if(newIsPurchase){
     const v=DB.vendors.find(x=>x.id===txn.vendorId);
-    if(e){ e.ts=txn.ts; e.amt=+txn.amt||0; e.desc=txn.note||('Purchase: '+txn.vendor); e.vendor=txn.vendor; e.source='vendorTxn'; e.sourceId=txn.id; txn.expenseId=e.id; }
-    else { e={id:uid('e'),ts:txn.ts,cat:'Raw Materials',amt:+txn.amt||0,desc:txn.note||('Purchase: '+txn.vendor),vendor:txn.vendor,mode:'Credit',by:(CUR&&CUR.name)||'Developer',source:'vendorTxn',sourceId:txn.id}; DB.expenses.push(e); txn.expenseId=e.id; }
+    if(e){ e.ts=txn.ts; e.updatedAt=Date.now(); e.amt=+txn.amt||0; e.desc=txn.note||('Purchase: '+txn.vendor); e.vendor=txn.vendor; e.source='vendorTxn'; e.sourceId=txn.id; txn.expenseId=e.id; }
+    else { e={id:uid('e'),ts:txn.ts,updatedAt:Date.now(),cat:'Raw Materials',amt:+txn.amt||0,desc:txn.note||('Purchase: '+txn.vendor),vendor:txn.vendor,mode:'Credit',by:(CUR&&CUR.name)||'Developer',source:'vendorTxn',sourceId:txn.id}; DB.expenses.push(e); txn.expenseId=e.id; }
   }
 }
 function devEditVendorTxn(id){
@@ -4010,7 +4305,7 @@ function devSaveVendorTxn(id){
   applyVendorTxnEffect(old.vendorId,old.type,old.amt,true);
   const vid=$('#devVtVendor').value, v=DB.vendors.find(x=>x.id===vid); if(!v){toast('Vendor missing');return;}
   const amt=+$('#devVtAmt').value||0; if(!amt){toast('Amount required');return;}
-  t.vendorId=vid; t.vendor=v.name; t.type=$('#devVtType').value; t.amt=amt; t.note=$('#devVtNote').value; t.ts=new Date(($('#devVtDate').value||todayStr())+'T12:00:00').getTime();
+  t.vendorId=vid; t.vendor=v.name; t.type=$('#devVtType').value; t.amt=amt; t.note=$('#devVtNote').value; t.ts=new Date(($('#devVtDate').value||todayStr())+'T12:00:00').getTime(); t.updatedAt=Date.now();
   applyVendorTxnEffect(t.vendorId,t.type,t.amt,false);
   syncVendorExpense(t,old);
   devAudit('edit_vendor_txn',{id,oldVendor:old.vendor,newVendor:t.vendor,oldAmt:old.amt,newAmt:t.amt,oldType:old.type,newType:t.type});
@@ -4022,7 +4317,8 @@ function devDeleteVendorTxn(id){
   const t=DB.vendorTxns[idx];
   confirmDlg('Developer: delete vendor '+(t.type==='purchase'?'purchase':'payment')+' of '+money(t.amt)+' for '+t.vendor+'?',function(){
     applyVendorTxnEffect(t.vendorId,t.type,t.amt,true);
-    const e=findVendorExpense(t); if(e)DB.expenses=DB.expenses.filter(x=>x.id!==e.id);
+    const e=findVendorExpense(t); if(e){addDeletedRecordTombstone(e.id);DB.expenses=DB.expenses.filter(x=>x.id!==e.id);}
+    addDeletedRecordTombstone(id);
     DB.vendorTxns.splice(idx,1); devAudit('delete_vendor_txn',{id,vendor:t.vendor,type:t.type,amt:t.amt});
     save();renderVendors();toast('🗑️ Vendor transaction deleted');
   },'Delete');
@@ -4177,13 +4473,13 @@ function findPayrollExpense(pay){
 function syncPayrollExpense(pay, oldPay){
   const oldNeeds=oldPay&&payrollNeedsExpense(oldPay.type), newNeeds=pay&&payrollNeedsExpense(pay.type);
   let e=oldNeeds?findPayrollExpense(oldPay):findPayrollExpense(pay);
-  if(oldNeeds && !newNeeds){ if(e)DB.expenses=DB.expenses.filter(x=>x.id!==e.id); pay.expenseId=''; return; }
+  if(oldNeeds && !newNeeds){ if(e){addDeletedRecordTombstone(e.id);DB.expenses=DB.expenses.filter(x=>x.id!==e.id);} pay.expenseId=''; return; }
   if(newNeeds){
     if(e){ e.ts=pay.ts||Date.now(); e.updatedAt=Date.now(); e.amt=+pay.amt||0; e.desc=pay.type+' — '+pay.staffName; e.vendor=pay.staffName; e.mode=pay.mode; e.source='payroll'; e.sourceId=pay.id; pay.expenseId=e.id; }
     else { e={id:uid('e'),ts:pay.ts||Date.now(),updatedAt:Date.now(),cat:'Salary',amt:+pay.amt||0,desc:pay.type+' — '+pay.staffName,vendor:pay.staffName,mode:pay.mode,by:(CUR&&CUR.name)||'Developer',source:'payroll',sourceId:pay.id}; DB.expenses.push(e); pay.expenseId=e.id; }
   }
 }
-function delPayment(id){confirmDlg('Delete this payment record?',function(){const p=DB.payments.find(x=>x.id===id);const e=findPayrollExpense(p);if(e)DB.expenses=DB.expenses.filter(x=>x.id!==e.id);DB.payments=DB.payments.filter(p=>p.id!==id);save();renderPayroll();},'Delete');}
+function delPayment(id){confirmDlg('Delete this payment record?',function(){const p=DB.payments.find(x=>x.id===id);const e=findPayrollExpense(p);if(e){addDeletedRecordTombstone(e.id);DB.expenses=DB.expenses.filter(x=>x.id!==e.id);}addDeletedRecordTombstone(id);DB.payments=DB.payments.filter(p=>p.id!==id);save();renderPayroll();},'Delete');}
 function devEditPayrollPayment(id){
   if(!isDeveloper()){toast('Developer only');return;}
   const p=DB.payments.find(x=>x.id===id); if(!p){toast('Payment not found');return;}
@@ -4228,9 +4524,9 @@ function fillSettings(){
   ensurePrintSettings(s);
   $('#setBillRoll').value=s.billRoll;$('#setBillFont').value=s.billFont;$('#setBillAutoPrint').checked=!!s.billAutoPrint;
   $('#setKotRoll').value=s.kotRoll;$('#setKotFont').value=s.kotFont;$('#setKotAutoPrint').checked=!!s.kotAutoPrint;
-  $('#setRawbtBill').checked=!!s.rawbtBill;$('#setRawbtKot').checked=!!s.rawbtKot;$('#setRawbtChars').value=s.rawbtChars||32;$('#setRawbtQR').checked=!!s.rawbtQR;$('#setRawbtCut').checked=!!s.rawbtCut;if($('#setAutoTableQrKitchen'))$('#setAutoTableQrKitchen').checked=s.autoTableQrKitchen!==false;
+  $('#setRawbtBill').checked=!!s.rawbtBill;$('#setRawbtKot').checked=!!s.rawbtKot;$('#setRawbtChars').value=s.rawbtChars||32;$('#setRawbtQR').checked=!!s.rawbtQR;$('#setRawbtCut').checked=!!s.rawbtCut;if($('#setAutoTableQrKitchen'))$('#setAutoTableQrKitchen').checked=s.autoTableQrKitchen!==false;if($('#setVoiceAnnounce'))$('#setVoiceAnnounce').checked=s.voiceAnnounce!==false;
   const _fbc=(typeof fbConf==='function')?fbConf():{apiKey:'',projectId:'',appId:'',docPath:'pos/induswok-default'};
-  $('#setFirebaseApiKey').value=s.firebaseApiKey||_fbc.apiKey||'';$('#setFirebaseProjectId').value=s.firebaseProjectId||_fbc.projectId||'';$('#setFirebaseAppId').value=s.firebaseAppId||_fbc.appId||'';$('#setFirebaseDocPath').value=s.firebaseDocPath||_fbc.docPath||'pos/induswok-default';$('#setAiProv').value=s.aiProv;$('#setAiKey').value=s.aiKey;
+  $('#setFirebaseApiKey').value=s.firebaseApiKey||_fbc.apiKey||'';$('#setFirebaseProjectId').value=s.firebaseProjectId||_fbc.projectId||'';$('#setFirebaseAppId').value=s.firebaseAppId||_fbc.appId||'';$('#setFirebaseDocPath').value=(s.firebaseDocPath&&s.firebaseDocPath!=='pos/default'?s.firebaseDocPath:'')||_fbc.docPath||'pos/induswok-default';$('#setAiProv').value=s.aiProv;$('#setAiKey').value=s.aiKey;
   try{const _h=document.getElementById('fbCfgHint'); if(_h)_h.textContent=(!s.firebaseApiKey&&_fbc.apiKey)?'✅ Auto-filled from firebase-config.js':'Settings-page values override firebase-config.js on THIS device.';}catch(e){}
   renderUsers();try{renderRbac();}catch(e){}updateSyncStatusUI();
   try{
@@ -4250,9 +4546,9 @@ function fillSettings(){
 function toggleGstFields(){const on=$('#setGstEnabled').checked;$('#gstRates').style.opacity=on?'1':'.4';$('#setCgst').disabled=!on;$('#setSgst').disabled=!on;}
 function saveSettings(){const s=DB.settings;s.name=$('#setName').value;s.tagline=$('#setTag').value;s.phone=$('#setPhone').value;s.addr1=$('#setAddr1').value;s.addr2=$('#setAddr2').value;s.gst=$('#setGst').value;s.upi=$('#setUpi').value;s.thanks=$('#setThanks').value;s.gstEnabled=$('#setGstEnabled').checked;s.cgst=+$('#setCgst').value||0;s.sgst=+$('#setSgst').value||0;
   markMeta('settingsAt');save();$('#topTagline').textContent=s.tagline;toast('Saved ✅');}
-function savePrinter(){const s=DB.settings;ensurePrintSettings(s);s.billRoll=+$('#setBillRoll').value||72;s.billFont=+$('#setBillFont').value||12;s.billAutoPrint=$('#setBillAutoPrint').checked;s.kotRoll=+$('#setKotRoll').value||72;s.kotFont=+$('#setKotFont').value||13;s.kotAutoPrint=$('#setKotAutoPrint').checked;s.rawbtBill=$('#setRawbtBill').checked;s.rawbtKot=$('#setRawbtKot').checked;s.rawbtChars=+$('#setRawbtChars').value||32;s.rawbtQR=$('#setRawbtQR').checked;s.rawbtCut=$('#setRawbtCut').checked;if($('#setAutoTableQrKitchen'))s.autoTableQrKitchen=$('#setAutoTableQrKitchen').checked;s.roll=s.billRoll;s.font=s.billFont;s.autoPrint=s.billAutoPrint;
+function savePrinter(){const s=DB.settings;ensurePrintSettings(s);s.billRoll=+$('#setBillRoll').value||72;s.billFont=+$('#setBillFont').value||12;s.billAutoPrint=$('#setBillAutoPrint').checked;s.kotRoll=+$('#setKotRoll').value||72;s.kotFont=+$('#setKotFont').value||13;s.kotAutoPrint=$('#setKotAutoPrint').checked;s.rawbtBill=$('#setRawbtBill').checked;s.rawbtKot=$('#setRawbtKot').checked;s.rawbtChars=+$('#setRawbtChars').value||32;s.rawbtQR=$('#setRawbtQR').checked;s.rawbtCut=$('#setRawbtCut').checked;if($('#setAutoTableQrKitchen'))s.autoTableQrKitchen=$('#setAutoTableQrKitchen').checked;if($('#setVoiceAnnounce'))s.voiceAnnounce=$('#setVoiceAnnounce').checked;s.roll=s.billRoll;s.font=s.billFont;s.autoPrint=s.billAutoPrint;
   // v12.6: save printer as DEVICE-LOCAL too, so other devices don't overwrite it
-  try{ setLocalPrinterSettings({billRoll:s.billRoll,billFont:s.billFont,billAutoPrint:s.billAutoPrint,kotRoll:s.kotRoll,kotFont:s.kotFont,kotAutoPrint:s.kotAutoPrint,rawbtBill:s.rawbtBill,rawbtKot:s.rawbtKot,rawbtChars:s.rawbtChars,rawbtQR:s.rawbtQR,rawbtCut:s.rawbtCut,autoTableQrKitchen:s.autoTableQrKitchen}); }catch(e){}
+  try{ setLocalPrinterSettings({billRoll:s.billRoll,billFont:s.billFont,billAutoPrint:s.billAutoPrint,kotRoll:s.kotRoll,kotFont:s.kotFont,kotAutoPrint:s.kotAutoPrint,rawbtBill:s.rawbtBill,rawbtKot:s.rawbtKot,rawbtChars:s.rawbtChars,rawbtQR:s.rawbtQR,rawbtCut:s.rawbtCut,autoTableQrKitchen:s.autoTableQrKitchen,voiceAnnounce:s.voiceAnnounce}); }catch(e){}
   markMeta('settingsAt');save();toast('Printing settings saved (device-local)');}
 function saveDeviceName(){
   const v=(document.getElementById('setDeviceName')?.value||'').trim();
@@ -4266,7 +4562,10 @@ function saveFirebase(){
   DB.settings.firebaseApiKey=$('#setFirebaseApiKey').value.trim();
   DB.settings.firebaseProjectId=$('#setFirebaseProjectId').value.trim();
   DB.settings.firebaseAppId=$('#setFirebaseAppId').value.trim();
-  DB.settings.firebaseDocPath=$('#setFirebaseDocPath').value.trim()||'pos/default';
+  const rawPath=$('#setFirebaseDocPath').value.trim();
+  DB.settings.firebaseDocPath=(!rawPath||rawPath==='pos/default')?'pos/induswok-default':rawPath;
+  $('#setFirebaseDocPath').value=DB.settings.firebaseDocPath;
+  _firestoreDB=null;
   markMeta('settingsAt');save();toast('Firebase config saved');startSync();
 }
 // v14: effective Firebase config — Settings page first, then firebase-config.js.
@@ -4274,7 +4573,9 @@ function fbConf(){
   const s=(DB&&DB.settings)||{};
   const f=(typeof window!=='undefined'&&window.IW_FIREBASE_CONFIG)||{};
   const norm=v=>String(v||'').trim();
-  return { apiKey:norm(s.firebaseApiKey)||norm(f.apiKey), projectId:norm(s.firebaseProjectId)||norm(f.projectId), appId:norm(s.firebaseAppId)||norm(f.appId), docPath:norm(s.firebaseDocPath)||norm(f.docPath)||'pos/induswok-default' };
+  const dp=norm(s.firebaseDocPath);
+  const docPath=(dp && dp!=='pos/default')?dp:(norm(f.docPath)||'pos/induswok-default');
+  return { apiKey:norm(s.firebaseApiKey)||norm(f.apiKey), projectId:norm(s.firebaseProjectId)||norm(f.projectId), appId:norm(s.firebaseAppId)||norm(f.appId), docPath };
 }
 function firebaseEnabled(){
   const c=fbConf();
@@ -4426,6 +4727,8 @@ let _syncing=false;      // manual "Sync now" running (for button spinner)
 let _firestoreUnsub=null;
 let _firestoreDoc=null;
 let _firestoreDB=null;
+let _firestoreCfgKey='';
+let _lastSyncError='';
 let _initialSyncDone=getInitialSyncDoneFlag(); // true means we have pulled at least once from server
 let _initialPullInProgress=false;
 let _serverPullOk=false;
@@ -4433,28 +4736,147 @@ let _cloudDocExists=false;
 let _allowCloudInit=false;
 let _bootSyncReady=!firebaseEnabled();
 let _offlineMode=false;
-const OPTIONAL_FIRESTORE_FEATURES=false; // enable only after rules exist for optional collections
+const OPTIONAL_FIRESTORE_FEATURES=true; // rules exist in firestore.rules for pos_devices, induswok_bills, induswok_table_requests
 
 function syncUrl(){return (DB.settings.syncUrl||'').trim();} /* legacy compat */
+
+function withSyncTimeout(promise, ms, label){
+  return new Promise((resolve, reject)=>{
+    let settled = false;
+    const t = setTimeout(()=>{
+      if(!settled){ settled = true; reject(new Error((label||'Firestore')+' timed out after '+ms+'ms')); }
+    }, ms||7500);
+    Promise.resolve(promise).then(v=>{
+      if(!settled){ settled = true; clearTimeout(t); resolve(v); }
+    }, err=>{
+      if(!settled){ settled = true; clearTimeout(t); reject(err); }
+    });
+  });
+}
+
+function getFirestoreRestUrl(){
+  const cfg = fbConf();
+  if(!cfg.apiKey || !cfg.projectId || !cfg.docPath) return '';
+  return 'https://firestore.googleapis.com/v1/projects/'+encodeURIComponent(cfg.projectId)+'/databases/(default)/documents/'+cfg.docPath+'?key='+encodeURIComponent(cfg.apiKey);
+}
+
+async function firestoreRestGetDoc(){
+  const url = getFirestoreRestUrl();
+  if(!url) throw new Error('Firebase config missing');
+  const ctrl = (typeof AbortController!=='undefined') ? new AbortController() : null;
+  const timer = ctrl ? setTimeout(()=>ctrl.abort(), 8000) : null;
+  try{
+    const r = await fetch(url, { method:'GET', cache:'no-store', signal: ctrl ? ctrl.signal : undefined });
+    if(timer) clearTimeout(timer);
+    if(r.status === 404){
+      return { exists: false, data: ()=>null, updateTime: null };
+    }
+    if(!r.ok){
+      const txt = await r.text().catch(()=>'');
+      throw new Error('Firestore REST read HTTP '+r.status+(txt?(': '+txt.slice(0,120)):''));
+    }
+    const raw = await r.json();
+    const f = raw.fields || {};
+    const revVal = f.rev ? +(f.rev.integerValue ?? f.rev.doubleValue ?? 0) : 0;
+    const dataStr = (f.data && f.data.stringValue) || '{}';
+    const devStr = (f.device && f.device.stringValue) || '';
+    const devNameStr = (f.deviceName && f.deviceName.stringValue) || '';
+    return {
+      exists: true,
+      updateTime: raw.updateTime || null,
+      data: () => ({ data: dataStr, rev: revVal, device: devStr, deviceName: devNameStr })
+    };
+  }catch(e){
+    if(timer) clearTimeout(timer);
+    throw e;
+  }
+}
+
+async function firestoreRestWriteDoc(snap, rev, expectedUpdateTime, docExists){
+  const baseUrl = getFirestoreRestUrl();
+  if(!baseUrl) throw new Error('Firebase config missing');
+  const body = {
+    fields: {
+      data: { stringValue: JSON.stringify(snap) },
+      rev: { integerValue: String(rev) },
+      updatedAt: { timestampValue: new Date().toISOString() },
+      device: { stringValue: String(DEVICE_ID||'pos') },
+      deviceName: { stringValue: String((typeof CUR!=='undefined' && CUR && CUR.name) ? CUR.name : (getDeviceName()||'POS')) }
+    }
+  };
+  let url = baseUrl;
+  if(docExists && expectedUpdateTime){
+    url += '&currentDocument.updateTime=' + encodeURIComponent(expectedUpdateTime);
+  } else if(docExists === false){
+    url += '&currentDocument.exists=false';
+  }
+  const ctrl = (typeof AbortController!=='undefined') ? new AbortController() : null;
+  const timer = ctrl ? setTimeout(()=>ctrl.abort(), 10000) : null;
+  try{
+    const r = await fetch(url, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+      signal: ctrl ? ctrl.signal : undefined
+    });
+    if(timer) clearTimeout(timer);
+    if(r.status === 409 || r.status === 412){
+      throw new Error('server_newer_conflict');
+    }
+    if(!r.ok){
+      const txt = await r.text().catch(()=>'');
+      throw new Error('Firestore REST write HTTP '+r.status+(txt?(': '+txt.slice(0,120)):''));
+    }
+    return true;
+  }catch(e){
+    if(timer) clearTimeout(timer);
+    throw e;
+  }
+}
 
 function initFirebase(){
   try{
     if(!firebaseEnabled()) return false;
-    if(_firestoreDB) return true;
     const cfg = fbConf();
+    const cfgKey = [cfg.apiKey, cfg.projectId, cfg.appId||''].join('|');
+    if(_firestoreDB && _firestoreCfgKey === cfgKey) return true;
+    if(_firestoreUnsub){ try{_firestoreUnsub();}catch(e){} _firestoreUnsub=null; }
+    let app = null;
     if(!firebase.apps.length){
-      firebase.initializeApp({ apiKey: cfg.apiKey, projectId: cfg.projectId, appId: cfg.appId||undefined });
+      app = firebase.initializeApp({ apiKey: cfg.apiKey, projectId: cfg.projectId, appId: cfg.appId||undefined });
     } else {
-      try { firebase.app(); } catch(e){}
+      const defApp = firebase.app();
+      const defOpts = (defApp && defApp.options) || {};
+      if(defOpts.projectId === cfg.projectId && defOpts.apiKey === cfg.apiKey){
+        app = defApp;
+      } else {
+        const appName = 'iw_' + cfg.projectId.replace(/[^a-zA-Z0-9_-]/g,'_');
+        const existing = firebase.apps.find(a=>a.name===appName);
+        app = existing || firebase.initializeApp({ apiKey: cfg.apiKey, projectId: cfg.projectId, appId: cfg.appId||undefined }, appName);
+      }
     }
-    _firestoreDB = firebase.firestore();
+    _firestoreDB = app.firestore();
+    _firestoreCfgKey = cfgKey;
+    // IMPORTANT: settings() MUST be called BEFORE enablePersistence() or any Firestore operation.
+    // experimentalAutoDetectLongPolling fixes WebChannel hangs in Android WebView & mobile ISP networks.
+    if(!_firestoreDB._iw_configured){
+      try {
+        _firestoreDB.settings({
+          cacheSizeBytes: firebase.firestore.CACHE_SIZE_UNLIMITED,
+          experimentalAutoDetectLongPolling: true,
+          merge: true
+        });
+      } catch(e){}
+      _firestoreDB._iw_configured = true;
+    }
     if(!_firestoreDB._iw_persist){
-      _firestoreDB.enablePersistence({synchronizeTabs:true}).catch(err=>{
-        console.warn('Firestore persistence:', err.code);
-      });
       _firestoreDB._iw_persist = true;
+      try {
+        _firestoreDB.enablePersistence({synchronizeTabs:true}).catch(err=>{
+          console.warn('Firestore persistence:', err && err.code ? err.code : err);
+        });
+      } catch(e){}
     }
-    try { _firestoreDB.settings({ cacheSizeBytes: firebase.firestore.CACHE_SIZE_UNLIMITED }); } catch(e){}
     return true;
   }catch(e){ console.warn('Firebase init failed', e); return false; }
 }
@@ -4462,11 +4884,19 @@ function getDocPath(){ return fbConf().docPath; }
 
 function snapshot(){
   try{pruneClosedCarts();}catch(e){}
-  // v13: ensure snapshot stays <700KB — auto-archive oldest bills before snapshot
+  // v13/v15.3: ensure snapshot stays <700KB — auto-archive oldest bills & bound transient logs
   try{
+    const cut24h = Date.now() - 24*3600000;
+    if(Array.isArray(DB.kots) && DB.kots.length > 150){
+      DB.kots = DB.kots.filter(k => k && (k.status !== 'done' || (k.updatedAt||k.ts||0) > cut24h)).slice(-200);
+    }
+    const cut30d = Date.now() - 30*24*3600000;
+    if(Array.isArray(DB.deductions) && DB.deductions.length > 400){
+      DB.deductions = DB.deductions.filter(d => d && (d.ts||0) > cut30d).slice(-500);
+    }
     const kb=Math.round(JSON.stringify(DB).length/1024);
-    if(kb>700 || (DB.bills||[]).length>AUTO_ARCHIVE_KEEP){
-      autoArchiveIfNeeded();
+    if(kb>680 || (DB.bills||[]).length>AUTO_ARCHIVE_KEEP){
+      autoArchiveIfNeeded(kb>680);
     }
   }catch(e){}
   const o={rev:_rev,ts:Date.now(),device:DEVICE_ID,deviceName:getDeviceName()||DEVICE_ID};
@@ -4475,7 +4905,7 @@ function snapshot(){
       // Only sync recent bills in main doc — old bills live in sharded collection + local archive.
       // v15.2: a tombstoned/archived bill must NEVER leave this device, even if a
       // stale merge left one sitting in DB.bills — this is the final gate.
-      const cut=DB.billsArchiveCutoff||0;
+      const cut=Math.min(DB.billsArchiveCutoff||0, Date.now());
       o[k]=(DB[k]||[]).filter(b=>b&&!isDeletedBill(b.no||b.id)&&(!cut||billTs(b)>=cut)).slice(-AUTO_ARCHIVE_KEEP);
     } else {
       o[k]=DB[k];
@@ -4485,149 +4915,207 @@ function snapshot(){
   o.closedCarts=DB.closedCarts||{};
   o.cartTombstones=DB.cartTombstones||{};
   try{pruneBillTombstones();}catch(e){}
+  try{pruneRecordTombstones();}catch(e){}
   o.deletedBills=DB.deletedBills||{};
+  o.deletedRecords=DB.deletedRecords||{};
   o.menuVersion=DB.menuVersion;
   o._meta=DB._meta||{settingsAt:0,menuAt:0,usersAt:0};
-  o.billsArchiveCutoff=DB.billsArchiveCutoff||0;
+  o.billsArchiveCutoff=Math.min(DB.billsArchiveCutoff||0, Date.now());
   return o;
 }
 function schedulePush(){
   // BLOCK push until we have done initial pull from server — this is the core fix
   // for the "old phone pushes old data and disturbs restaurant phone" bug.
-  if(!_syncEnabled||!firebaseEnabled()) return;
+  if(!firebaseEnabled()) return;
+  if(!_syncEnabled) _syncEnabled = true;
   if(!_initialSyncDone){
-    // Defer: mark pending so we'll push AFTER first pull merges, not before
+    // Defer: mark pending and trigger initial pull so we'll push right after pull merges
     markPendingWrite();
-    console.log('[sync] schedulePush deferred — initial sync not done yet');
+    console.log('[sync] schedulePush deferred — initial sync not done yet, pulling now');
+    if(!_pulling) firebasePull({force:true}).catch(()=>{});
     return;
   }
   clearTimeout(_pushTimer);
-  _pushTimer=setTimeout(firebasePush, 120);
+  _pushTimer=setTimeout(()=>{ firebasePush().catch(()=>{}); }, 120);
 }
 async function firebasePush(){
-  if(!_syncEnabled||!firebaseEnabled()) return;
+  if(!firebaseEnabled()) return false;
+  if(!_syncEnabled) _syncEnabled = true;
   if(!_initialSyncDone){
-    console.log('[sync] firebasePush blocked — initial sync not done, pulling first');
+    console.log('[sync] firebasePush waiting for initial pull first');
     markPendingWrite();
-    firebasePull({force:true}).catch(()=>{});
-    return;
+    await firebasePull({force:true, skipAutoPush:true}).catch(()=>{});
+    if(!_initialSyncDone) return false;
+  }
+  if(!_cloudDocExists && !_allowCloudInit && !_serverPullOk){
+    await firebasePull({force:true, skipAutoPush:true}).catch(()=>{});
+  }
+  if(!_cloudDocExists && _serverPullOk){
+    _allowCloudInit = true;
   }
   if(!_cloudDocExists && !_allowCloudInit){
-    console.warn('[sync] cloud document is empty; refusing automatic initialization from local data');
+    console.warn('[sync] cloud document status unknown; deferring push');
     setSyncBadge('warn');
-    return;
+    return false;
   }
-  if(!initFirebase())return;
-  if(_pushing){ _pendingPush=true; return; }
+  initFirebase();
+  if(_pushing){ _pendingPush=true; return false; }
   _pushing=true;
+  let pushedOk = false;
+  let conflictPullNeeded = false;
   try{
     const snap = snapshot();
-    // bump rev based on stored rev to keep monotonic across reloads
     const stored = getStoredRev();
     _rev = Math.max(_rev, stored) + 1;
     snap.rev = _rev;
-    const ref = _firestoreDB.doc(getDocPath());
-    // Use transaction to avoid overwriting newer server data (last-write-wins race fix)
-    await _firestoreDB.runTransaction(async (tx)=>{
-      const doc = await tx.get(ref);
-      if(doc.exists){
-        const d=doc.data();
-        const serverRev = d.rev || 0;
-        // If server is newer or equal, abort — we must pull first
+    const devName = (typeof CUR!=='undefined' && CUR && CUR.name) ? CUR.name : (getDeviceName()||'POS');
+    let sdkSuccess = false;
+    if(_firestoreDB){
+      try{
+        const ref = _firestoreDB.doc(getDocPath());
+        await withSyncTimeout(_firestoreDB.runTransaction(async (tx)=>{
+          const doc = await tx.get(ref);
+          if(doc.exists){
+            const d=doc.data()||{};
+            let j=null; try{j=JSON.parse(d.data||'{}');}catch(_){}
+            const serverRev = Math.max(+(d.rev||0), +(j&&j.rev||0));
+            if(serverRev >= _rev){
+              throw new Error('server_newer_'+serverRev);
+            }
+          }
+          tx.set(ref, {
+            data: JSON.stringify(snap),
+            rev: _rev,
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+            device: DEVICE_ID,
+            deviceName: devName
+          }, {merge:false});
+        }), 7500, 'Firestore push transaction');
+        sdkSuccess = true;
+      }catch(sdkErr){
+        const smsg = String(sdkErr && sdkErr.message || '');
+        if(smsg.startsWith('server_newer_')) throw sdkErr;
+        console.warn('[sync] SDK push failed, trying REST fallback:', smsg);
+      }
+    }
+    if(!sdkSuccess){
+      const rDoc = await firestoreRestGetDoc();
+      if(rDoc.exists){
+        const d = rDoc.data() || {};
+        let j = null; try{ j = JSON.parse(d.data||'{}'); }catch(_){}
+        const serverRev = Math.max(+(d.rev||0), +(j&&j.rev||0));
         if(serverRev >= _rev){
           throw new Error('server_newer_'+serverRev);
         }
       }
-      tx.set(ref, {
-        data: JSON.stringify(snap),
-        rev: _rev,
-        updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
-        device: DEVICE_ID,
-        deviceName: (CUR && CUR.name) ? CUR.name : 'POS'
-      }, {merge:false});
-    });
+      await firestoreRestWriteDoc(snap, _rev, rDoc.updateTime, rDoc.exists);
+    }
     _lastSync = Date.now();
+    _lastSyncError = '';
+    _cloudDocExists = true;
+    _bootSyncReady = true;
     setStoredRev(_rev);
     setInitialSyncDoneFlag(true);
     _initialSyncDone = true;
     clearPendingWrites();
     setSyncBadge('ok');
     _pushFail = 0;
+    pushedOk = true;
     console.log('[sync] push ok rev', _rev);
   }catch(e){
-    const msg = String(e.message||'');
+    const msg = String(e && e.message || e || '');
     if(msg.startsWith('server_newer_')){
       const srv = parseInt(msg.split('_').pop()||'0')||0;
-      console.warn('[sync] Push aborted — server newer (',srv,' >= ',_rev,'), pulling instead');
-      // Revert our bumped rev to stored value, pull latest
+      console.warn('[sync] Push conflict — server newer (',srv,' >= ',_rev,'), pulling & merging then re-pushing');
       _rev = getStoredRev();
       setSyncBadge('warn');
-      setTimeout(()=>{ firebasePull({force:true}).catch(()=>{}); }, 250);
+      conflictPullNeeded = true;
     } else {
       _rev = Math.max(0, _rev-1);
+      _lastSyncError = msg.slice(0, 140);
       setSyncBadge('off');
       console.warn('Firebase push failed', e);
       _pushFail = (_pushFail||0)+1;
-      setTimeout(()=>{ if(_syncEnabled) firebasePush(); }, Math.min(500 * Math.pow(2, _pushFail), 8000));
+      setTimeout(()=>{ if(_syncEnabled) firebasePush().catch(()=>{}); }, Math.min(500 * Math.pow(2, _pushFail), 8000));
     }
   }
   _pushing=false;
-  if(_pendingPush){ _pendingPush=false; setTimeout(firebasePush, 60); }
+  if(conflictPullNeeded){
+    _pendingPush = false;
+    await firebasePull({force:true, skipAutoPush:true}).catch(()=>{});
+    if(_syncEnabled) return await firebasePush();
+    return false;
+  }
+  if(_pendingPush){ _pendingPush=false; setTimeout(()=>{ firebasePush().catch(()=>{}); }, 60); }
+  return pushedOk;
 }
 async function firebasePull(opts){
   opts = opts || {};
   if(!firebaseEnabled()) return false;
-  if(!initFirebase()) return false;
+  initFirebase();
   if(_pulling)return false;
   _pulling=true;
   let changed=false;
   _serverPullOk=false;
   try{
-    const doc=await _firestoreDB.doc(getDocPath()).get({source:opts.force?'server':'default'});
+    let doc = null;
+    if(_firestoreDB){
+      try{
+        doc = await withSyncTimeout(
+          _firestoreDB.doc(getDocPath()).get({source:opts.force?'server':'default'}),
+          6500,
+          'Firestore pull'
+        );
+      }catch(sdkErr){
+        console.warn('[sync] SDK pull failed, trying REST fallback:', sdkErr && sdkErr.message ? sdkErr.message : sdkErr);
+        doc = await firestoreRestGetDoc();
+      }
+    } else {
+      doc = await firestoreRestGetDoc();
+    }
     _serverPullOk=true;
+    _lastSyncError='';
     _cloudDocExists=!!doc.exists;
     if(doc.exists){
       const d = doc.data();
       let j=null;
       try{j=JSON.parse(d.data||'{}');}catch(e){throw new Error('Cloud data is corrupted or unreadable');}
       if(!j||typeof j!=='object')throw new Error('Cloud data is empty or unreadable');
-      const serverRev=d.rev||(j&&j.rev)||0;
+      const serverRev = Math.max(+(d.rev||0), +(j&&j.rev||0));
       const curRev = Math.max(_rev, getStoredRev());
       if(j && serverRev >= 0){
         if(serverRev > curRev){
           console.log('[sync] pull: server newer', serverRev, '>', curRev, '— applying');
           applyRemote(j,{initial:!!opts.initial});
-          _rev = Math.max(serverRev, j.rev||0, _rev);
+          _rev = Math.max(serverRev, _rev);
           setStoredRev(_rev);
           _initialSyncDone = true;
           setInitialSyncDoneFlag(true);
           changed = true;
         }else if(serverRev === curRev){
-          if(opts.force){
+          if(!_initialSyncDone || opts.initial || (opts.force && pendingWrites()===0)){
             console.log('[sync] pull force same rev — applying');
             applyRemote(j,{initial:!!opts.initial});
-            _rev = Math.max(serverRev, j.rev||curRev);
-            setStoredRev(_rev);
-            _initialSyncDone = true;
-            setInitialSyncDoneFlag(true);
             changed = true;
-          } else { _lastSync = Date.now(); }
+          }
+          _rev = Math.max(serverRev, curRev);
+          setStoredRev(_rev);
+          _initialSyncDone = true;
+          setInitialSyncDoneFlag(true);
         }else if(serverRev < curRev){
-          // We are ahead of server — this should not happen after initial sync,
-          // but if it does and we have already synced once, push our newer data up.
+          // We are ahead of server — if we have pending local changes, merge server first and push up.
           if(_initialSyncDone&&!opts.initial&&pendingWrites()){
             console.log('[sync] local ahead with pending changes — merging server first');
             applyRemote(j,{initial:false});
-            _rev=Math.max(serverRev,j.rev||0);
+            _rev=serverRev;
             setStoredRev(_rev);
-            setTimeout(()=>firebasePush().catch(()=>{}),100);
             changed=true;
           }else{
             // If there are no pending local writes, the server is authoritative
             // even when an old/corrupt phone reports a larger revision.
             console.log('[sync] trusting server snapshot',serverRev);
             applyRemote(j,{initial:true});
-            _rev=Math.max(serverRev,j.rev||0);
+            _rev=serverRev;
             setStoredRev(_rev);
             _initialSyncDone=true;
             setInitialSyncDoneFlag(true);
@@ -4635,18 +5123,31 @@ async function firebasePull(opts){
           }
         }
       }
+      _lastSync=Date.now();
+      _bootSyncReady=true;
+      setSyncBadge('ok');
+      if(!opts.skipAutoPush && pendingWrites() > 0 && _syncEnabled){
+        setTimeout(()=>{ firebasePush().catch(()=>{}); }, 80);
+      }
     } else {
-      // An empty configured cloud path is not permission to upload an old
-      // phone's localStorage. Require an explicit owner action instead.
-      console.warn('[sync] no server document at '+getDocPath()+' — automatic upload disabled');
+      // Server responded and confirmed no document exists at this path yet.
+      // Auto-initialize the cloud document so a fresh Firestore project syncs immediately.
+      console.warn('[sync] no server document at '+getDocPath()+' — initializing cloud document');
       _cloudDocExists=false;
-      _initialSyncDone=false;
-      setInitialSyncDoneFlag(false);
+      _allowCloudInit=true;
+      _initialSyncDone=true;
+      setInitialSyncDoneFlag(true);
+      _bootSyncReady=true;
+      markPendingWrite();
+      setSyncBadge('warn');
+      if(!opts.skipAutoPush){
+        _syncEnabled=true;
+        setTimeout(()=>{ firebasePush().catch(()=>{}); }, 100);
+      }
     }
-    _lastSync=Date.now();
-    setSyncBadge('ok');
   }catch(e){
     _serverPullOk=false;
+    _lastSyncError=String(e && e.message || e || 'Network/Firestore error').slice(0, 140);
     setSyncBadge('off');
     console.warn('Firebase pull failed',e);
   }
@@ -4794,19 +5295,20 @@ async function genSequentialBillNo(){
   return genBillNo(); // fallback unique random
 }
 
-// v13 Auto-archive to keep main doc tiny & fast — critical for multi-device smoothness
-function autoArchiveIfNeeded(){
+// v13/v15.3 Auto-archive to keep main doc tiny & fast — critical for multi-device smoothness
+function autoArchiveIfNeeded(forceTrim){
   try{
     const live=DB.bills||[];
-    if(live.length <= AUTO_ARCHIVE_KEEP) return 0;
-    // Keep only recent 7 days or last AUTO_ARCHIVE_KEEP
+    if(!forceTrim && live.length <= AUTO_ARCHIVE_KEEP) return 0;
+    // Keep only recent 7 days or last AUTO_ARCHIVE_KEEP (or fewer if forceTrim due to payload size)
+    const keepLimit = forceTrim ? Math.min(200, Math.max(50, Math.floor(live.length * 0.6))) : AUTO_ARCHIVE_KEEP;
     const cutoff=new Date(); cutoff.setDate(cutoff.getDate()-AUTO_ARCHIVE_DAYS);
     const cutoffStr=_localDate(cutoff);
     const toArchive=live.filter(b=> (b.date||'') < cutoffStr);
     let extra=[];
-    if(live.length > AUTO_ARCHIVE_KEEP){
+    if(live.length > keepLimit){
       const sorted=live.slice().sort((a,b)=> String(a.date||'').localeCompare(String(b.date||'')) );
-      extra=sorted.slice(0, live.length - AUTO_ARCHIVE_KEEP);
+      extra=sorted.slice(0, live.length - keepLimit);
     }
     const allToArchive=[...new Set([...toArchive, ...extra])];
     if(!allToArchive.length) return 0;
@@ -4815,7 +5317,7 @@ function autoArchiveIfNeeded(){
     let added=0;
     allToArchive.forEach(b=>{ if(!seen.has(b.no)){ DB.archivedBills.push(b); added++; } });
     DB.bills=live.filter(b=>!allToArchive.find(x=>x.no===b.no));
-    try{ let mx=DB.billsArchiveCutoff||0; allToArchive.forEach(b=>{ const t=+((b&&(b.ts||b.updatedAt))||0)||0; if(t>mx)mx=t; }); DB.billsArchiveCutoff=mx; }catch(e){}
+    try{ let mx=DB.billsArchiveCutoff||0; allToArchive.forEach(b=>{ const t=+((b&&(b.ts||b.updatedAt))||0)||0; if(t>mx)mx=t; }); DB.billsArchiveCutoff=Math.min(mx, Date.now()); }catch(e){}
     console.log('[v13 auto-archive] moved '+added+' bills to local archive, live now '+DB.bills.length+' cutoff '+DB.billsArchiveCutoff);
     return added;
   }catch(e){ console.warn('auto-archive failed', e.message); return 0; }
@@ -4839,34 +5341,35 @@ function startFirestoreListener(){
         return;
       }
       setSyncBadge('warn');
+      return;
     }
     if(!doc.exists){
       _cloudDocExists=false;
       return;
     }
     _cloudDocExists=true;
+    _bootSyncReady=true;
+    _lastSyncError='';
     const d=doc.data();
     let j = null;
     try{ j = JSON.parse(d.data||'{}'); }catch(e){ return; }
-    const serverRev = (d.rev||0);
+    const serverRev = Math.max(+(d.rev||0), +(j&&j.rev||0));
     const localRev = Math.max(_rev, getStoredRev());
-    if(j && j.rev !== undefined){
-      if(serverRev > localRev || (j.rev||0) > localRev){
+    if(j && serverRev > 0){
+      if(serverRev > localRev){
         console.log('[sync] listener: server newer', serverRev, '>', localRev, '— applying');
         applyRemote(j);
-        _rev = Math.max(serverRev, j.rev, _rev, getStoredRev());
+        _rev = Math.max(serverRev, _rev, getStoredRev());
         setStoredRev(_rev);
         _lastSync = Date.now();
         _initialSyncDone = true;
         setInitialSyncDoneFlag(true);
-        setSyncBadge('ok');
-      } else if(fromCache){
-        // cache but already have newer locally — ignore
       }
     }
     setSyncBadge('ok');
   }, (err)=>{
     console.warn('Firestore listener error', err);
+    _lastSyncError = String(err && err.message || err || '').slice(0, 140);
     setSyncBadge('off');
     _syncListenerErrors = (_syncListenerErrors||0)+1;
     setTimeout(()=>{
@@ -4898,9 +5401,9 @@ function newerRecord(a,b){
 }
 function mergeByIdKeepLocal(remoteArr, localArr){
   const out=[], map={};
-  (remoteArr||[]).forEach(x=>{ if(x&&x.id){ map[x.id]=x; out.push(x); } });
+  (remoteArr||[]).forEach(x=>{ if(x&&x.id&&!isDeletedRecord(x.id)){ map[x.id]=x; out.push(x); } });
   (localArr||[]).forEach(x=>{
-    if(!x||!x.id)return;
+    if(!x||!x.id||isDeletedRecord(x.id))return;
     if(!map[x.id]){ map[x.id]=x; out.push(x); }
     else{
       const winner=newerRecord(map[x.id],x);
@@ -4908,6 +5411,33 @@ function mergeByIdKeepLocal(remoteArr, localArr){
         const idx=out.findIndex(r=>r&&r.id===x.id);
         if(idx>=0)out[idx]=winner;
         map[x.id]=winner;
+      }
+    }
+  });
+  return out;
+}
+
+function mergeKots(remoteKots, localKots){
+  const out=[], map={};
+  const rank={new:1,pending:1,preparing:2,done:3};
+  const pick=(a,b)=>{
+    const ra=rank[a&&a.status]||1, rb=rank[b&&b.status]||1;
+    if(ra!==rb) return ra>rb?a:b;
+    return newerRecord(a,b);
+  };
+  (remoteKots||[]).forEach(k=>{
+    if(!k||!k.id||isDeletedRecord(k.id))return;
+    map[k.id]=k; out.push(k);
+  });
+  (localKots||[]).forEach(k=>{
+    if(!k||!k.id||isDeletedRecord(k.id))return;
+    if(!map[k.id]){ map[k.id]=k; out.push(k); }
+    else{
+      const w=pick(map[k.id],k);
+      if(w!==map[k.id]){
+        const idx=out.findIndex(r=>r&&r.id===k.id);
+        if(idx>=0)out[idx]=w;
+        map[k.id]=w;
       }
     }
   });
@@ -4967,7 +5497,10 @@ function mergeTwoCartsSmart(mine, theirs){
   };
   merged.kotSent = {...(older.kotSent||{}), ...(newer.kotSent||{})};
   Object.keys(older.kotSent||{}).forEach(k=>{
-    merged.kotSent[k]=Math.max(+(older.kotSent[k]||0), +(newer.kotSent[k]||0));
+    const ov=older.kotSent[k], nv=newer.kotSent&&newer.kotSent[k];
+    const oq=typeof ov==='number'?ov:(+(ov&&ov.qty)||0);
+    const nq=typeof nv==='number'?nv:(+(nv&&nv.qty)||0);
+    if(oq>nq) merged.kotSent[k]=JSON.parse(JSON.stringify(ov));
   });
   merged.qrOrderIds=[...new Set([...(mine.qrOrderIds||[]), ...(theirs.qrOrderIds||[])])];
   if(!merged.phone) merged.phone=older.phone||'';
@@ -4989,8 +5522,9 @@ function recordKey(x){
 }
 function mergeSmart(remoteArr, localArr){
   const out=[], map={};
-  (remoteArr||[]).forEach(x=>{ const k=recordKey(x); if(k===null||map[k]){ out.push(x); return; } map[k]=x; out.push(x); });
+  (remoteArr||[]).forEach(x=>{ if(x&&x.id&&isDeletedRecord(x.id))return; const k=recordKey(x); if(k===null||map[k]){ out.push(x); return; } map[k]=x; out.push(x); });
   (localArr||[]).forEach(x=>{
+    if(x&&x.id&&isDeletedRecord(x.id))return;
     const k=recordKey(x);
     if(k===null){ out.push(x); return; }
     if(!map[k]){ map[k]=x; out.push(x); }
@@ -5002,6 +5536,14 @@ const LOCAL_SETTING_KEYS=['billRoll','billFont','billAutoPrint','kotRoll','kotFo
 function applyRemote(j,opts){
   opts=opts||{};
   const initialAuthoritative=!!opts.initial && pendingWrites()===0;
+  // v15.3: merge deletedRecords tombstones FIRST so mergeByIdKeepLocal/mergeSmart/mergeKots respect them
+  try{
+    const rmap=ensureDeletedRecordsMap(DB);
+    const incRec=(j&&j.deletedRecords&&typeof j.deletedRecords==='object')?j.deletedRecords:{};
+    const cutR=Date.now()-RECORD_TOMBSTONE_RETENTION_MS;
+    Object.keys(incRec).forEach(id=>{ const t=_recTombTs(incRec[id]); if(t>=cutR&&t>=_recTombTs(rmap[id]))rmap[id]=incRec[id]; });
+    pruneRecordTombstones();
+  }catch(e){}
   const editingKey=(typeof cart!=='undefined'&&cart)?cart.key:null;
   const myCarts=DB.carts||{};
   const localBills=(DB.bills||[]).slice();
@@ -5037,12 +5579,13 @@ function applyRemote(j,opts){
     // is authoritative (fresh/reset device gets everything).
     if(k==='settings'||k==='menu'||k==='users'){
       const rk=(k==='settings')?'settingsAt':(k==='menu'?'menuAt':'usersAt');
-      const rAt=+(rMeta[rk]||0), lAt=+(lMeta[rk]||0);
+      const rAtRaw=+(rMeta[rk]||0), lAt=+(lMeta[rk]||0);
+      const rAt=rAtRaw>0?Math.min(rAtRaw, Date.now()+60000):0;
       let applyIt=false;
       if(initialAuthoritative)applyIt=true;
       else if(k==='users')applyIt=(rAt>=lAt);
+      else if(k==='menu' && (+j.menuVersion||0)!==(+DB.menuVersion||0))applyIt=(+j.menuVersion||0)>(+DB.menuVersion||0);
       else if(rAt||lAt)applyIt=(rAt>lAt);
-      else if(k==='menu')applyIt=(+j.menuVersion||0)>(+DB.menuVersion||0); // legacy peers
       if(applyIt){
         if(k==='settings'){
           const keepLocal={}; LOCAL_SETTING_KEYS.forEach(lk=>{ if(DB.settings[lk]!==undefined) keepLocal[lk]=DB.settings[lk]; });
@@ -5061,7 +5604,12 @@ function applyRemote(j,opts){
     // On the first successful server pull, an old phone with no pending local
     // writes must not merge its stale active carts/tables back into the cloud.
     // During normal operation we retain the offline-safe merge behaviour.
-    if(initialAuthoritative)DB[k]=j[k];
+    if(initialAuthoritative){
+      if(k==='kots') DB.kots=(j.kots||[]).filter(x=>x&&!isDeletedRecord(x.id));
+      else if(MERGE_BY_ID[k]&&Array.isArray(j[k])) DB[k]=j[k].filter(x=>!x||!x.id||!isDeletedRecord(x.id));
+      else DB[k]=j[k];
+    }
+    else if(k==='kots' && Array.isArray(DB.kots) && Array.isArray(j.kots))DB.kots=mergeKots(j.kots,DB.kots);
     else if(MERGE_BY_ID[k] && Array.isArray(DB[k]) && Array.isArray(j[k]))DB[k]=mergeByIdKeepLocal(j[k],DB[k]);
     else if(MERGE_SMART[k] && Array.isArray(DB[k]) && Array.isArray(j[k]))DB[k]=mergeSmart(j[k],DB[k]);
     else DB[k]=j[k];
@@ -5097,7 +5645,7 @@ function applyRemote(j,opts){
     // v14.8fix: an absent bill can mean ARCHIVED, not lost. A waking-up phone that
     // still holds those bills used to merge them back and push them everywhere.
     // billsArchiveCutoff says: everything older than this was archived on purpose.
-    const cut=Math.max(+(j&&j.billsArchiveCutoff||0)||0, DB.billsArchiveCutoff||0);
+    const cut=Math.min(Math.max(+(j&&j.billsArchiveCutoff||0)||0, DB.billsArchiveCutoff||0), Date.now());
     if(cut>0){
       DB.billsArchiveCutoff=cut;
       const before=(DB.bills||[]).length;
@@ -5298,11 +5846,26 @@ async function syncNow(){
   try{
     // Network-safe order: pull first (server settle locks win), merge local bills/carts,
     // then push this device's safe merged data. Prevents old phones from overwriting cloud.
-    const ch=await pullNow({force:true});
-    if(pendingWrites() || ch) await pushNow();
-    _syncing=false; setSyncBadge('ok');
-    toast((pendingWrites()? '⚠️ Still pending — will retry' : (ch?'✅ Synced — cloud merged':'✅ Live — up to date')));
-  }catch(e){ _syncing=false; setSyncBadge('off'); toast('⚠️ Sync failed — saved locally, retrying'); }
+    const ch=await pullNow({force:true, skipAutoPush:true});
+    let pushOk=true;
+    if(pendingWrites() || ch || !_cloudDocExists){
+      pushOk=await pushNow();
+    }
+    _syncing=false;
+    if(_serverPullOk && pushOk && pendingWrites()===0){
+      setSyncBadge('ok');
+      toast(ch?'✅ Synced — cloud merged':'✅ Live — up to date');
+    } else if(!_serverPullOk && !pushOk){
+      setSyncBadge('off');
+      toast('⚠️ Sync failed'+(_lastSyncError?(': '+_lastSyncError):' — check connection'));
+    } else {
+      setSyncBadge('warn');
+      toast('⚠️ '+(pendingWrites()?(pendingWrites()+' changes pending — retrying'):'Syncing…'));
+    }
+  }catch(e){
+    _syncing=false; setSyncBadge('off');
+    toast('⚠️ Sync failed — saved locally, retrying');
+  }
   if(btn){btn.disabled=false; btn.textContent=btn._t||'🔄 Sync Now';}
   updateSyncStatusUI();
 }
@@ -5314,9 +5877,9 @@ function updateSyncStatusUI(){
     if(!firebaseEnabled()) el.textContent='Not connected.';
     else if(!hasNetwork()) el.textContent='📴 Offline — '+p+' changes saved on this device. Auto-sync when internet returns.';
     else if(_syncing) el.textContent='Syncing… '+(p?p+' pending changes':'');
-    else if(!_syncOnline) el.textContent=_lastSync?('⚠️ Reconnecting — '+p+' pending. Last synced '+timeAgo(_lastSync)):'🔄 Connecting to sync…';
+    else if(!_syncOnline) el.textContent=(_lastSyncError?('⚠️ '+_lastSyncError+' · '):'')+(_lastSync?('Reconnecting — '+p+' pending. Last synced '+timeAgo(_lastSync)):'🔄 Connecting to sync…');
     else if(p) el.textContent='⚠️ Online — '+p+' changes waiting to upload. Auto-retrying…';
-    else el.textContent='✅ Online — synced. Last synced '+timeAgo(_lastSync)+'.';
+    else el.textContent='✅ Online — synced (rev '+(_rev||0)+'). Last synced '+timeAgo(_lastSync)+'.';
   }
 }
 setInterval(()=>{ try{updateSyncStatusUI();}catch(e){} },1000);
@@ -5423,25 +5986,35 @@ function syncAll(){
   if(!firebaseEnabled()){toast('Enter Firebase config first');return;}
   if(!_cloudDocExists){
     confirmDlg('No cloud database exists at this path. Initialize it from THIS device? Use this only on the designated owner/master phone.',async function(){
-      _allowCloudInit=true;_initialSyncDone=true;_syncEnabled=true;markPendingWrite();
-      try{await pushNow();toast('✅ Cloud database initialized from this device');}catch(e){toast('⚠️ Cloud initialization failed');}
+      _allowCloudInit=true;_initialSyncDone=true;setInitialSyncDoneFlag(true);_syncEnabled=true;markPendingWrite();
+      try{
+        const ok=await pushNow();
+        toast(ok?'✅ Cloud database initialized from this device':('⚠️ Cloud initialization failed'+(_lastSyncError?(': '+_lastSyncError):'')));
+      }catch(e){toast('⚠️ Cloud initialization failed');}
     },'Initialize cloud');
     return;
   }
-  _syncEnabled=true;pushNow();toast('☁️ Uploading data…');
+  _syncEnabled=true;_initialSyncDone=true;setInitialSyncDoneFlag(true);markPendingWrite();
+  toast('☁️ Uploading data…');
+  pushNow().then(ok=>{
+    if(ok) toast('✅ Data uploaded (rev '+_rev+')');
+    else toast('⚠️ Upload failed'+(_lastSyncError?(': '+_lastSyncError):''));
+  }).catch(()=>{});
 }
 function pullData(){if(!firebaseEnabled()){toast('Enter Firebase config first');return;}syncNow();}
 async function pushMenuToAll(){
   if(!firebaseEnabled()){ if($('#setFirebaseApiKey')&&$('#setFirebaseApiKey').value.trim()){ saveFirebase(); }else{ toast('Enter Firebase config first'); return; } }
   confirmDlg('Make THIS device\'s menu ('+DB.menu.length+' items) the menu for ALL devices? This replaces the menu on every other device.',async function(){
     _syncEnabled=true;
-    if(!_cloudDocExists)_allowCloudInit=true;
+    _allowCloudInit=true;
+    _initialSyncDone=true;
+    setInitialSyncDoneFlag(true);
     DB.menuVersion=(typeof DB.menuVersion==='number'?DB.menuVersion:0)+1;
-    markMeta('menuAt');persist();
+    markMeta('menuAt');markPendingWrite();persist();
     toast('🍽️ Pushing menu to all devices…');
     try{
-      await pushNow();
-      toast('✅ Menu sent. Other devices will update within seconds.');
+      const ok=await pushNow();
+      toast(ok?'✅ Menu sent. Other devices will update within seconds.':('⚠️ Push failed'+(_lastSyncError?(': '+_lastSyncError):' — check connection')));
     }catch(e){toast('⚠️ Push failed — check connection');}
     updateSyncStatusUI&&updateSyncStatusUI();
   },'Push to all');
@@ -5508,15 +6081,15 @@ window.estimatePayloadKB=function(){ try{ return Math.round(JSON.stringify(typeo
 // stress test
 window.runStressTest=async function(n){ n=n||50; if(!(typeof CUR!=='undefined' && CUR && CUR.role==='Developer')){ alert('Login with an authorized Developer account first.'); return 0;} var ok=0,fail=0,t0=performance.now(); for(var i=0;i<n;i++){ try{ var k='TA_STRESS'; if(!DB.carts) DB.carts={}; if(!DB.carts[k]) DB.carts[k]={key:k,items:[],mtime:Date.now()}; DB.carts[k].mtime=Date.now(); DB.carts[k].items=[{id:'s'+i,name:'Stress '+i,qty:1,price:1}]; if(typeof persist==='function') persist(); if(typeof schedulePush==='function') schedulePush(); ok++; if(i%10===0) await new Promise(function(r){setTimeout(r,25)});}catch(e){fail++;} } try{ delete DB.carts['TA_STRESS']; persist(); schedulePush(); }catch(e){} var ms=Math.round(performance.now()-t0); var msg='✅ Stress '+ok+'/'+n+' ok, '+fail+' fail\n'+ms+'ms · '+estimatePayloadKB()+'KB · rev '+(typeof _rev!=='undefined'?_rev:'?'); try{toast(msg)}catch(e){} alert(msg+'\n'+JSON.stringify(window.iwSyncDiag?iwSyncDiag():{},null,2)); return ok; };
 // sync diag
-window.iwSyncDiag=function(){ try{ return { online: typeof _syncOnline!=='undefined'?_syncOnline:false, lastSync: typeof _lastSync!=='undefined'?_lastSync:0, ago: typeof timeAgo==='function'? timeAgo(_lastSync):'', rev: typeof _rev!=='undefined'?_rev:0, kb: estimatePayloadKB(), users: (DB.users||[]).length, carts: Object.keys(DB.carts||{}).length, doc: typeof getDocPath==='function'? getDocPath():'', device: typeof DEVICE_ID!=='undefined'? DEVICE_ID : '', fb: typeof firebaseEnabled==='function'? firebaseEnabled():false, shards: typeof _shardDisabled==='undefined'?true:!_shardDisabled, optional: typeof OPTIONAL_FIRESTORE_FEATURES==='undefined'?false:OPTIONAL_FIRESTORE_FEATURES, pushing: typeof _pushing!=='undefined'?_pushing:false, pulling: typeof _pulling!=='undefined'?_pulling:false, listenerErr: typeof _syncListenerErrors!=='undefined'?_syncListenerErrors:0 }; }catch(e){ return {err:e.message} } };
+window.iwSyncDiag=function(){ try{ return { online: typeof _syncOnline!=='undefined'?_syncOnline:false, lastSync: typeof _lastSync!=='undefined'?_lastSync:0, ago: typeof timeAgo==='function'? timeAgo(_lastSync):'', rev: typeof _rev!=='undefined'?_rev:0, kb: estimatePayloadKB(), users: (DB.users||[]).length, carts: Object.keys(DB.carts||{}).length, doc: typeof getDocPath==='function'? getDocPath():'', device: typeof DEVICE_ID!=='undefined'? DEVICE_ID : '', fb: typeof firebaseEnabled==='function'? firebaseEnabled():false, cloudDoc: typeof _cloudDocExists!=='undefined'?_cloudDocExists:false, initDone: typeof _initialSyncDone!=='undefined'?_initialSyncDone:false, pending: typeof pendingWrites==='function'?pendingWrites():0, lastErr: typeof _lastSyncError!=='undefined'?_lastSyncError:'', shards: typeof _shardDisabled==='undefined'?true:!_shardDisabled, optional: typeof OPTIONAL_FIRESTORE_FEATURES==='undefined'?false:OPTIONAL_FIRESTORE_FEATURES, pushing: typeof _pushing!=='undefined'?_pushing:false, pulling: typeof _pulling!=='undefined'?_pulling:false, listenerErr: typeof _syncListenerErrors!=='undefined'?_syncListenerErrors:0 }; }catch(e){ return {err:e.message} } };
 // ping other devices
 window.testPing=async function(){ try{ if(!firebaseEnabled()){ alert('Firebase not enabled – check Settings → Firebase config'); return; } var msg='ping-'+Date.now()+'-'+Math.random().toString(36).slice(2,6); if(!DB._pings) DB._pings=[]; DB._pings.push({t:Date.now(),from: (typeof DEVICE_ID!=='undefined'?DEVICE_ID:'web'), msg:msg}); if(DB._pings.length>5) DB._pings = DB._pings.slice(-5); persist(); schedulePush(); toast('📡 Ping sent: '+msg); setTimeout(function(){ alert('Ping sent.\nOpen the POS on your MOBILE / laptop – you should see a toast “ping” within 2 sec.\n\n'+JSON.stringify(iwSyncDiag(),null,2)); }, 800); }catch(e){ alert(e.message); } };
 // repair sync
-window.repairSync=function(){ try{ if(confirm('Repair multi-device sync?\n\nThis will:\n• Force-pull latest from Firebase\n• Re-push local users if missing\n• Restart Firestore listener\n• Clear corrupt session')){ localStorage.removeItem('iw_session'); if(typeof DB!=='undefined' && (!DB.users || DB.users.length<3) && typeof seed==='function'){ DB.users = seed().users.slice(); try{markMeta('usersAt');}catch(e){} save(); } if(typeof startSync==='function') startSync(); if(typeof syncNow==='function') syncNow(); toast('🛠️ Repair running…'); setTimeout(function(){ location.reload(); }, 1200); } }catch(e){ alert(e.message); } };
+window.repairSync=function(){ try{ if(confirm('Repair multi-device sync?\n\nThis will:\n• Force-pull latest from Firebase\n• Re-push local users if missing\n• Restart Firestore listener\n• Clear corrupt session')){ localStorage.removeItem('iw_session'); if(typeof DB!=='undefined' && (!DB.users || DB.users.length<3) && typeof seed==='function'){ DB.users = seed().users.slice(); try{markMeta('usersAt');}catch(e){} save(); } _allowCloudInit=true; _initialSyncDone=true; setInitialSyncDoneFlag(true); markPendingWrite(); if(typeof startSync==='function') startSync(); if(typeof syncNow==='function') syncNow(); toast('🛠️ Repair running…'); setTimeout(function(){ location.reload(); }, 1200); } }catch(e){ alert(e.message); } };
 // live updater
 setInterval(function(){ try{
-  var el=document.getElementById('syncHealth'); if(el && window.iwSyncDiag){ var s=iwSyncDiag(); el.textContent='rev '+(s.rev||0)+' · '+(s.kb||0)+'KB · '+(s.ago||'')+' · '+(s.online?'🟢 LIVE':'🔴 OFF')+' · users:'+(s.users||0)+' carts:'+(s.carts||0); var cd=document.getElementById('devStressCard'); if(cd && typeof CUR!=='undefined' && CUR && CUR.role==='Developer') cd.style.display='block'; }
-  var docEl=document.getElementById('syncDoctor'); if(docEl && window.iwSyncDiag){ var d=iwSyncDiag(); var issues=[]; if(!d.fb) issues.push('❌ Firebase OFF – Settings → enter apiKey + projectId → Save'); else if(!d.online) issues.push('⚠️ Listener OFF – check WiFi / Firestore rules – tap 🔄 Force Resync'); if((d.users||0)<3) issues.push('⚠️ Users missing – click 🔧 Fix Login'); if((d.kb||0)>800) issues.push('⚠️ Payload '+(d.kb)+'KB high – Sales → Archive Old Bills'); if(d.shards===false) issues.push('⚠️ Bill shard/counter rules unavailable – using main document fallback'); if(d.listenerErr>0) issues.push('⚠️ Listener errors: '+d.listenerErr+' – restarting…'); if(!issues.length) issues.push('✅ Sync healthy – Firebase live · rev '+d.rev+' · '+d.ago); docEl.innerHTML = issues.join('<br>') + '<br><small style="color:#888">doc: '+(d.doc||'')+' · device: '+(d.device||'')+' · pushing:'+(d.pushing?'yes':'no')+'</small>'; }
+  var el=document.getElementById('syncHealth'); if(el && window.iwSyncDiag){ var s=iwSyncDiag(); el.textContent='rev '+(s.rev||0)+' · '+(s.kb||0)+'KB · '+(s.ago||'')+' · '+(s.online?'🟢 LIVE':'🔴 OFF')+' · users:'+(s.users||0)+' carts:'+(s.carts||0)+(s.pending?(' · pending:'+s.pending):''); var cd=document.getElementById('devStressCard'); if(cd && typeof CUR!=='undefined' && CUR && CUR.role==='Developer') cd.style.display='block'; }
+  var docEl=document.getElementById('syncDoctor'); if(docEl && window.iwSyncDiag){ var d=iwSyncDiag(); var issues=[]; if(!d.fb) issues.push('❌ Firebase OFF – Settings → enter apiKey + projectId → Save'); else if(!d.online) issues.push('⚠️ Listener OFF – '+(d.lastErr||'check WiFi / Firestore rules')+' – tap 🔄 Force Resync'); if((d.users||0)<3) issues.push('⚠️ Users missing – click 🔧 Fix Login'); if((d.kb||0)>800) issues.push('⚠️ Payload '+(d.kb)+'KB high – Sales → Archive Old Bills'); if(d.shards===false) issues.push('⚠️ Bill shard/counter rules unavailable – using main document fallback'); if(d.listenerErr>0) issues.push('⚠️ Listener errors: '+d.listenerErr+' – restarting…'); if(!issues.length) issues.push('✅ Sync healthy – Firebase live · rev '+d.rev+' · '+d.ago); docEl.innerHTML = issues.join('<br>') + '<br><small style="color:#888">doc: '+(d.doc||'')+' · device: '+(d.device||'')+' · pushing:'+(d.pushing?'yes':'no')+(d.pending?(' · pending:'+d.pending):'')+'</small>'; }
   var devList=document.getElementById('deviceList'); if(devList){ try{ var pings=(DB._pings||[]).slice(-3).reverse(); if(pings.length){ devList.innerHTML = '📡 Recent pings:<br>' + pings.map(function(p){ return '· '+(p.from||'?')+' @ '+ new Date(p.t).toLocaleTimeString()+' — '+p.msg; }).join('<br>'); } }catch(e){} }
 } catch(e){} }, 1200);
 // login watchdog
@@ -5542,7 +6115,7 @@ async function boot(){
     try{
       console.log('[boot] awaiting initial pull from server...');
       await firebasePull({force:true,initial:true});
-      _bootSyncReady=!!(_serverPullOk&&_cloudDocExists);
+      _bootSyncReady=!!_serverPullOk;
       console.log('[boot] initial pull done, rev',_rev,'cloud ready',_bootSyncReady);
     }catch(e){
       _serverPullOk=false;_bootSyncReady=false;
@@ -5602,23 +6175,63 @@ let tableRequests = JSON.parse(localStorage.getItem('iw_table_requests')||'[]');
 window.tableRequests = tableRequests;
 let tableReqUnsub = null;
 
-// ---- SOUND ----
+// ---- SOUND & CONTINUOUS ALARM ----
+let _qrAlarmTimer = null;
+let _qrAlarmStopAt = 0;
+let _wakeLockSentinel = null;
+
+async function ensurePosWakeLock(){
+  try{
+    if('wakeLock' in navigator && document.visibilityState === 'visible' && !_wakeLockSentinel){
+      _wakeLockSentinel = await navigator.wakeLock.request('screen');
+      _wakeLockSentinel.addEventListener('release', ()=>{ _wakeLockSentinel = null; });
+    }
+  }catch(e){}
+}
+try{
+  document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState === 'visible') ensurePosWakeLock(); });
+  document.addEventListener('click', ()=>{ ensurePosWakeLock(); }, {once:true});
+}catch(e){}
+
 function qrBeep(times=3){
   try{
     if(!audioCtx) audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state === 'suspended') audioCtx.resume();
     let t = audioCtx.currentTime;
     for(let i=0;i<times;i++){
       const o = audioCtx.createOscillator();
       const g = audioCtx.createGain();
+      o.type = i%2 ? 'triangle' : 'sine';
       o.connect(g); g.connect(audioCtx.destination);
-      o.frequency.value = i%2? 880: 1320;
-      g.gain.setValueAtTime(0.25, t);
-      g.gain.exponentialRampToValueAtTime(0.001, t+0.22);
-      o.start(t); o.stop(t+0.25);
+      o.frequency.value = i%2 ? 987.77 : 1318.5; // B5 / E6 loud bell
+      g.gain.setValueAtTime(0.38, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t+0.24);
+      o.start(t); o.stop(t+0.26);
       t+=0.28;
     }
   }catch(e){}
 }
+function startQrAlarmLoop(o){
+  // Do not ring waiter acceptance alarm on Kitchen-only or MenuManager-only logins
+  if(typeof CUR!=='undefined' && CUR && (CUR.role==='Kitchen' || CUR.role==='MenuManager')) return;
+  stopQrAlarmLoop();
+  qrBeep(5);
+  if(navigator.vibrate) try{ navigator.vibrate([500,180,500,180,700]); }catch(e){}
+  _qrAlarmStopAt = Date.now() + 60000;
+  _qrAlarmTimer = setInterval(()=>{
+    if(Date.now() > _qrAlarmStopAt){ stopQrAlarmLoop(); return; }
+    qrBeep(4);
+    if(navigator.vibrate) try{ navigator.vibrate([400,150,400]); }catch(e){}
+  }, 3500);
+}
+function stopQrAlarmLoop(){
+  if(_qrAlarmTimer){ clearInterval(_qrAlarmTimer); _qrAlarmTimer = null; }
+  try{
+    if(window.IWNativePrint && window.IWNativePrint.stopOrderAlert) window.IWNativePrint.stopOrderAlert();
+  }catch(e){}
+}
+window.stopQrAlarmLoop = stopQrAlarmLoop;
+
 window.qrTestSound = ()=>{
   // v15: inside the IndusWok app, test the REAL background alert path (service →
   // notification + siren) and show its live status, instead of just a page beep.
@@ -5630,12 +6243,13 @@ window.qrTestSound = ()=>{
     if(st) setTimeout(()=>toast('ℹ️ '+st,'warning'),1200);
     return;
   }
-  qrBeep(2); toast('🔊 Sound test');
+  qrBeep(3); toast('🔊 Sound test');
 };
 
 // ---- NOTIFICATIONS ----
 async function qrEnableNotify(){
   try{
+    ensurePosWakeLock();
     // v14.6: Android WebView has no Notification API — inside the IndusWok app,
     // route to the native always-on background alert service instead.
     if(typeof Notification==='undefined'){
@@ -5648,24 +6262,114 @@ async function qrEnableNotify(){
       return;
     }
     const perm = await Notification.requestPermission();
-    if(perm==='granted'){ toast('🔔 Browser alerts enabled'); qrBeep(1); }
+    if(perm==='granted'){ toast('🔔 Browser & lock-screen alerts enabled'); qrBeep(2); }
     else toast('Notifications blocked','warning');
   }catch(e){ toast(String(e&&e.message||e),'error'); }
 }
 window.qrEnableNotify = qrEnableNotify;
 
-function pushNotify(title, body){
+function pushNotify(title, body, opts){
+  opts = opts || {};
   qrBeep(3);
-  // vibrate
-  if(navigator.vibrate) navigator.vibrate([200,100,200,100,400]);
-  // browser notification
+  if(navigator.vibrate) try{ navigator.vibrate([400,150,400,150,600]); }catch(e){}
+  // Service Worker persistent notification (works when tab is backgrounded / screen locked on Android Chrome PWA)
   if('Notification' in window && Notification.permission==='granted'){
-    try{ new Notification(title, {body, icon:'icon-192.png'}); }catch(e){}
+    try{
+      if(navigator.serviceWorker && navigator.serviceWorker.ready){
+        navigator.serviceWorker.ready.then(reg=>{
+          reg.showNotification(title, {
+            body,
+            icon: 'icon-192.png',
+            badge: 'icon-192.png',
+            tag: opts.tag || ('iw-alert-' + Date.now()),
+            renotify: true,
+            requireInteraction: true,
+            vibrate: [500, 200, 500, 200, 500, 200, 800],
+            data: { orderId: opts.orderId || '', url: './index.html' },
+            actions: opts.orderId ? [
+              { action: 'accept', title: '✅ Open & Confirm Order' }
+            ] : []
+          });
+        }).catch(()=>{
+          try{ new Notification(title, {body, icon:'icon-192.png', requireInteraction:true}); }catch(_){}
+        });
+      } else {
+        new Notification(title, {body, icon:'icon-192.png', requireInteraction:true});
+      }
+    }catch(e){}
   }
   // visual alert bar
   const bar = document.getElementById('orderAlert');
-  if(bar){ bar.style.display='flex'; bar.innerHTML = `🔔 <span style="flex:1">${title} — ${body}</span><button onclick="this.parentElement.style.display='none'">Dismiss</button>`; setTimeout(()=>{bar.style.display='none'}, 12000); }
+  if(bar){ bar.style.display='flex'; bar.innerHTML = `🔔 <span style="flex:1">${title} — ${body}</span><button onclick="event.stopPropagation();stopQrAlarmLoop();this.parentElement.style.display='none'">Dismiss</button>`; setTimeout(()=>{bar.style.display='none'}, 15000); }
 }
+
+function closeIncomingQrModal(){
+  const m = document.getElementById('incomingQrModal');
+  if(m) m.remove();
+}
+window.closeIncomingQrModal = closeIncomingQrModal;
+
+function showIncomingQrOrderPopup(o){
+  if(!o) return;
+  // Do not pop up waiter order acceptance modal on dedicated Kitchen or MenuManager screens
+  if(typeof CUR!=='undefined' && CUR && (CUR.role==='Kitchen' || CUR.role==='MenuManager')) return;
+  closeIncomingQrModal();
+  const fid = o._fid || o.id || '';
+  const cust = o.customerName || o.name || 'Customer';
+  const phone = o.customerPhone || o.phone || '-';
+  const addr = o.customerAddress || o.address || 'Pickup / Counter';
+  const partner = o.deliveryPartner || 'Self Pickup';
+  const isTable = isTableQrOrder(o);
+  const typeBadge = isTable ? ('🪑 TABLE QR: ' + (o.table || 'Table')) : ('🚚 ' + partner.toUpperCase());
+  const itemsHtml = (o.items||[]).map(it=>{
+    const mods = (it.mods||[]).concat(it.note?[it.note]:[]).join(', ');
+    return `<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px dashed #eee;font-size:14px">
+      <div><b>${it.qty||1}× ${escHTML(it.name||'Item')}</b>${it.size==='half'?' <small>(Half)</small>':''}${mods?`<div style="font-size:12px;color:#b91327;font-weight:700">📝 ${escHTML(mods)}</div>`:''}</div>
+      <div style="font-weight:800">₹${(+it.price||0)*(+it.qty||1)}</div>
+    </div>`;
+  }).join('');
+  const modal = document.createElement('div');
+  modal.id = 'incomingQrModal';
+  modal.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.72);z-index:9999;display:flex;align-items:center;justify-content:center;padding:14px;animation:fadeIn .2s ease';
+  modal.innerHTML = `<div style="background:#fff;width:100%;max-width:460px;border-radius:18px;border:3px solid #b91327;box-shadow:0 16px 48px rgba(0,0,0,0.45);overflow:hidden;max-height:92vh;display:flex;flex-direction:column">
+    <div style="background:linear-gradient(135deg,#b91327,#7e0c1a);color:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:center">
+      <div>
+        <div style="font-size:11px;font-weight:800;letter-spacing:0.6px;opacity:0.9">🔔 NEW CUSTOMER ORDER</div>
+        <div style="font-size:18px;font-weight:900;margin-top:2px">${escHTML(cust)} · ₹${o.total||0}</div>
+      </div>
+      <span style="background:#fff;color:#b91327;padding:4px 10px;border-radius:99px;font-size:11px;font-weight:900">${escHTML(typeBadge)}</span>
+    </div>
+    <div style="padding:14px 16px;overflow:auto;flex:1">
+      <div style="background:#fff8f6;border:1.5px solid #f5c2c7;border-radius:12px;padding:10px 12px;margin-bottom:12px">
+        <div style="font-size:13px;font-weight:800;color:#111">📞 Phone: <a href="tel:${escHTML(phone)}" style="color:#b91327;text-decoration:none">${escHTML(phone)}</a></div>
+        <div style="font-size:13px;font-weight:800;color:#111;margin-top:4px">📍 Address: <span style="color:#7e0c1a">${escHTML(addr)}</span></div>
+        ${o.note?`<div style="font-size:12px;font-weight:700;color:#b45309;margin-top:4px">📝 Order Note: ${escHTML(o.note)}</div>`:''}
+        <div style="font-size:11px;color:#666;margin-top:4px">Order #${escHTML(fid)} · Partner: <b>${escHTML(partner)}</b></div>
+      </div>
+      <div style="font-size:12px;font-weight:800;color:#555;text-transform:uppercase;margin-bottom:4px">Order Items (${(o.items||[]).reduce((a,i)=>a+(+i.qty||1),0)})</div>
+      <div>${itemsHtml}</div>
+      <div style="display:flex;justify-content:space-between;align-items:center;padding-top:10px;margin-top:6px;border-top:2px solid #eee;font-size:17px;font-weight:900">
+        <span>Total Amount</span>
+        <span style="color:#b91327">₹${o.total||0}</span>
+      </div>
+    </div>
+    <div style="padding:12px 16px;background:#f8fafc;border-top:1px solid #e2e8f0;display:flex;flex-direction:column;gap:8px">
+      <button class="btn-ok" style="width:100%;padding:14px;font-size:15px;font-weight:900;border-radius:12px" onclick="confirmAndPrintQrOrder('${escHTML(fid)}')">✅ Confirm Order &amp; Auto-Print KOT (with Address)</button>
+      <div class="row" style="gap:8px">
+        <button class="btn-ghost grow" style="color:#dc2626;border-color:#fca5a5;font-weight:800" onclick="stopQrAlarmLoop();closeIncomingQrModal();qrUpdateStatus('${escHTML(fid)}','rejected')">❌ Reject Order</button>
+        <button class="btn-ghost grow" onclick="stopQrAlarmLoop();closeIncomingQrModal();go('qr')">🔕 Mute &amp; View in QR Inbox</button>
+      </div>
+    </div>
+  </div>`;
+  document.body.appendChild(modal);
+}
+window.showIncomingQrOrderPopup = showIncomingQrOrderPopup;
+
+window.confirmAndPrintQrOrder = async function(fid){
+  stopQrAlarmLoop();
+  closeIncomingQrModal();
+  await window.qrUpdateStatus(fid, 'accepted', { autoPrintKotWithAddress: true });
+};
 
 
 function persistTableRequests(){
@@ -5692,7 +6396,9 @@ function startTableRequestListener(){
   if(tableReqUnsub)return;
   try{
     if(typeof firebase==='undefined')return;
-    const db=firebase.firestore();
+    try{ if(typeof initFirebase==='function') initFirebase(); }catch(e){}
+    if(!firebase.apps.length)return;
+    const db=(typeof _firestoreDB!=='undefined'&&_firestoreDB)||firebase.firestore();
     tableReqUnsub=db.collection('induswok_table_requests').orderBy('createdAt','desc').limit(80).onSnapshot(snap=>{
       let changed=false;
       snap.docChanges().forEach(ch=>{
@@ -5707,12 +6413,19 @@ function startTableRequestListener(){
         }
       });
       if(changed){persistTableRequests();try{renderTables();}catch(e){}}
+    }, err=>{
+      console.warn('table request listener error', err && err.message ? err.message : err);
+      tableReqUnsub=null;
+      setTimeout(()=>{ try{startTableRequestListener();}catch(e){} }, 6000);
     });
-  }catch(e){console.warn('table request listener',e.message);}
+  }catch(e){console.warn('table request listener',e.message);tableReqUnsub=null;}
 }
 window.resolveTableRequest=async function(fid){
   const r=tableRequests.find(x=>(x._fid||x.id)===fid); if(r){r.resolved=true;r.status='resolved';persistTableRequests();}
-  try{await firebase.firestore().collection('induswok_table_requests').doc(fid).set({resolved:true,status:'resolved',resolvedAt:firebase.firestore.FieldValue.serverTimestamp()}, {merge:true});}catch(e){}
+  try{
+    const db=(typeof _firestoreDB!=='undefined'&&_firestoreDB)||firebase.firestore();
+    await db.collection('induswok_table_requests').doc(fid).set({resolved:true,status:'resolved',resolvedAt:firebase.firestore.FieldValue.serverTimestamp()}, {merge:true});
+  }catch(e){}
   try{renderTables();}catch(e){} toast('Request resolved');
 };
 
@@ -5728,7 +6441,7 @@ function startQrListener(){
       try{ if(typeof initFirebase==='function') initFirebase(); }catch(e){}
       if(!firebase.apps.length) return;
     }
-    const db = firebase.firestore();
+    const db = (typeof _firestoreDB!=='undefined'&&_firestoreDB)||firebase.firestore();
     qrListenerUnsub = db.collection(QR_COLLECTION)
       .orderBy('createdAt','desc').limit(60)
       .onSnapshot(snap=>{
@@ -5762,9 +6475,13 @@ function startQrListener(){
           }
         });
         if(changed){ persistQr(); renderQrInbox(); }
-      }, err=>{ console.warn('QR listener', err.message); });
+      }, err=>{
+        console.warn('QR listener', err && err.message ? err.message : err);
+        qrListenerUnsub=null;
+        setTimeout(()=>{ try{startQrListener();}catch(e){} }, 5000);
+      });
     console.log('📡 QR listener started');
-  }catch(e){ console.warn('QR listener failed', e); }
+  }catch(e){ console.warn('QR listener failed', e); qrListenerUnsub=null; }
 }
 
 function persistQr(){
@@ -5777,26 +6494,20 @@ window.persistQr = persistQr;
 function onNewQrOrder(o){
   const cust = o.customerName || o.name || 'Customer';
   const total = o.total || 0;
+  const addr = o.customerAddress || o.address || '';
   const items = (o.items||[]).map(i=>i.name+(i.qty>1?` x${i.qty}`:'')).join(', ').slice(0,80);
   const isTable = (typeof isTableQrOrder==='function' && isTableQrOrder(o));
   const tableName = isTable ? (o.table || (findTableForQr(o)?tableDisplay(findTableForQr(o)):'Table QR')) : '';
-  pushNotify(isTable ? ('🪑 NEW TABLE ORDER — '+tableName) : ('📱 NEW QR ORDER — '+cust), `₹${total} • ${cust} • ${items}`);
-  if(typeof speakAnnouncement==='function') speakAnnouncement((isTable?('New table order for '+tableName+' received '):'New online order received ') + 'from ' + cust + ' for rupees ' + total + '!');
-  // WhatsApp to owner
-  let ownerWa = localStorage.getItem(OWNER_WA_KEY) || (DB.settings && DB.settings.phone) || '8850241377';
-  if(ownerWa === '8850231477' || ownerWa.includes('98765')) ownerWa = '8850241377';
-  if(ownerWa){
-    const waNum = ownerWa.replace(/\D/g,'');
-    const msg = `*NEW QR ORDER – INDUS WOK*%0A`+
-      `Order: ${o.id||o._fid}%0A`+
-      `Name: ${encodeURIComponent(cust)}%0A`+
-      `Phone: ${encodeURIComponent(o.customerPhone||o.phone||'')}%0A`+
-      `Address: ${encodeURIComponent(o.customerAddress||o.address||'') }%0A`+
-      `Delivery: ${encodeURIComponent(o.deliveryPartner||'Self Pickup')}%0A`+
-      `Total: ₹${total}%0A`+
-      `Items: ${encodeURIComponent(items)}`;
-    // Open via WhatsApp app/deep link instead of trapping wa.me inside the POS WebView.
-    setTimeout(()=>{ try{ openWhatsAppTo(waNum, decodeURIComponent(msg)); }catch(e){} }, 1400);
+  const title = isTable ? ('🪑 NEW TABLE ORDER — '+tableName) : ('📱 NEW CUSTOMER ORDER — '+cust);
+  const body = `₹${total} • ${cust}${addr?(' • 📍 '+addr.slice(0,45)):''} • ${items}`;
+  pushNotify(title, body, { orderId: o._fid || o.id, tag: 'iw-order-' + (o._fid || o.id) });
+  startQrAlarmLoop(o);
+  showIncomingQrOrderPopup(o);
+  if(typeof speakAnnouncement==='function'){
+    // Only speak waiter new-order alert on non-Kitchen/non-MenuManager sessions so Kitchen app is never interrupted
+    if(!(typeof CUR!=='undefined' && CUR && (CUR.role==='Kitchen' || CUR.role==='MenuManager'))){
+      speakAnnouncement((isTable?('New table order for '+tableName+' received '):'New customer order received ') + 'from ' + cust + ' for rupees ' + total + '!');
+    }
   }
   // auto-add to deliveryOrders / bills if you want
   try{
@@ -5834,32 +6545,33 @@ function renderQrInbox(){
   if(!list.length){ el.innerHTML = '<div class="muted" style="text-align:center;padding:30px">No QR orders yet.<br>Share your QR code – orders appear here live.</div>'; return; }
   el.innerHTML = list.map(o=>{
     const st = o.status||'new';
-    const color = st==='new' ? '#b91327' : st==='accepted' ? '#e08a00' : st==='preparing' ? '#7a52d1' : st==='ready' ? '#1c9c4a' : st==='rejected' ? '#dc2626' : '#555';
+    const color = st==='new' ? '#b91327' : st==='accepted' ? '#e08a00' : st==='preparing' ? '#7a52d1' : st==='ready' ? '#1c9c4a' : st==='out_for_delivery' ? '#0284c7' : st==='rejected' ? '#dc2626' : '#555';
     const time = o.createdAt?.toDate ? o.createdAt.toDate().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}) : (o.time||'');
-    const itemsHtml = (o.items||[]).map(it=>`<div style="font-size:12px;display:flex;justify-content:space-between"><span>${it.name} × ${it.qty||1}</span><b>₹${(it.price||0)*(it.qty||1)}</b></div>`).join('');
+    const itemsHtml = (o.items||[]).map(it=>`<div style="font-size:12px;display:flex;justify-content:space-between"><span>${escHTML(it.name)} × ${it.qty||1}</span><b>₹${(it.price||0)*(it.qty||1)}</b></div>`).join('');
     return `<div style="border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px;background:${st==='new'?'#fff6f6':st==='rejected'?'#fef2f2':'#fff'}">
       <div style="display:flex;justify-content:space-between;align-items:start;gap:8px;flex-wrap:wrap">
         <div>
-          <div style="font-weight:800">${o.customerName||o.name||'Customer'} <span style="font-weight:600;color:${color};font-size:11px;text-transform:uppercase"> • ${st}</span></div>
-          <div style="font-size:12px;color:#555">📞 ${o.customerPhone||o.phone||'-'} • 🕒 ${time}</div>
-          <div style="font-size:12px;color:#444;margin-top:2px">📍 ${ (o.customerAddress||o.address||'Pickup').toString().slice(0,90) }</div>
-          <div style="font-size:11px;margin-top:4px"><b>🚚 ${o.deliveryPartner||'Self Pickup'}</b>${o.deliveryNote? ' — '+o.deliveryNote : ''}</div>
+          <div style="font-weight:800">${escHTML(o.customerName||o.name||'Customer')} <span style="font-weight:700;color:${color};font-size:11px;text-transform:uppercase"> • ${escHTML(st.replace(/_/g,' '))}</span></div>
+          <div style="font-size:12px;color:#555">📞 ${escHTML(o.customerPhone||o.phone||'-')} • 🕒 ${escHTML(time)}</div>
+          <div style="font-size:12px;color:#111;font-weight:700;margin-top:2px">📍 ${escHTML((o.customerAddress||o.address||'Pickup').toString())}</div>
+          <div style="font-size:11px;margin-top:4px"><b>🚚 ${escHTML(o.deliveryPartner||'Self Pickup')}</b>${o.deliveryNote? ' — '+escHTML(o.deliveryNote) : ''}</div>
         </div>
         <div style="text-align:right">
           <div style="font-weight:800;font-size:16px;color:var(--red)">₹${o.total||0}</div>
-          <div style="font-size:11px;color:#777">${o.id||o._fid||''}</div>
+          <div style="font-size:11px;color:#777">${escHTML(o.id||o._fid||'')}</div>
         </div>
       </div>
       <div style="margin-top:8px;border-top:1px dashed var(--line);padding-top:8px">${itemsHtml||'<span class="muted" style="font-size:12px">no items</span>'}</div>
-      ${o.note?`<div style="font-size:11px;background:#fff9e6;padding:6px;border-radius:8px;margin-top:6px">📝 ${o.note}</div>`:''}
-      <div class="row" style="margin-top:10px;flex-wrap:wrap">
-        ${st==='new'?`<button class="btn-ok" onclick="qrUpdateStatus('${o._fid||o.id}','accepted')">✅ Accept</button>`:''}
+      ${o.note?`<div style="font-size:11px;background:#fff9e6;padding:6px;border-radius:8px;margin-top:6px">📝 ${escHTML(o.note)}</div>`:''}
+      <div class="row" style="margin-top:10px;flex-wrap:wrap;gap:6px">
+        ${st==='new'?`<button class="btn-ok" onclick="confirmAndPrintQrOrder('${o._fid||o.id}')">✅ Accept &amp; Auto-Print KOT</button>`:''}
         ${st==='new' || st==='accepted'?`<button class="btn-ghost" style="color:#dc2626;border-color:#fca5a5" onclick="qrUpdateStatus('${o._fid||o.id}','rejected')">❌ Reject</button>`:''}
         ${st==='accepted'?`<button class="btn-primary" onclick="qrUpdateStatus('${o._fid||o.id}','preparing')">🍳 Start Cooking</button>`:''}
         ${st==='preparing'?`<button class="btn-primary" style="background:#7a52d1" onclick="qrUpdateStatus('${o._fid||o.id}','ready')">📦 Mark Ready</button>`:''}
-        ${st!=='delivered' && st!=='rejected'?`<button class="btn-ghost" onclick="qrUpdateStatus('${o._fid||o.id}','delivered')">✔️ Delivered</button>`:''}
+        ${st==='ready'?`<button class="btn-primary" style="background:#0284c7" onclick="qrUpdateStatus('${o._fid||o.id}','out_for_delivery')">🛵 Out for Delivery</button>`:''}
+        ${st!=='delivered' && st!=='rejected' && st!=='cancelled'?`<button class="btn-ghost" onclick="qrUpdateStatus('${o._fid||o.id}','delivered')">✔️ Delivered</button>`:''}
         <button class="btn-ghost" onclick="qrPrint('${o._fid||o.id}')">🖨️ Print Bill</button>
-        <button class="btn-ghost" onclick="qrPrintKot('${o._fid||o.id}')">🍳 Print KOT</button>
+        <button class="btn-ghost" onclick="qrPrintKot('${o._fid||o.id}')">🍳 Print KOT (with Address)</button>
         <button class="btn-ghost" onclick="qrWhatsApp('${o._fid||o.id}')">💬 WhatsApp Customer</button>
         ${typeof isDeveloper==='function' && isDeveloper() ? `<button class="btn-ghost" style="color:#888;border-color:#ccc" onclick="qrDelete('${o._fid||o.id}')">🗑️ Delete (Dev)</button>` : ''}
       </div>
@@ -5920,13 +6632,15 @@ function removeQrFromCart(o){
   save();
   try{ if(typeof pushNow==='function') setTimeout(pushNow,20); }catch(e){}
 }
-function syncQrToCartAndKot(o){
+function syncQrToCartAndKot(o, opts){
+  opts = opts || {};
   if(typeof DB === 'undefined' || !DB.carts) return;
   const token = String(o._fid || o.id || ('QR'+Date.now()));
   const table = findTableForQr(o);
   const tableOrder = !!table || isTableQrOrder(o);
   const key = table ? table.id : (token.startsWith('QR_') ? token : ('QR_' + token));
   const already = DB.carts[key] && Array.isArray(DB.carts[key].qrOrderIds) && DB.carts[key].qrOrderIds.includes(token);
+  const fullAddr = tableOrder ? (o.note||'') : ((o.customerAddress || o.address || '') + (o.deliveryNote ? ' ('+o.deliveryNote+')' : ''));
   const items = (o.items || []).map(i => ({
     id: i.id || uid('m'),
     name: i.name || 'Item',
@@ -5946,7 +6660,7 @@ function syncQrToCartAndKot(o){
       disc: { type: 'p', val: 0 },
       phone: o.customerPhone || o.phone || '',
       cust: o.customerName || o.name || 'Customer',
-      addr: tableOrder ? (o.note||'') : ((o.customerAddress || o.address || '') + (o.deliveryNote ? ' ('+o.deliveryNote+')' : '')),
+      addr: fullAddr,
       mtime: Date.now(),
       tableNo: table ? table.no : (tableOrder ? (o.tableNo || o.table || 'QR') : 'QR'),
       tableArea: table ? table.area : (tableOrder ? (o.tableArea || 'Dine-in QR') : (o.deliveryPartner || 'Online')),
@@ -5964,24 +6678,40 @@ function syncQrToCartAndKot(o){
   }
   c.phone = c.phone || o.customerPhone || o.phone || '';
   c.cust = c.cust || o.customerName || o.name || 'Customer';
+  c.addr = c.addr || fullAddr;
   if(table){ c.tableNo=table.no; c.tableArea=table.area; }
   c.mtime = Date.now();
   const kotId='KOT_QR_'+token;
-  const shouldAutoKot = !(tableOrder && DB.settings && DB.settings.autoTableQrKitchen===false);
-  if(shouldAutoKot && DB.kots && !DB.kots.find(k => k.id === kotId)){
+  const shouldAutoKot = opts.forceKot || !(tableOrder && DB.settings && DB.settings.autoTableQrKitchen===false);
+  const existingKot = DB.kots && DB.kots.find(k => k.id === kotId);
+  if(shouldAutoKot && DB.kots && !existingKot){
     const tableName = table ? tableDisplay(table) : ('QR: ' + (o.customerName || o.name || 'Customer'));
     DB.kots.push({
       id: kotId,
       sourceQrId: token,
       time: nowTime(),
       ts: Date.now(),
+      updatedAt: Date.now(),
       table: tableName,
-      type: tableOrder ? 'Table QR' : ('QR - ' + (o.deliveryPartner || 'Takeaway')),
+      type: tableOrder ? 'Table QR' : ('QR - ' + (o.deliveryPartner || 'Delivery')),
+      cust: o.customerName || o.name || 'Customer',
+      phone: o.customerPhone || o.phone || '',
+      addr: fullAddr,
+      orderNote: o.note || '',
       items: items.map(i => ({ name: i.name, size: i.size, qty: i.qty, sub: i.sub, mods: i.mods||[], note: i.note||'' })),
       status: 'new',
-      by: 'Customer QR'
+      by: opts.confirmedByWaiter ? ((CUR && CUR.name) || 'Waiter') : 'Customer QR'
     });
-    try{ __qrAutoPrintKot(kotId); }catch(e){ console.warn('qr auto-print failed',e); } // v14.4
+    try{ __qrAutoPrintKot(kotId, o, !!opts.confirmedByWaiter); }catch(e){ console.warn('qr auto-print failed',e); }
+  } else if(opts.confirmedByWaiter){
+    // Even if KOT was already in DB.kots, waiter explicitly confirmed -> ensure KOT prints with address now!
+    if(existingKot){
+      existingKot.cust = existingKot.cust || o.customerName || o.name || 'Customer';
+      existingKot.phone = existingKot.phone || o.customerPhone || o.phone || '';
+      existingKot.addr = existingKot.addr || fullAddr;
+      existingKot.orderNote = existingKot.orderNote || o.note || '';
+    }
+    try{ __qrAutoPrintKot(kotId, o, true); }catch(e){ console.warn('qr confirm print failed',e); }
   }
   save();
   try{ if(typeof pushNow==='function') setTimeout(pushNow,20); }catch(e){}
@@ -5995,27 +6725,66 @@ async function qrAutoAccept(o){
   o.status='accepted'; o.updatedAt=new Date().toISOString(); o.autoSyncedToTable=true;
   persistQr(); renderQrInbox();
   try{
-    const db=firebase.firestore();
-    await db.collection(QR_COLLECTION).doc(o._fid||o.id).set({status:'accepted', updatedAt: firebase.firestore.FieldValue.serverTimestamp(), autoSyncedToTable:true}, {merge:true});
+    const db=(typeof _firestoreDB!=='undefined'&&_firestoreDB)||firebase.firestore();
+    await db.collection(QR_COLLECTION).doc(o._fid||o.id).set({status:'accepted', updatedAt: firebase.firestore.FieldValue.serverTimestamp(), statusUpdatedAtMs: Date.now(), autoSyncedToTable:true}, {merge:true});
   }catch(e){}
 }
 window.syncQrToCartAndKot=syncQrToCartAndKot;
 window.findTableForQr=findTableForQr;
 window.isTableQrOrder=isTableQrOrder;
+
+// Sync kitchen KDS status transitions (preparing -> ready) back to customer's live order doc
+window.qrSyncKitchenStatus = async function(qrId, newStatus){
+  if(!qrId || !newStatus) return;
+  const o = qrOrders.find(x => String(x._fid||x.id) === String(qrId));
+  if(o){
+    if(o.status === 'delivered' || o.status === 'rejected' || o.status === 'cancelled') return;
+    o.status = newStatus;
+    o.updatedAt = new Date().toISOString();
+    persistQr();
+    renderQrInbox();
+  }
+  try{
+    const db = (typeof _firestoreDB!=='undefined'&&_firestoreDB)||firebase.firestore();
+    await db.collection(QR_COLLECTION).doc(String(qrId)).set({
+      status: newStatus,
+      updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+      statusUpdatedAtMs: Date.now(),
+      updatedBy: (typeof CUR!=='undefined'&&CUR&&CUR.name) || 'Kitchen'
+    }, {merge:true});
+  }catch(e){}
+};
+
 // ---- ACTIONS ----
-window.qrUpdateStatus = async function(fid, status){
+window.qrUpdateStatus = async function(fid, status, opts){
+  opts = opts || {};
+  stopQrAlarmLoop();
+  closeIncomingQrModal();
   const o = qrOrders.find(x=>(x._fid||x.id)===fid);
   if(!o) return;
   o.status = status; o.updatedAt = new Date().toISOString();
-  persistQr(); renderQrInbox(); toast('QR order → '+status);
-  // update firestore
+  persistQr(); renderQrInbox(); toast('Order #'+(o.id||fid)+' → '+status.replace(/_/g,' '));
+  // update firestore so customer sees live tracking update immediately
   try{
-    const db = firebase.firestore();
-    await db.collection(QR_COLLECTION).doc(o._fid||o.id).set({status, updatedAt: firebase.firestore.FieldValue.serverTimestamp()}, {merge:true});
+    const db = (typeof _firestoreDB!=='undefined'&&_firestoreDB)||firebase.firestore();
+    await db.collection(QR_COLLECTION).doc(o._fid||o.id).set({
+      status,
+      updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+      statusUpdatedAtMs: Date.now(),
+      updatedBy: (typeof CUR!=='undefined'&&CUR&&CUR.name) || 'Waiter'
+    }, {merge:true});
   }catch(e){}
-  if(status === 'accepted' || status === 'preparing' || status === 'ready'){
+  if(status === 'accepted'){
+    syncQrToCartAndKot(o, { forceKot: true, confirmedByWaiter: true });
+  } else if(status === 'preparing' || status === 'ready' || status === 'out_for_delivery'){
     syncQrToCartAndKot(o);
-  } else if(status === 'rejected'){
+    // Keep KDS KOT status in sync
+    const kot = (DB.kots||[]).find(k => k.id === 'KOT_QR_'+(o._fid||o.id) || String(k.sourceQrId) === String(o._fid||o.id));
+    if(kot){
+      if(status === 'preparing' && kot.status === 'new'){ kot.status = 'preparing'; kot.updatedAt = Date.now(); save(); }
+      if((status === 'ready' || status === 'out_for_delivery') && kot.status !== 'done'){ kot.status = 'done'; kot.updatedAt = Date.now(); save(); }
+    }
+  } else if(status === 'rejected' || status === 'cancelled'){
     if(typeof removeQrFromCart==='function') removeQrFromCart(o);
     if(typeof renderPrintStation === 'function') renderPrintStation();
     if(typeof renderTables === 'function') renderTables();
@@ -6030,7 +6799,7 @@ window.qrDelete = async function(fid){
   if(typeof renderPrintStation === 'function') renderPrintStation();
   if(typeof renderTables === 'function') renderTables();
   try{
-    const db = firebase.firestore();
+    const db = (typeof _firestoreDB!=='undefined'&&_firestoreDB)||firebase.firestore();
     await db.collection(QR_COLLECTION).doc(fid).delete();
   }catch(e){}
 };
@@ -6042,22 +6811,25 @@ function makeQrBillObj(o, isKot){
   const disc = Math.max(0, sub - total);
   const timeStr = o.createdAt?.toDate ? o.createdAt.toDate().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}) : (o.time || nowTime());
   const dateStr = o.createdAt?.toDate ? o.createdAt.toDate().toLocaleDateString('en-IN') : todayStr();
+  const fullAddr = (o.customerAddress || o.address || '') + (o.deliveryNote ? ' (' + o.deliveryNote + ')' : '');
   return {
     no: o.id || fid,
     date: dateStr,
     time: timeStr,
-    type: 'QR - ' + (o.deliveryPartner || 'Takeaway'),
-    table: 'QR Order',
+    type: 'QR - ' + (o.deliveryPartner || 'Delivery'),
+    table: o.table || 'QR Order',
     cust: o.customerName || o.name || 'Customer',
     phone: o.customerPhone || o.phone || '',
-    addr: (o.customerAddress || o.address || '') + (o.deliveryNote ? ' (' + o.deliveryNote + ')' : ''),
-    by: 'Customer QR',
+    addr: fullAddr,
+    orderNote: o.note || '',
+    by: (typeof CUR!=='undefined'&&CUR&&CUR.name) || 'Waiter',
     mode: 'QR / Online',
     items: (o.items || []).map(i => ({
       name: i.name || 'Item',
       size: i.size || 'full',
       price: +i.price || 0,
       qty: +i.qty || 1,
+      sub: i.sub || '',
       mods: i.mods || [],
       note: i.note || ''
     })),
@@ -6095,7 +6867,7 @@ window.qrWhatsApp = function(fid){
   const o = qrOrders.find(x=>(x._fid||x.id)===fid); if(!o) return;
   const phone = (o.customerPhone||'').replace(/\D/g,'');
   if(!phone){ toast('No customer phone', 'warning'); return; }
-  const txt = `Hi ${o.customerName||''}! This is Indus Wok 🥢\nYour order ${o.id||fid} is ${o.status||'received'}.\nTotal: ₹${o.total}\n${o.deliveryPartner? 'Delivery: '+o.deliveryPartner : ''}\nThank you!`;
+  const txt = `Hi ${o.customerName||''}! This is Indus Wok 🥢\nYour order ${o.id||fid} is ${(o.status||'received').replace(/_/g,' ')}.\nTotal: ₹${o.total}\n${o.deliveryPartner? 'Delivery: '+o.deliveryPartner : ''}\nThank you!`;
   openWhatsAppTo('91'+phone.slice(-10), txt);
 };
 
@@ -6143,18 +6915,48 @@ window.saveQrSettings = function(){
 };
 
 // ---- INIT HOOKS ----
-// v14.4: physically print a QR auto-KOT - native app bridge preferred, RawBT fallback
-function __qrAutoPrintKot(kotId){
-  const k=(DB.kots||[]).find(x=>x.id===kotId); if(!k)return;
+// v14.4 / v15.3: physically print a QR KOT with Customer Name, Phone & Full Delivery Address!
+function __qrAutoPrintKot(kotId, qrOrder, forcePrint){
+  const k=(DB.kots||[]).find(x=>x.id===kotId);
+  if(!k && !qrOrder) return;
+  const b = qrOrder ? makeQrBillObj(qrOrder, true) : {
+    no: k.id,
+    date: todayStr(),
+    time: k.time,
+    type: k.type,
+    table: k.table,
+    cust: k.cust || '',
+    phone: k.phone || '',
+    addr: k.addr || '',
+    orderNote: k.orderNote || '',
+    items: (k.items||[]).map(i=>({name:i.name,size:i.size||'full',qty:i.qty,price:+i.price||0,mods:i.mods||[],note:i.note||'',sub:i.sub||''})),
+    by: k.by || 'Waiter'
+  };
+  const text=(buildRawbtText(b,true)||'').replace(/₹/g,'Rs.');
   const bridgeOn=!!(window.IWNativePrint && window.IWNativePrint.available && window.IWNativePrint.available());
   const rawbtOn=printProfile('kot').rawbt;
-  if(!bridgeOn && !rawbtOn) return;
-  const b={no:k.id,date:todayStr(),time:k.time,type:k.type,table:k.table,
-    items:(k.items||[]).map(i=>({name:i.name,size:i.size||'full',qty:i.qty,price:+i.price||0,mods:i.mods||[],note:i.note||'',sub:i.sub||''})),
-    cust:'',by:k.by||'Customer QR'};
-  const text=(buildRawbtText(b,true)||'').replace(/₹/g,'Rs.');
-  if(bridgeOn){ if(window.IWNativePrint.print(text)) return; }
-  if(rawbtOn) sendToRawBT(text);
+  if(bridgeOn){
+    try{ if(window.IWNativePrint.print(text)){ toast('🖨️ KOT printed with address'); return; } }catch(e){}
+  }
+  if(rawbtOn){
+    sendToRawBT(text);
+    return;
+  }
+  // If confirmed by waiter on a browser/phone without local Bluetooth printer, also queue to restaurant print station AND trigger browser print if forcePrint
+  if(forcePrint){
+    try{
+      if(typeof _firestoreDB!=='undefined' && _firestoreDB){
+        _firestoreDB.collection('induswok_print_jobs').doc(uid('pj')).set({
+          kind:'kot', table:b.table||'QR Order', by:b.by||'Waiter', text:text, status:'new',
+          createdAt: firebase.firestore.FieldValue.serverTimestamp(), createdAtMs: Date.now()
+        }).catch(()=>{});
+      }
+    }catch(e){}
+    const html = buildReceiptHTML(b, true);
+    window.__printHTML = html; window.__printKind = 'kot'; window.__printBill = b;
+    if(printProfile('kot').autoPrint) sendToPrinter('kot', false);
+    else doPrint(html, '🍳 KOT (with Address) #' + b.no, 'kot', b);
+  }
 }
 function qrInitUI(){
   // fill table select - v14.4: preserve the current selection across rebuilds

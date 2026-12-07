@@ -120,14 +120,15 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','
 function uid(p){return p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
 
 async function fetchDoc(){
-  const r=await fetch(BASE); if(!r.ok) throw new Error('Firestore read failed (HTTP '+r.status+')');
+  const r=await fetch(BASE,{cache:'no-store'}); if(!r.ok) throw new Error('Firestore read failed (HTTP '+r.status+')');
   return r.json();
 }
 function unpack(doc){
   const f=doc.fields||{};
-  const rev=+(f.rev&&f.rev.integerValue||0);
+  const docRev=+((f.rev&&(f.rev.integerValue??f.rev.doubleValue))||0);
   let blob={};
   try{blob=JSON.parse((f.data&&f.data.stringValue)||'{}');}catch(e){}
+  const rev=Math.max(docRev, +(blob.rev||0));
   return {rev,blob,updateTime:doc.updateTime};
 }
 
@@ -242,16 +243,17 @@ async function saveMenu(){
       blob.menu=MENU;
       blob.menuVersion=(typeof blob.menuVersion==='number'?blob.menuVersion:0)+1; // POS devices watch this
       if(!blob._meta)blob._meta={settingsAt:0,menuAt:0,usersAt:0};
-      blob._meta.menuAt=Date.now();
+      blob._meta.menuAt=Math.max(Date.now(), (+blob._meta.menuAt||0)+1);
       const newRev=u.rev+1;
       blob.rev=newRev;
       const body={fields:{
         data:{stringValue:JSON.stringify(blob)},
         rev:{integerValue:String(newRev)},
+        updatedAt:{timestampValue:new Date().toISOString()},
         device:{stringValue:'menu-editor'},
         deviceName:{stringValue:'Menu Editor ('+ME.name+')'}
       }};
-      const url=BASE+'&updateMask.fieldPaths=data&updateMask.fieldPaths=rev&updateMask.fieldPaths=device&updateMask.fieldPaths=deviceName&currentDocument.updateTime='+encodeURIComponent(u.updateTime);
+      const url=BASE+(u.updateTime?('&currentDocument.updateTime='+encodeURIComponent(u.updateTime)):'');
       const r=await fetch(url,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
       if(r.ok){DIRTY=false;$('savebar').style.display='none';$('who').textContent=ME.name+' ('+ME.role+') · rev '+newRev;toast('✅ Saved — all POS devices update within a few seconds');btn.textContent='💾 Save to cloud';btn.disabled=false;return;}
       if(r.status===409||r.status===412){await new Promise(res=>setTimeout(res,400));continue;} // conflict — refetch & retry

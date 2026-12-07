@@ -39,19 +39,20 @@ class MainViewController: UIViewController, WKNavigationDelegate, WKUIDelegate {
         webView = WKWebView(frame: .zero, configuration: config)
         webView.navigationDelegate = self
         webView.uiDelegate = self
-        webView.customUserAgent = "IndusWokPOS/14.5 iOS"
+        webView.customUserAgent = "IndusWokPOS/15.6 iOS"
         webView.scrollView.bounces = false
         webView.allowsBackForwardNavigationGestures = true
 
         view = webView
-        webView.load(URLRequest(url: appURL))
+        let req = URLRequest(url: appURL, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 30)
+        webView.load(req)
     }
 
     // Keep every navigation inside the POS (bill print windows etc.)
     func webView(_ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction,
                  decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
         if let host = navigationAction.request.url?.host,
-           host.contains("netlify.app") || host.contains("googleapis.com") || host.contains("gstatic.com") || host.contains("jsdelivr.net") {
+           host.contains("netlify.app") || host.contains("workers.dev") || host.contains("github.io") || host.contains("googleapis.com") || host.contains("gstatic.com") || host.contains("jsdelivr.net") {
             decisionHandler(.allow)
         } else {
             // external links (WhatsApp share, etc.) open in Safari
