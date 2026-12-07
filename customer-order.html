@@ -18,79 +18,104 @@
 <script src="firebase-config.js"></script>
 <style>
 :root{--red:#b91327;--red2:#7e0c1a;--gold:#c79a3a;--bg:#fdf7ef;--card:#fff;--ink:#1e1a19;--muted:#7a7270;--line:#ecdcc3;--green:#138a4a}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;font-family:'Inter',system-ui,Segoe UI,Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink)}
-header{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--line);padding:12px 14px;display:flex;align-items:center;gap:10px;box-shadow:0 2px 10px rgba(0,0,0,.04)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;font-family:'Inter',system-ui,Segoe UI,Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);overflow-x:hidden}
+header{position:sticky;top:0;z-index:25;background:#fff;border-bottom:1px solid var(--line);padding:10px 14px;display:flex;align-items:center;gap:10px;box-shadow:0 2px 10px rgba(0,0,0,.04)}
 header .logo{font-size:26px}header .t{font-weight:800;font-size:17px;color:var(--red)}header .s{font-size:11px;color:var(--muted)}
-.wrap{max-width:720px;margin:0 auto;padding:12px 12px 110px}
+.wrap{max-width:720px;margin:0 auto;padding:10px 12px calc(120px + env(safe-area-inset-bottom, 0px))}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:0 4px 18px rgba(126,12,26,.06);margin-bottom:12px}
-.search{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;font-size:15px;background:#fff}
-.cats{display:flex;gap:8px;overflow:auto;padding:6px 0 10px;scrollbar-width:none}
+.sticky-nav{position:sticky;top:56px;z-index:20;background:var(--bg);padding:8px 0 4px;margin-bottom:6px;border-bottom:1px solid rgba(236,220,195,.7)}
+.search-row{display:flex;gap:8px;align-items:center}
+.search{flex:1;width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;font-size:16px;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.03)}
+.veg-filters{display:flex;gap:6px;margin-top:8px;overflow:auto;scrollbar-width:none}
+.veg-filters::-webkit-scrollbar{display:none}
+.vpill{white-space:nowrap;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:#fff;font-weight:700;font-size:12px;cursor:pointer;display:inline-flex;align-items:center;gap:5px}
+.vpill.on{background:#1e1a19;color:#fff;border-color:#1e1a19}
+.cats{display:flex;gap:8px;overflow:auto;padding:8px 0 6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .cats::-webkit-scrollbar{display:none}
-.cat{white-space:nowrap;padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:#fff;font-weight:600;font-size:13px;cursor:pointer}
-.cat.on{background:var(--red);color:#fff;border-color:var(--red)}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-@media(min-width:560px){.grid{grid-template-columns:1fr 1fr 1fr}}
-.item{border:1px solid var(--line);border-radius:14px;background:#fff;padding:10px;display:flex;flex-direction:column;gap:6px;min-height:122px}
-.item .n{font-weight:700;font-size:14px;line-height:1.25}
-.item .d{font-size:11px;color:var(--muted)}
-.item .p{color:var(--red);font-weight:800}
+.cat{white-space:nowrap;padding:8px 15px;border-radius:999px;border:1px solid var(--line);background:#fff;font-weight:700;font-size:13px;cursor:pointer;transition:all .15s}
+.cat.on{background:var(--red);color:#fff;border-color:var(--red);box-shadow:0 3px 10px rgba(185,19,39,.22)}
+.grid{display:grid;grid-template-columns:1fr;gap:10px}
+@media(min-width:520px){.grid{grid-template-columns:1fr 1fr}}
+@media(min-width:760px){.grid{grid-template-columns:1fr 1fr 1fr}}
+.item{border:1px solid var(--line);border-radius:16px;background:#fff;padding:12px 14px;display:flex;flex-direction:column;gap:6px;box-shadow:0 2px 8px rgba(0,0,0,.03)}
+.item .top-row{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.item .n{font-weight:800;font-size:15px;line-height:1.3;color:#181413}
+.item .d{font-size:11px;color:var(--muted);font-weight:600}
+.item .p{color:var(--red);font-weight:800;font-size:15px;white-space:nowrap}
 .item .v{font-size:10px}
-.vdot{display:inline-block;width:10px;height:10px;border-radius:2px;border:1px solid #888;vertical-align:middle;margin-right:4px;position:relative}
+.vdot{display:inline-block;width:12px;height:12px;border-radius:3px;border:1.5px solid #888;vertical-align:middle;margin-right:5px;position:relative;flex-shrink:0}
 .vdot.v{border-color:var(--green)} .vdot.v:after{content:'';position:absolute;inset:2px;background:var(--green);border-radius:50%}
 .vdot.n{border-color:#c00} .vdot.n:after{content:'';position:absolute;inset:2px;background:#c00;border-radius:50%}
-.add{margin-top:auto;background:var(--red);color:#fff;border:none;border-radius:10px;padding:8px;font-weight:700;cursor:pointer}
+.add{margin-top:auto;background:var(--red);color:#fff;border:none;border-radius:11px;padding:10px 12px;font-weight:800;font-size:13px;cursor:pointer;min-height:40px;display:inline-flex;align-items:center;justify-content:center;gap:4px}
 .add:active{transform:scale(.97)}
-.cartbar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);box-shadow:0 -6px 24px rgba(0,0,0,.08);padding:10px 12px;z-index:30}
+.stepper{display:inline-flex;align-items:center;border:2px solid var(--red);border-radius:11px;background:#fff5f5;overflow:hidden;min-height:40px}
+.stepper button{border:none;background:var(--red);color:#fff;font-weight:900;font-size:16px;width:36px;height:38px;cursor:pointer}
+.stepper span{padding:0 12px;font-weight:800;font-size:14px;color:var(--red)}
+.cartbar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);box-shadow:0 -6px 24px rgba(0,0,0,.1);padding:10px 12px calc(10px + env(safe-area-inset-bottom, 0px));z-index:30}
 .cartbar .inner{max-width:720px;margin:0 auto;display:flex;align-items:center;gap:10px}
-.cartbtn{flex:1;background:var(--red);color:#fff;border:none;border-radius:12px;padding:14px 16px;font-weight:800;font-size:15px;display:flex;justify-content:space-between;align-items:center;cursor:pointer}
-.badge{background:rgba(255,255,255,.22);padding:3px 9px;border-radius:999px;font-size:12px}
-.sheet{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center;z-index:40}
+.cartbtn{flex:1;background:linear-gradient(135deg,var(--red),var(--red2));color:#fff;border:none;border-radius:14px;padding:15px 18px;font-weight:800;font-size:15px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;box-shadow:0 6px 18px rgba(185,19,39,.28)}
+.badge{background:rgba(255,255,255,.22);padding:4px 10px;border-radius:999px;font-size:12px}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.52);display:none;align-items:flex-end;justify-content:center;z-index:40}
 .sheet.open{display:flex}
-.sheet .panel{background:#fff;width:100%;max-width:720px;border-radius:20px 20px 0 0;max-height:88vh;overflow:auto;padding:16px 14px 22px;animation:up .22s ease}
+.sheet .panel{background:#fff;width:100%;max-width:720px;border-radius:22px 22px 0 0;max-height:90vh;overflow:auto;padding:16px 15px calc(24px + env(safe-area-inset-bottom, 0px));animation:up .22s ease;-webkit-overflow-scrolling:touch}
 @keyframes up{from{transform:translateY(40px);opacity:.5}to{transform:translateY(0);opacity:1}}
-.row{display:flex;gap:10px;flex-wrap:wrap}.grow{flex:1;min-width:120px}
+.row{display:flex;gap:10px;flex-wrap:wrap}.grow{flex:1;min-width:130px}
 label{font-size:12px;font-weight:700;color:#444;display:block;margin-bottom:4px}
-input,select,textarea{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:11px;font-size:15px;font-family:inherit;background:#fff}
-textarea{min-height:68px;resize:vertical}
-.cartline{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px dashed var(--line);font-size:14px}
-.qtybtn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:4px 9px;font-weight:800;cursor:pointer}
+input,select,textarea{width:100%;padding:12px 13px;border:1px solid var(--line);border-radius:12px;font-size:16px;font-family:inherit;background:#fff}
+textarea{min-height:72px;resize:vertical}
+.cartline{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px dashed var(--line);font-size:14px;gap:8px}
+.qtybtn{border:1px solid var(--line);background:#fff;border-radius:9px;padding:6px 12px;font-weight:800;font-size:15px;cursor:pointer;min-width:36px}
 .tot{display:flex;justify-content:space-between;font-weight:800;font-size:17px;padding-top:10px}
 .partners{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
 .partner{border:2px solid var(--line);border-radius:12px;padding:10px;text-align:center;cursor:pointer;background:#fff;font-size:13px;font-weight:600}
 .partner.on{border-color:var(--red);background:#fff4f4}
 .partner small{display:block;color:var(--muted);font-weight:500;font-size:11px}
-.paybtn{width:100%;background:var(--green);color:#fff;border:none;border-radius:13px;padding:15px;font-weight:800;font-size:16px;cursor:pointer;margin-top:12px}
+.paybtn{width:100%;background:var(--green);color:#fff;border:none;border-radius:14px;padding:15px;font-weight:800;font-size:16px;cursor:pointer;margin-top:12px}
 .paybtn:disabled{opacity:.6}
 .muted{color:var(--muted);font-size:12px}
-.pill{display:inline-block;background:#fff0f0;color:var(--red);padding:3px 8px;border-radius:999px;font-size:11px;font-weight:700}
+.pill{display:inline-block;background:#fff0f0;color:var(--red);padding:4px 9px;border-radius:999px;font-size:11px;font-weight:700}
 .hint{background:#fff8e3;border:1px solid #f3d58a;color:#7a5a00;padding:10px;border-radius:12px;font-size:12px;line-height:1.45;margin-bottom:10px}
-.success{text-align:center;padding:26px}
+.success{text-align:center;padding:16px 8px}
 .success h2{color:var(--green);margin:8px 0}
 .chips{display:flex;flex-wrap:wrap;gap:7px}
-.chip{padding:5px 10px;background:#f6efe3;border-radius:999px;font-size:12px}
+.chip{padding:5px 10px;background:#f6efe3;border-radius:999px;font-size:12px;font-weight:600}
 a.btnlink{display:block;text-align:center;margin-top:8px;padding:12px;border-radius:12px;border:1px solid var(--line);text-decoration:none;color:var(--ink);font-weight:700;background:#fff}
+.track-steps{text-align:left;margin:14px 0;padding:12px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px}
+.track-step{display:flex;align-items:flex-start;gap:10px;padding:7px 0;position:relative}
+.track-step:not(:last-child):after{content:'';position:absolute;left:13px;top:30px;bottom:-6px;width:2px;background:#e2e8f0}
+.track-step.done:not(:last-child):after{background:var(--green)}
+.track-dot{width:28px;height:28px;border-radius:50%;background:#e2e8f0;color:#64748b;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;flex-shrink:0;z-index:1}
+.track-step.done .track-dot{background:#dcfce7;color:var(--green);border:2px solid var(--green)}
+.track-step.active .track-dot{background:var(--red);color:#fff;box-shadow:0 0 0 4px rgba(185,19,39,.18);animation:pulseDot 1.6s infinite}
+@keyframes pulseDot{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+.track-info b{display:block;font-size:13px;color:#111}
+.track-info small{font-size:11px;color:#64748b}
 </style>
 </head>
 <body>
 <header>
   <div class="logo">🥢</div>
-  <div>
+  <div style="min-width:0;flex:1">
     <div class="t">Indus Wok</div>
-    <div class="s" id="tableLabel">Scan & Order • Mumbai</div>
+    <div class="s" id="tableLabel" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Scan &amp; Order • Mumbai</div>
   </div>
-  <div style="margin-left:auto;text-align:right">
+  <div style="margin-left:auto;display:flex;align-items:center;gap:6px">
+    <button id="headerTrackBtn" onclick="openActiveOrderSheet()" style="display:none;background:var(--red);color:#fff;border:none;border-radius:999px;padding:6px 11px;font-size:11px;font-weight:800;cursor:pointer">📍 Track Order</button>
     <div class="pill" id="liveBadge">● LIVE MENU</div>
   </div>
 </header>
 
 <div class="wrap">
+  <!-- LIVE ORDER TRACKING BANNER (visible whenever customer has an active order) -->
+  <div id="liveOrderBanner" class="card" style="display:none;border:2px solid var(--red);background:linear-gradient(135deg,#fff5f5,#fff);cursor:pointer" onclick="openActiveOrderSheet()"></div>
+
   <div class="card" style="background:linear-gradient(135deg,#fff7f0,#fff);">
     <div id="heroTitle" style="font-weight:800;font-size:16px">Order from your phone 📱</div>
-    <div id="heroSub" class="muted">Add to cart → checkout → choose Rapido / Porter / Dunzo → we cook instantly</div>
+    <div id="heroSub" class="muted">Add dishes → checkout → live tracking from kitchen to your doorstep</div>
     <div class="chips" style="margin-top:8px">
       <span class="chip">⏱️ 25–35 min</span>
-      <span class="chip">💵 Pay on delivery / UPI</span>
-      <span class="chip">🚚 Free packaging</span>
+      <span class="chip">📍 Live Order Tracking</span>
+      <span class="chip">💵 UPI / Pay on Delivery</span>
     </div>
   </div>
 
@@ -105,10 +130,20 @@ a.btnlink{display:block;text-align:center;margin-top:8px;padding:12px;border-rad
     <div id="tablePayBox" style="display:none;margin-top:10px"></div>
   </div>
 
-  <input id="q" class="search" placeholder="🔍 Search Hakka Noodles, Manchurian…">
-  <div class="cats" id="cats"></div>
+  <div class="sticky-nav">
+    <div class="search-row">
+      <input id="q" class="search" placeholder="🔍 Search Hakka Noodles, Manchurian, Lollipop…">
+    </div>
+    <div class="veg-filters">
+      <button class="vpill on" id="vf-all" onclick="setVegFilter('all')">🍽️ All Dishes</button>
+      <button class="vpill" id="vf-veg" onclick="setVegFilter('veg')"><span class="vdot v"></span>Veg Only</button>
+      <button class="vpill" id="vf-nonveg" onclick="setVegFilter('nonveg')"><span class="vdot n"></span>Non-Veg</button>
+    </div>
+    <div class="cats" id="cats"></div>
+  </div>
+
   <div class="grid" id="menu"></div>
-  <div id="empty" class="muted" style="text-align:center;padding:30px;display:none">No items found</div>
+  <div id="empty" class="muted" style="text-align:center;padding:30px;display:none">No dishes match your search</div>
 </div>
 
 <div class="cartbar" id="cartbar" style="display:none">
@@ -201,22 +236,31 @@ a.btnlink{display:block;text-align:center;margin-top:8px;padding:12px;border-rad
   </div>
 </div>
 
-<!-- SUCCESS SHEET -->
-<div class="sheet" id="doneSheet">
+<!-- SUCCESS / LIVE TRACKER SHEET -->
+<div class="sheet" id="doneSheet" onclick="if(event.target===this)closeDoneSheet()">
   <div class="panel">
-    <div class="success">
-      <div style="font-size:44px">✅</div>
-      <h2>Order sent to Indus Wok!</h2>
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <span class="pill" style="background:#e8fff1;color:#138a4a">● LIVE ORDER TRACKER</span>
+      <button onclick="closeDoneSheet()" style="border:none;background:#f3e8d8;border-radius:9px;padding:6px 10px;cursor:pointer;font-weight:800">✕ Close</button>
+    </div>
+    <div class="success" style="padding-top:10px">
+      <div id="doneIcon" style="font-size:40px">✅</div>
+      <h2 id="doneHeading" style="margin:6px 0">Order sent to Indus Wok!</h2>
       <div id="doneId" style="font-weight:800;color:var(--red)"></div>
-      <p class="muted" id="doneMsg">Kitchen is notified. You’ll get a WhatsApp confirmation.</p>
+      <p class="muted" id="doneMsg" style="margin:6px 0">Waiter &amp; kitchen are notified. Live updates appear automatically below.</p>
+      <div id="liveStepTracker" class="track-steps"></div>
+      <div id="doneItemsSummary" style="text-align:left;background:#fff9f2;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:10px 0;font-size:13px"></div>
       <div id="upiInstantPayContainer" style="margin-top:12px"></div>
       <div id="orderActionBox" style="margin-top:8px"></div>
       <div id="riderCard" class="card" style="text-align:left;margin-top:12px">
-        <b>Next steps – book your rider:</b>
+        <b>Next steps – book your rider or contact us:</b>
         <div id="riderLinks" style="margin-top:8px;display:grid;gap:8px"></div>
       </div>
-      <button class="paybtn" style="background:var(--red)" onclick="location.reload()">🍜 Order again</button>
-      <div class="muted" style="margin-top:10px">Order ID saved • Show this screen at pickup</div>
+      <div style="display:flex;gap:8px;margin-top:12px">
+        <button class="paybtn" style="margin-top:0;background:#1e1a19;flex:1" onclick="closeDoneSheet()">🍽️ Back to Menu</button>
+        <button class="paybtn" style="margin-top:0;background:var(--red);flex:1" onclick="startNewOrder()">🍜 New Order</button>
+      </div>
+      <div class="muted" style="margin-top:10px">Order ID saved on your phone • Status updates live</div>
     </div>
   </div>
 </div>
@@ -233,7 +277,13 @@ const firebaseConfig = {
 const POS_DOC = IW_CFG.docPath || 'pos/induswok-default';
 let fdb = null;
 if(firebaseConfig.apiKey && firebaseConfig.projectId){
-  try{ firebase.initializeApp(firebaseConfig); fdb = firebase.firestore(); }catch(e){ console.warn('Firebase init failed', e); }
+  try{
+    if(!firebase.apps || !firebase.apps.length){
+      firebase.initializeApp(firebaseConfig);
+    }
+    fdb = firebase.firestore();
+    try{ fdb.settings({ experimentalAutoDetectLongPolling: true, merge: true }); }catch(_){}
+  }catch(e){ console.warn('Firebase init failed', e); }
 }else{ console.warn('Firebase not configured — deploy firebase-config.js with the project config'); }
 
 // ---------- Restaurant ----------
@@ -261,46 +311,70 @@ let MENU = [
   {id:'m12',name:'Dragon Chicken',cat:'Main Course',price:349,veg:'nonveg'}
 ];
 
-// try load live menu from Firestore POS doc
-async function loadLiveMenu(){
+function applyRawMenuData(raw){
+  if(!raw) return false;
   try{
-    fdb.doc(POS_DOC).onSnapshot(doc => {
-      if(doc && doc.exists){
-        const raw = doc.data().data;
-        if(raw){
-          try{
-            const j = JSON.parse(raw);
-            if(j.menu && j.menu.length>3){
-              MENU = j.menu.map(m=>({id:m.id, name:m.name, cat:m.cat||'Other', sub:m.sub||'', price: m.full||m.price||199, half:+m.half||0, veg: (m.veg||'veg').includes('non')?'nonveg':'veg', outOfStock: !!m.outOfStock, qrHalf: (m.qrHalf===undefined?undefined:!!m.qrHalf)}));
-              document.getElementById('liveBadge').textContent='● LIVE MENU';
-              document.getElementById('liveBadge').style.background='#e8fff1';
-              document.getElementById('liveBadge').style.color='#138a4a';
-              buildCats(); renderMenu();
-            }
-          }catch(_){}
-        }
+    const j = typeof raw === 'string' ? JSON.parse(raw) : raw;
+    if(j && Array.isArray(j.menu) && j.menu.length > 3){
+      MENU = j.menu.map(m=>({
+        id: m.id,
+        name: m.name,
+        cat: m.cat||'Other',
+        sub: m.sub||'',
+        price: +(m.full||m.price||199),
+        half: +(m.half||0),
+        veg: String(m.veg||'veg').toLowerCase().includes('non') ? 'nonveg' : 'veg',
+        outOfStock: !!m.outOfStock,
+        qrHalf: (m.qrHalf===undefined ? undefined : !!m.qrHalf)
+      }));
+      const b = document.getElementById('liveBadge');
+      if(b){
+        b.textContent='● LIVE MENU';
+        b.style.background='#e8fff1';
+        b.style.color='#138a4a';
       }
-    });
-    const doc = await fdb.doc(POS_DOC).get();
-    if(doc.exists){
-      const raw = doc.data().data;
-      if(raw){
-        const j = JSON.parse(raw);
-        if(j.menu && j.menu.length>3){
-          MENU = j.menu.map(m=>({id:m.id, name:m.name, cat:m.cat||'Other', sub:m.sub||'', price: m.full||m.price||199, half:+m.half||0, veg: (m.veg||'veg').includes('non')?'nonveg':'veg', outOfStock: !!m.outOfStock, qrHalf: (m.qrHalf===undefined?undefined:!!m.qrHalf)}));
-          document.getElementById('liveBadge').textContent='● LIVE MENU';
-          document.getElementById('liveBadge').style.background='#e8fff1';
-          document.getElementById('liveBadge').style.color='#138a4a';
-        }
-      }
+      buildCats();
+      renderMenu();
+      return true;
     }
-  }catch(e){ console.log('live menu fallback', e.message); }
+  }catch(_){}
+  return false;
+}
+
+// try load live menu from Firestore POS doc (SDK + REST fallback)
+async function loadLiveMenu(){
   buildCats(); renderMenu();
+  if(fdb){
+    try{
+      fdb.doc(POS_DOC).onSnapshot(doc => {
+        if(doc && doc.exists && doc.data()){
+          applyRawMenuData(doc.data().data);
+        }
+      }, err => console.warn('menu snapshot err', err));
+    }catch(e){ console.log('live menu snapshot setup', e.message); }
+    try{
+      const doc = await fdb.doc(POS_DOC).get();
+      if(doc && doc.exists && doc.data() && applyRawMenuData(doc.data().data)) return;
+    }catch(e){ console.log('live menu get fallback', e.message); }
+  }
+  // REST fallback in case mobile carrier blocks WebChannel
+  if(firebaseConfig.projectId && firebaseConfig.apiKey){
+    try{
+      const url = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(firebaseConfig.projectId)}/databases/(default)/documents/${POS_DOC}?key=${encodeURIComponent(firebaseConfig.apiKey)}`;
+      const res = await fetch(url, { cache: 'no-store' });
+      if(res.ok){
+        const j = await res.json();
+        const raw = j && j.fields && j.fields.data && j.fields.data.stringValue;
+        if(raw) applyRawMenuData(raw);
+      }
+    }catch(_){}
+  }
 }
 
 // ---------- UI ----------
 let cart = [];
 let currentCat = 'All';
+let currentVegFilter = 'all';
 const urlParams = new URLSearchParams(location.search);
 const tableParam = urlParams.get('table') || urlParams.get('id') || '';
 const tableIdParam = urlParams.get('tid') || urlParams.get('tableId') || '';
@@ -309,14 +383,26 @@ const tableAreaParam = urlParams.get('area') || '';
 const srcParam = (urlParams.get('src') || '').toLowerCase();
 const modeParam = (urlParams.get('mode') || '').toLowerCase();
 const isTableQr = !!(tableIdParam || tableNoParam || srcParam.includes('qr_table') || srcParam.includes('qr_dinein'));
-// v14.9b: order mode from the QR link — delivery needs an address, takeaway/counter doesn't.
-// Default for links without a mode: delivery (needs address) — the previous label fell
-// back to 'delivery' which made table-prefixed headers look wrong.
 const isDeliveryOrder = !isTableQr && (modeParam==='delivery' || !modeParam || modeParam==='delivery-home');
 if(tableParam){ document.getElementById('tableLabel').textContent = (isTableQr ? 'Dine-in: ' : (isDeliveryOrder?'🚚 Delivery to: ':'🛍️ Pickup at: ')) + decodeURIComponent(tableParam) + ' • Mumbai'; }
+
+function loadSavedCustomerProfile(){
+  try{
+    const p = JSON.parse(localStorage.getItem('iw_cust_profile')||'null');
+    if(!p) return;
+    const n = document.getElementById('cName'); if(n && !n.value && p.name) n.value = p.name;
+    const ph = document.getElementById('cPhone'); if(ph && !ph.value && p.phone) ph.value = p.phone;
+    const ad = document.getElementById('cAddr'); if(ad && !ad.value && p.addr && !isTableQr) ad.value = p.addr;
+  }catch(_){}
+}
+function saveCustomerProfile(name, phone, addr){
+  try{
+    localStorage.setItem('iw_cust_profile', JSON.stringify({ name: name||'', phone: phone||'', addr: isTableQr ? '' : (addr||'') }));
+  }catch(_){}
+}
+
 function setupOrderMode(){
   if(!isTableQr){
-    // v14.9b: counter-qr mode branding — delivery: address mandatory; takeaway/counter: optional
     const set=(id,txt)=>{ const el=document.getElementById(id); if(el) el.textContent=txt; };
     if(isDeliveryOrder){
       set('heroTitle','🚚 Delivery — Indus Wok');
@@ -331,6 +417,7 @@ function setupOrderMode(){
       const aw=document.getElementById('addrWrap'); if(aw) aw.style.display='none';
       const dp=document.getElementById('deliveryPartner'); if(dp) dp.value='Self Pickup';
     }
+    loadSavedCustomerProfile();
     return;
   }
   const label = decodeURIComponent(tableParam || (tableNoParam ? ('Table '+tableNoParam) : 'Your Table'));
@@ -345,25 +432,66 @@ function setupOrderMode(){
   const dp=document.getElementById('deliveryPartner'); if(dp) dp.value='Dine-in Table';
   const partners=document.getElementById('partners'); if(partners) partners.innerHTML='<div class="partner on" data-p="Dine-in Table" style="grid-column:1/-1"><b>🪑 Serve at '+label+'</b><small>Synced live to restaurant POS</small></div>';
   const svc=document.getElementById('tableServiceBox'); if(svc) svc.style.display='block';
+  loadSavedCustomerProfile();
+}
+
+function setVegFilter(v){
+  currentVegFilter = v || 'all';
+  ['all','veg','nonveg'].forEach(k=>{
+    const el = document.getElementById('vf-'+k);
+    if(el) el.classList.toggle('on', k===currentVegFilter);
+  });
+  renderMenu();
 }
 
 function buildCats(){
   const cats = ['All', ...new Set(MENU.map(m=>m.cat))];
-  document.getElementById('cats').innerHTML = cats.map(c=>`<div class="cat ${c===currentCat?'on':''}" onclick="pickCat('${c.replace(/'/g,"\\'")}')">${c}</div>`).join('');
+  document.getElementById('cats').innerHTML = cats.map(c=>{
+    const cnt = c==='All' ? MENU.length : MENU.filter(m=>m.cat===c).length;
+    return `<div class="cat ${c===currentCat?'on':''}" onclick="pickCat('${c.replace(/'/g,"\\'")}')">${c} <span style="opacity:.75;font-size:11px">(${cnt})</span></div>`;
+  }).join('');
 }
 function pickCat(c){ currentCat=c; buildCats(); renderMenu(); }
 document.getElementById('q').addEventListener('input', renderMenu);
 
+function getItemCartQty(id, size){
+  return cart.filter(c=>c.id===id && (!size || (c.size||'full')===size)).reduce((s,c)=>s+c.qty,0);
+}
+function changeItemQty(id, size, delta){
+  const sz = size || 'full';
+  const idx = cart.findIndex(c=>c.id===id && (c.size||'full')===sz && !c.modKey);
+  if(idx === -1){
+    if(delta > 0) addToCart(id, sz);
+    return;
+  }
+  cart[idx].qty += delta;
+  if(cart[idx].qty <= 0) cart.splice(idx, 1);
+  updateCartBar();
+  renderMenu();
+  navigator.vibrate && navigator.vibrate(10);
+}
+
 function renderMenu(){
-  const q = (document.getElementById('q').value||'').toLowerCase();
-  let list = MENU.filter(m=> (currentCat==='All'||m.cat===currentCat) && (!q || m.name.toLowerCase().includes(q)));
+  const q = (document.getElementById('q').value||'').toLowerCase().trim();
+  let list = MENU.filter(m=>
+    (currentCat==='All'||m.cat===currentCat) &&
+    (currentVegFilter==='all' || m.veg===currentVegFilter) &&
+    (!q || m.name.toLowerCase().includes(q) || (m.cat||'').toLowerCase().includes(q))
+  );
   document.getElementById('empty').style.display = list.length? 'none':'block';
   document.getElementById('menu').innerHTML = list.map(m=>`
-    <div class="item" style="${m.outOfStock ? 'opacity:0.55;background:#fdfdfd' : ''}">
-      <div class="n"><span class="vdot ${m.veg}"></span>${m.name} ${m.outOfStock ? '<span style="color:#d93025;font-size:11px;font-weight:bold;padding:2px 6px;background:#fce8e6;border-radius:4px;margin-left:6px">🚫 SOLD OUT</span>' : ''}</div>
-      <div class="d">${m.cat}</div>
-      <div class="p">₹${m.price}</div>
-      ${m.outOfStock ? '<button class="add" style="background:#ccc;cursor:not-allowed;color:#666" disabled>Sold Out</button>' : itemButtonsHTML(m)}
+    <div class="item" style="${m.outOfStock ? 'opacity:0.58;background:#fafafa' : ''}">
+      <div class="top-row">
+        <div style="min-width:0;flex:1">
+          <div class="n"><span class="vdot ${m.veg}"></span>${m.name} ${m.outOfStock ? '<span style="color:#d93025;font-size:11px;font-weight:bold;padding:2px 6px;background:#fce8e6;border-radius:4px;margin-left:6px">🚫 SOLD OUT</span>' : ''}</div>
+          <div class="d" style="margin-top:2px">${m.cat}${m.sub ? ' • '+m.sub : ''}</div>
+        </div>
+        <div style="text-align:right">
+          <div class="p">₹${m.price}</div>
+          ${canHalf(m) ? `<div style="font-size:11px;color:var(--muted);font-weight:700">Half ₹${m.half}</div>` : ''}
+        </div>
+      </div>
+      ${m.outOfStock ? '<button class="add" style="background:#ccc;cursor:not-allowed;color:#666;margin-top:8px" disabled>Currently Unavailable</button>' : itemButtonsHTML(m)}
     </div>`).join('');
 }
 function canHalf(m){
@@ -375,15 +503,25 @@ function canHalf(m){
   return /rice|noodle|noodles/.test(txt);
 }
 function itemButtonsHTML(m){
+  const fullQty = getItemCartQty(m.id, 'full');
+  const halfQty = getItemCartQty(m.id, 'half');
   if(canHalf(m)){
-    return `<div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:auto">
-      <button class="add" style="font-size:12px;padding:7px" onclick='addToCart("${m.id}","full")'>Full ₹${m.price}</button>
-      <button class="add" style="font-size:12px;padding:7px;background:#7e0c1a" onclick='addToCart("${m.id}","half")'>Half ₹${m.half}</button>
-      <button class="add" style="grid-column:1/-1;padding:6px 10px;font-size:13px;background:#c79a3a" onclick='openModSheet("${m.id}","full")'>⚙️ Full Options</button>
-      <button class="add" style="grid-column:1/-1;padding:6px 10px;font-size:13px;background:#8b6a28" onclick='openModSheet("${m.id}","half")'>⚙️ Half Options</button>
+    return `<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px">
+      ${fullQty > 0
+        ? `<div class="stepper" style="justify-content:space-between"><button onclick='changeItemQty("${m.id}","full",-1)'>−</button><span>Full: ${fullQty}</span><button onclick='changeItemQty("${m.id}","full",1)'>+</button></div>`
+        : `<button class="add" style="font-size:12px;padding:8px" onclick='addToCart("${m.id}","full")'>+ Full ₹${m.price}</button>`}
+      ${halfQty > 0
+        ? `<div class="stepper" style="justify-content:space-between;border-color:#7e0c1a"><button style="background:#7e0c1a" onclick='changeItemQty("${m.id}","half",-1)'>−</button><span style="color:#7e0c1a">Half: ${halfQty}</span><button style="background:#7e0c1a" onclick='changeItemQty("${m.id}","half",1)'>+</button></div>`
+        : `<button class="add" style="font-size:12px;padding:8px;background:#7e0c1a" onclick='addToCart("${m.id}","half")'>+ Half ₹${m.half}</button>`}
+      <button class="add" style="grid-column:1/-1;padding:7px 10px;font-size:12px;background:#f6efe3;color:#5a3e1b;border:1px solid #e2d2b5;min-height:34px" onclick='openModSheet("${m.id}","full")'>⚙️ Customize Spice / Add-ons</button>
     </div>`;
   }
-  return `<div style="display:flex;gap:4px"><button class="add" style="padding:6px 10px;font-size:13px" onclick='openModSheet("${m.id}","full")'>⚙️ Options</button><button class="add" onclick='addToCart("${m.id}","full")'>+ Add</button></div>`;
+  return `<div style="display:flex;gap:6px;margin-top:8px;align-items:center">
+    <button class="add" style="padding:8px 12px;font-size:12px;background:#f6efe3;color:#5a3e1b;border:1px solid #e2d2b5;flex:1" onclick='openModSheet("${m.id}","full")'>⚙️ Customize</button>
+    ${fullQty > 0
+      ? `<div class="stepper" style="flex:1;justify-content:space-between"><button onclick='changeItemQty("${m.id}","full",-1)'>−</button><span>${fullQty} in cart</span><button onclick='changeItemQty("${m.id}","full",1)'>+</button></div>`
+      : `<button class="add" style="flex:1.2" onclick='addToCart("${m.id}","full")'>+ Add ₹${m.price}</button>`}
+  </div>`;
 }
 let pendingModItem = null;
 let pendingModSize = "full";
@@ -425,6 +563,7 @@ function confirmAddMod(){
   }
   closeModSheet();
   updateCartBar();
+  renderMenu();
   navigator.vibrate && navigator.vibrate(12);
 }
 function addToCart(id,size){
@@ -434,6 +573,7 @@ function addToCart(id,size){
   const f = cart.find(c=>c.id===id && !c.modKey && (c.size||'full')===sz);
   if(f) f.qty++; else cart.push({id:m.id,name:m.name+(sz==='half'?' (Half)':''),price:price,qty:1,size:sz,mods:[],note:''});
   updateCartBar();
+  renderMenu();
   navigator.vibrate && navigator.vibrate(12);
 }
 function updateCartBar(){
@@ -454,10 +594,15 @@ function renderCartList(){
   if(!cart.length){ list.innerHTML='<div class="muted">Cart empty</div>'; return; }
   list.innerHTML = cart.map((it,idx)=>`
     <div class="cartline">
-      <div><b>${it.name}</b><br><span class="muted">₹${it.price}</span></div>
-      <div>
+      <div style="min-width:0;flex:1">
+        <b>${it.name}</b>
+        ${(it.mods && it.mods.length) ? `<div class="muted">${it.mods.join(', ')}</div>` : ''}
+        ${it.note ? `<div class="muted">Note: ${it.note}</div>` : ''}
+        <div class="muted">₹${it.price} × ${it.qty} = <b>₹${it.price*it.qty}</b></div>
+      </div>
+      <div style="display:flex;align-items:center;gap:4px">
         <button class="qtybtn" onclick="chg(${idx},-1)">−</button>
-        <span style="padding:0 8px;font-weight:700">${it.qty}</span>
+        <span style="padding:0 8px;font-weight:800">${it.qty}</span>
         <button class="qtybtn" onclick="chg(${idx},1)">+</button>
       </div>
     </div>`).join('');
@@ -469,7 +614,7 @@ function renderCartList(){
   document.getElementById('sTot').textContent='₹'+tot;
   document.getElementById('payTotal').textContent='₹'+tot;
 }
-function chg(i,d){ cart[i].qty+=d; if(cart[i].qty<=0) cart.splice(i,1); renderCartList(); updateCartBar(); if(!cart.length) closeCart(); }
+function chg(i,d){ cart[i].qty+=d; if(cart[i].qty<=0) cart.splice(i,1); renderCartList(); updateCartBar(); renderMenu(); if(!cart.length) closeCart(); }
 
 // delivery partner select
 function bindPartnerClicks(){
@@ -510,7 +655,7 @@ async function sendTableRequest(type){
 window.sendTableRequest=sendTableRequest;
 
 function startTableCartWatcher(){
-  if(!isTableQr) return;
+  if(!isTableQr || !fdb) return;
   try{
     fdb.doc(POS_DOC).onSnapshot(doc=>{
       if(!doc || !doc.exists) return;
@@ -534,6 +679,12 @@ async function placeOrder(){
   const addr = document.getElementById('cAddr').value.trim();
   if(!name || !phone || (isDeliveryOrder && !addr)){ alert(isTableQr ? 'Please fill Name and Phone' : (isDeliveryOrder ? 'Please fill Name, Phone and Delivery Address' : 'Please fill Name and Phone')); return; }
   if(cart.length===0){ alert('Cart empty'); return; }
+  saveCustomerProfile(name, phone, addr);
+  try{
+    if('Notification' in window && Notification.permission === 'default'){
+      Notification.requestPermission().catch(()=>{});
+    }
+  }catch(_){}
   const dupKey='iw_last_order_'+(tableIdParam||tableParam||'online');
   const dupPayload=JSON.stringify(cart.map(i=>[i.id,i.qty,i.price,i.size||'full',i.modKey||'']));
   try{ const last=JSON.parse(localStorage.getItem(dupKey)||'null'); if(last && last.payload===dupPayload && Date.now()-last.ts<60000){ alert('This order was already sent recently. Please wait or add a new item.'); return; } localStorage.setItem(dupKey, JSON.stringify({payload:dupPayload,ts:Date.now()})); }catch(e){}
@@ -547,7 +698,7 @@ async function placeOrder(){
     customerPhone: phone,
     customerAddress: isTableQr ? (addr || decodeURIComponent(tableParam||'')) : addr,
     note: document.getElementById('cNote').value.trim(),
-    table: tableParam ? decodeURIComponent(tableParam) : 'QR-Order',
+    table: tableParam ? decodeURIComponent(tableParam) : (isDeliveryOrder ? 'Delivery' : 'Pickup'),
     tableId: tableIdParam,
     tableNo: tableNoParam,
     tableArea: tableAreaParam,
@@ -560,42 +711,219 @@ async function placeOrder(){
     createdAt: firebase.firestore.FieldValue.serverTimestamp(),
     createdAtMs: Date.now()
   };
-  if(!fdb){ alert('Online ordering is not configured yet — please call the restaurant to order.'); return; }
+  if(!fdb){ alert('Online ordering is not configured yet — please call the restaurant to order.'); btn.disabled=false; return; }
   try{
-    // write to Firestore
     await fdb.collection('induswok_qr_orders').doc(order.id).set(order);
-    // also local backup
-    try{ const arr = JSON.parse(localStorage.getItem('iw_my_orders')||'[]'); arr.unshift({...order, createdAt: new Date().toISOString()}); localStorage.setItem('iw_my_orders', JSON.stringify(arr.slice(0,20))); }catch(e){}
-    showSuccess(order);
+    try{
+      const arr = JSON.parse(localStorage.getItem('iw_my_orders')||'[]');
+      const filtered = arr.filter(x=>x && x.id !== order.id);
+      filtered.unshift({...order, createdAt: new Date().toISOString()});
+      localStorage.setItem('iw_my_orders', JSON.stringify(filtered.slice(0,20)));
+      localStorage.setItem('iw_active_order_id', order.id);
+    }catch(e){}
+    cart = [];
+    updateCartBar();
+    renderMenu();
+    showSuccess(order, true);
   }catch(e){
     alert('Order failed: '+e.message + '\nSaved locally – staff will see it when online.');
-    showSuccess(order);
+    showSuccess(order, false);
   }
   btn.disabled=false; btn.innerHTML='✅ Place Order – <span id="payTotal">₹'+total+'</span>';
 }
 
-function startLiveOrderStatus(orderId){
+// ---------- LIVE ORDER TRACKING (Customer Real-Time Status) ----------
+let __activeTrackOrderId = null;
+let __activeTrackUnsub = null;
+let __activeTrackPollTimer = null;
+let __lastTrackedStatus = {};
+
+function playCustomerStatusChime(){
   try{
-    fdb.collection('induswok_qr_orders').doc(orderId).onSnapshot(doc => {
-      if(doc && doc.exists){
-        const st = doc.data().status || 'new';
-        const doneIdEl = document.getElementById('doneId');
-        if(doneIdEl){
-          let stText = '⏳ Received by Kitchen';
-          let stColor = '#e08a00';
-          if(st === 'accepted' || st === 'preparing'){ stText = '🍳 Cooking in Wok Now'; stColor = '#7a52d1'; }
-          else if(st === 'rejected' || st === 'cancelled'){ stText = '❌ Cancelled'; stColor = '#b91327'; }
-          else if(st === 'ready'){ stText = '📦 Ready for Delivery / Pickup!'; stColor = '#1c9c4a'; }
-          else if(st === 'delivered'){ stText = '✔️ Completed / Delivered'; stColor = '#444'; }
-          else if(st === 'rejected'){ stText = '❌ Order Rejected by Kitchen'; stColor = '#dc2626'; }
-          doneIdEl.innerHTML = `Order #${orderId} <span style="display:block;font-size:15px;margin-top:6px;padding:6px 12px;background:${stColor}18;color:${stColor};border-radius:10px;font-weight:800">${stText}</span>`;
-          const act=document.getElementById('orderActionBox'); if(act){ act.innerHTML = st==='new' ? `<button class="paybtn" style="background:#b91327" onclick="cancelMyOrder('${orderId}')">❌ Cancel before kitchen accepts</button>` : ''; }
-        }
-      }
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if(!Ctx) return;
+    const ctx = new Ctx();
+    [587.33, 880].forEach((freq, i)=>{
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.type = 'triangle';
+      o.frequency.value = freq;
+      g.gain.value = 0.22;
+      o.connect(g); g.connect(ctx.destination);
+      const t = ctx.currentTime + i * 0.16;
+      o.start(t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.15);
+      o.stop(t + 0.15);
     });
-  }catch(e){}
+  }catch(_){}
+  try{ if(navigator.vibrate) navigator.vibrate([180, 90, 220]); }catch(_){}
 }
 
+function getOrderStatusMeta(st){
+  const s = String(st||'new').toLowerCase();
+  if(s === 'accepted') return { step: 2, icon: '✅', badge: '✅ Confirmed & KOT Printed', color: '#2563eb', desc: 'Waiter confirmed your order & printed your KOT in the kitchen!' };
+  if(s === 'preparing') return { step: 3, icon: '🔥', badge: '🔥 Cooking in Wok Now', color: '#7a52d1', desc: 'Our chef is freshly preparing your dishes right now.' };
+  if(s === 'ready') return { step: 4, icon: '📦', badge: '📦 Order Ready!', color: '#138a4a', desc: 'Your food is packed & ready for pickup / rider dispatch!' };
+  if(s === 'out_for_delivery') return { step: 4, icon: '🛵', badge: '🛵 Out for Delivery', color: '#0d9488', desc: 'Your order is on the way to your address!' };
+  if(s === 'delivered') return { step: 5, icon: '🎉', badge: '🎉 Delivered / Completed', color: '#15803d', desc: 'Order completed — Enjoy your meal from Indus Wok! 🥢' };
+  if(s === 'rejected' || s === 'cancelled') return { step: -1, icon: '❌', badge: s==='rejected' ? '❌ Order Declined by Restaurant' : '❌ Order Cancelled', color: '#dc2626', desc: s==='rejected' ? 'Sorry, the restaurant could not accept this order. Please call us if needed.' : 'This order was cancelled.' };
+  return { step: 1, icon: '⏳', badge: '⏳ Sent — Waiting for Confirmation', color: '#d97706', desc: 'Restaurant phone is ringing! Waiter will confirm your order shortly.' };
+}
+
+function renderStepTrackerHTML(st, orderObj){
+  const meta = getOrderStatusMeta(st);
+  if(meta.step === -1){
+    return `<div style="padding:12px;background:#fef2f2;border:1px solid #fecaca;border-radius:10px;color:#b91c1c;font-weight:700;text-align:center">${meta.badge}<div style="font-size:12px;font-weight:500;margin-top:4px">${meta.desc}</div></div>`;
+  }
+  const steps = [
+    { n: 1, title: '📝 Order Sent to Restaurant', sub: 'Ringing on waiter POS with your details' },
+    { n: 2, title: '✅ Order Confirmed & KOT Printed', sub: (orderObj && orderObj.customerAddress) ? ('KOT printed with address: ' + orderObj.customerAddress) : 'Waiter confirmed & sent KOT to kitchen' },
+    { n: 3, title: '🔥 Cooking in Wok', sub: 'Chef is freshly preparing your dishes' },
+    { n: 4, title: st==='out_for_delivery' ? '🛵 Out for Delivery' : '📦 Food Ready for Pickup / Rider', sub: st==='out_for_delivery' ? 'Order is on the way to your address' : 'Packed & ready at Indus Wok counter' },
+    { n: 5, title: '🎉 Delivered / Completed', sub: 'Thank you for ordering from Indus Wok!' }
+  ];
+  return steps.map(s=>{
+    const cls = meta.step > s.n ? 'done' : (meta.step === s.n ? 'active' : '');
+    const dotTxt = meta.step > s.n ? '✓' : s.n;
+    return `<div class="track-step ${cls}">
+      <div class="track-dot">${dotTxt}</div>
+      <div class="track-info">
+        <b>${s.title}</b>
+        <small>${s.sub}</small>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function updateLiveOrderUI(orderId, data){
+  if(!data) return;
+  const st = data.status || 'new';
+  const meta = getOrderStatusMeta(st);
+  const prevSt = __lastTrackedStatus[orderId];
+  if(prevSt && prevSt !== st){
+    playCustomerStatusChime();
+    try{
+      if('Notification' in window && Notification.permission === 'granted'){
+        new Notification('🥢 Indus Wok — ' + meta.badge, { body: `Order #${orderId}: ${meta.desc}`, icon: 'icon-192.png' });
+      }
+    }catch(_){}
+  }
+  __lastTrackedStatus[orderId] = st;
+
+  // Update stored copy
+  try{
+    const arr = JSON.parse(localStorage.getItem('iw_my_orders')||'[]');
+    const idx = arr.findIndex(x=>x && x.id===orderId);
+    if(idx >= 0){ arr[idx] = {...arr[idx], ...data, id: orderId}; localStorage.setItem('iw_my_orders', JSON.stringify(arr)); }
+  }catch(_){}
+
+  // 1. Update top persistent banner + header button
+  const banner = document.getElementById('liveOrderBanner');
+  const hBtn = document.getElementById('headerTrackBtn');
+  if(hBtn) hBtn.style.display = 'inline-block';
+  if(banner){
+    banner.style.display = 'block';
+    banner.style.borderColor = meta.color;
+    const itemCount = Array.isArray(data.items) ? data.items.reduce((s,i)=>s+(+i.qty||1),0) : '';
+    banner.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+        <div>
+          <div style="font-size:11px;font-weight:800;color:${meta.color};text-transform:uppercase;letter-spacing:.4px">● LIVE ORDER #${orderId}</div>
+          <div style="font-weight:800;font-size:15px;color:#111;margin-top:2px">${meta.badge}</div>
+          <div class="muted" style="margin-top:2px">${meta.desc}</div>
+        </div>
+        <div style="text-align:right;flex-shrink:0">
+          ${data.total ? `<div style="font-weight:900;color:var(--red);font-size:15px">₹${data.total}</div>` : ''}
+          <span style="display:inline-block;margin-top:4px;background:${meta.color};color:#fff;padding:5px 10px;border-radius:999px;font-size:11px;font-weight:800">Track Live →</span>
+        </div>
+      </div>`;
+  }
+
+  // 2. Update Done/Tracker Sheet if open or bound to this order
+  const doneIdEl = document.getElementById('doneId');
+  const doneIcon = document.getElementById('doneIcon');
+  const doneHeading = document.getElementById('doneHeading');
+  const doneMsg = document.getElementById('doneMsg');
+  const trackerEl = document.getElementById('liveStepTracker');
+  const summaryEl = document.getElementById('doneItemsSummary');
+  if(doneIcon) doneIcon.textContent = meta.icon;
+  if(doneHeading) doneHeading.textContent = meta.badge;
+  if(doneMsg) doneMsg.textContent = meta.desc;
+  if(doneIdEl){
+    doneIdEl.innerHTML = `Order #${orderId} <span style="display:block;font-size:14px;margin-top:6px;padding:7px 12px;background:${meta.color}15;color:${meta.color};border:1px solid ${meta.color}40;border-radius:10px;font-weight:800">${meta.badge}</span>`;
+  }
+  if(trackerEl){
+    trackerEl.innerHTML = renderStepTrackerHTML(st, data);
+  }
+  if(summaryEl && Array.isArray(data.items) && data.items.length){
+    summaryEl.innerHTML = `
+      <div style="font-weight:800;margin-bottom:4px;color:#333">🧾 Order Summary (${data.customerName||'Guest'})</div>
+      ${data.customerAddress ? `<div style="font-size:12px;color:#555;margin-bottom:6px">📍 <b>Address:</b> ${data.customerAddress}</div>` : ''}
+      ${data.items.map(i=>`<div style="display:flex;justify-content:space-between;padding:2px 0"><span>${i.qty||1}× ${i.name}</span><b>₹${(+i.price||0)*(+i.qty||1)}</b></div>`).join('')}
+      <div style="border-top:1px dashed var(--line);margin-top:6px;padding-top:6px;display:flex;justify-content:space-between;font-weight:800;color:var(--red)"><span>Total</span><span>₹${data.total||0}</span></div>
+    `;
+  }
+  const act = document.getElementById('orderActionBox');
+  if(act){
+    act.innerHTML = st==='new' ? `<button class="paybtn" style="background:#b91327;padding:11px;font-size:13px" onclick="cancelMyOrder('${orderId}')">❌ Cancel Order (Before Waiter Confirms)</button>` : '';
+  }
+}
+
+async function pollOrderStatusRest(orderId){
+  if(!orderId || !firebaseConfig.projectId || !firebaseConfig.apiKey) return;
+  try{
+    const url = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(firebaseConfig.projectId)}/databases/(default)/documents/induswok_qr_orders/${encodeURIComponent(orderId)}?key=${encodeURIComponent(firebaseConfig.apiKey)}`;
+    const res = await fetch(url, { cache: 'no-store' });
+    if(!res.ok) return;
+    const j = await res.json();
+    if(!j || !j.fields) return;
+    const f = j.fields;
+    const st = (f.status && f.status.stringValue) || 'new';
+    const customerName = (f.customerName && f.customerName.stringValue) || '';
+    const customerAddress = (f.customerAddress && f.customerAddress.stringValue) || '';
+    const total = f.total ? +(f.total.integerValue || f.total.doubleValue || 0) : 0;
+    updateLiveOrderUI(orderId, { id: orderId, status: st, customerName, customerAddress, total });
+  }catch(_){}
+}
+
+function startLiveOrderStatus(orderId, initialOrderObj){
+  if(!orderId) return;
+  __activeTrackOrderId = orderId;
+  if(initialOrderObj) updateLiveOrderUI(orderId, initialOrderObj);
+  if(__activeTrackUnsub){ try{ __activeTrackUnsub(); }catch(_){} __activeTrackUnsub = null; }
+  if(__activeTrackPollTimer){ clearInterval(__activeTrackPollTimer); __activeTrackPollTimer = null; }
+  if(fdb){
+    try{
+      __activeTrackUnsub = fdb.collection('induswok_qr_orders').doc(orderId).onSnapshot(doc => {
+        if(doc && doc.exists){
+          updateLiveOrderUI(orderId, { id: orderId, ...doc.data() });
+        }
+      }, err => console.warn('order track snapshot err', err));
+    }catch(e){}
+  }
+  __activeTrackPollTimer = setInterval(()=>pollOrderStatusRest(orderId), 6000);
+}
+
+function openActiveOrderSheet(){
+  if(!__activeTrackOrderId){
+    try{
+      const arr = JSON.parse(localStorage.getItem('iw_my_orders')||'[]');
+      if(arr.length && arr[0].id){
+        showSuccess(arr[0], false);
+        return;
+      }
+    }catch(_){}
+    return;
+  }
+  document.getElementById('doneSheet').classList.add('open');
+}
+function closeDoneSheet(){
+  document.getElementById('doneSheet').classList.remove('open');
+}
+function startNewOrder(){
+  closeDoneSheet();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
 
 async function cancelMyOrder(orderId){
   if(!confirm('Cancel this order?')) return;
@@ -603,41 +931,59 @@ async function cancelMyOrder(orderId){
 }
 window.cancelMyOrder=cancelMyOrder;
 
-function showSuccess(o){
+function showSuccess(o, autoOpenWhatsApp){
   closeCart();
-  document.getElementById('doneId').textContent = 'Order #' + o.id;
-  document.getElementById('doneMsg').textContent = `Hi ${o.customerName}! Total ₹${o.total}. Kitchen notified.`;
+  updateLiveOrderUI(o.id, o);
   const upiUrl = `upi://pay?pa=${RESTAURANT.upi}&pn=${encodeURIComponent(RESTAURANT.name)}&am=${o.total}&tr=${o.id}&cu=INR&tn=${encodeURIComponent('Indus Wok QR Order '+o.id)}`;
   const upiContainer = document.getElementById('upiInstantPayContainer');
-  if(upiContainer){
+  if(upiContainer && o.total){
     upiContainer.innerHTML = `
       <a href="${upiUrl}" class="paybtn" style="background:#138a4a;color:#fff;display:block;text-decoration:none;font-weight:800;padding:14px;border-radius:12px;margin-bottom:12px;box-shadow:0 4px 12px rgba(19,138,74,0.3)">⚡ Instant Pay ₹${o.total} via UPI (GPay / PhonePe / Paytm) →</a>
     `;
   }
-  startLiveOrderStatus(o.id);
-  // rider booking links
-  const pickup = encodeURIComponent(RESTAURANT.address);
-  const drop = encodeURIComponent(o.customerAddress);
+  startLiveOrderStatus(o.id, o);
   const links = [
+    {n:'💬 WhatsApp Restaurant (Send Order Details)',u:`https://wa.me/91${RESTAURANT.phone.replace(/\D/g,'').slice(-10)}?text=${encodeURIComponent('Hi Indus Wok, my QR order '+o.id+' is placed. Name: '+(o.customerName||'')+' | Address: '+(o.customerAddress||''))}`},
+    {n:'📞 Call Indus Wok ('+RESTAURANT.phone+')',u:`tel:${RESTAURANT.phone.replace(/\s+/g,'')}`},
     {n:'🛵 Book Rapido',u:`https://www.rapido.bike/`},
     {n:'📦 Book Porter',u:`https://porter.in/`},
     {n:'⚡ Open Dunzo',u:`https://www.dunzo.com/`},
-    {n:'🟢 Swiggy Genie',u:`https://www.swiggy.com/genie`},
-    {n:'🚚 Borzo Delivery',u:`https://borzodelivery.com/`},
-    {n:'💬 WhatsApp Restaurant',u:`https://wa.me/91${RESTAURANT.phone.replace(/\D/g,'').slice(-10)}?text=${encodeURIComponent('Hi Indus Wok, my QR order '+o.id+' is placed. Name: '+o.customerName)}`}
+    {n:'🟢 Swiggy Genie',u:`https://www.swiggy.com/genie`}
   ];
   document.getElementById('riderLinks').innerHTML = links.map(l=>`<a class="btnlink" target="_blank" href="${l.u}">${l.n} →</a>`).join('');
   if(isTableQr){ const rc=document.getElementById('riderCard'); if(rc) rc.style.display='none'; }
   document.getElementById('doneSheet').classList.add('open');
-  // auto whatsapp to restaurant
-  setTimeout(()=>{
-    const msg = encodeURIComponent(`*NEW QR ORDER ${o.id}*\n${o.customerName} • ${o.customerPhone}\n${o.customerAddress}\n${o.items.map(i=>i.name+' x'+i.qty).join(', ')}\nTotal ₹${o.total}\nDelivery: ${o.deliveryPartner}`);
-    window.open(`https://wa.me/91${RESTAURANT.phone.replace(/\D/g,'').slice(-10)}?text=${msg}`, '_blank');
-  }, 900);
+  if(autoOpenWhatsApp){
+    setTimeout(()=>{
+      const msg = encodeURIComponent(`*NEW QR ORDER ${o.id}*\n${o.customerName} • ${o.customerPhone}\n📍 ${o.customerAddress}\n${(o.items||[]).map(i=>i.name+' x'+i.qty).join(', ')}\nTotal ₹${o.total}\nDelivery: ${o.deliveryPartner}`);
+      window.open(`https://wa.me/91${RESTAURANT.phone.replace(/\D/g,'').slice(-10)}?text=${msg}`, '_blank');
+    }, 900);
+  }
+}
+
+function resumeRecentOrderTracking(){
+  try{
+    const urlOrder = urlParams.get('order');
+    const arr = JSON.parse(localStorage.getItem('iw_my_orders')||'[]');
+    if(urlOrder){
+      const found = arr.find(x=>x && x.id===urlOrder) || { id: urlOrder, status: 'new' };
+      startLiveOrderStatus(urlOrder, found);
+      return;
+    }
+    if(arr.length && arr[0] && arr[0].id){
+      const latest = arr[0];
+      const ageMs = Date.now() - (+latest.createdAtMs || Date.parse(latest.createdAt||'') || 0);
+      // Auto-show live tracker banner for orders placed within the last 6 hours
+      if(ageMs < 6 * 3600 * 1000 && latest.status !== 'delivered' && latest.status !== 'cancelled' && latest.status !== 'rejected'){
+        startLiveOrderStatus(latest.id, latest);
+      }
+    }
+  }catch(_){}
 }
 
 // boot
 loadLiveMenu();
+resumeRecentOrderTracking();
 </script>
 
 <script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a26fe4c7eaf5c784',t:'MTc4NjAzODcyOA=='};var a=document.createElement('script');a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a270c6928e77cd03',t:'MTc4NjA0Nzk3Nw=='};var a=document.createElement('script');a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}</script>

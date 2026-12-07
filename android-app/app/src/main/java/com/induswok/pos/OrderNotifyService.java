@@ -293,6 +293,7 @@ public class OrderNotifyService extends Service {
             if (where.isEmpty()) where = optStr(f, "deliveryPartner");
             body.append("• ").append(itemsCount).append(" items — Rs.").append((long) optNum(f, "total"));
             String who = optStr(f, "customerName"); if (!who.isEmpty()) body.append(" (").append(who).append(")");
+            String addr = optStr(f, "customerAddress"); if (!addr.isEmpty()) body.append("\n📍 ").append(addr);
             body.append("\n");
         }
         showOrderNotification(
@@ -360,7 +361,11 @@ public class OrderNotifyService extends Service {
                 .setDefaults(Notification.DEFAULT_LIGHTS)
                 .setSound(android.net.Uri.parse("android.resource://" + getPackageName() + "/raw/order_alarm"))
                 .setVibrate(new long[]{0, 600, 250, 600, 250, 600, 250, 900});
-        if (Build.VERSION.SDK_INT >= 21) b.setVisibility(Notification.VISIBILITY_PUBLIC); // lock screen
+        if (Build.VERSION.SDK_INT >= 21) {
+            b.setVisibility(Notification.VISIBILITY_PUBLIC); // lock screen
+            b.setCategory(Notification.CATEGORY_CALL);
+            b.setFullScreenIntent(pi, true); // wake up and show heads-up pop-up even when device screen is off
+        }
         NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
         nm.notify((int) (System.currentTimeMillis() % 100000), b.build());
         startSiren();  // siren keeps ringing ~60s until staff opens the app
