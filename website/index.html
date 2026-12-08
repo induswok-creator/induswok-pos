@@ -1,0 +1,598 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Indus Wok — Desi Fire. Pan-Asian Soul. | Mumbai</title>
+  <meta name="description" content="Indus Wok Pan-Asian Cuisine in Andheri West, Mumbai — wok-fired Indo-Chinese classics, sushi, ramen, bao and sizzlers. Explore the menu and order pickup or delivery online.">
+  <meta name="theme-color" content="#080605">
+  <meta property="og:title" content="Indus Wok — Desi Fire. Pan-Asian Soul.">
+  <meta property="og:description" content="Wok-fired favourites, sushi, ramen, bao and sizzlers. Set your table, explore the menu and order online.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="./assets/img/kitchen-fire.webp">
+  <link rel="icon" type="image/png" href="./assets/favicon.png">
+  <link rel="preload" as="font" type="font/woff2" href="./assets/fonts/barlow-condensed-latin-800-normal.woff2" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="./assets/fonts/dm-sans-latin-400-normal.woff2" crossorigin>
+  <link rel="preload" as="image" href="./assets/img/dragon-chicken.webp" fetchpriority="high">
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./data.js" defer></script>
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <svg class="svg-sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="M20 12H5m6-6-6 6 6 6"/></symbol>
+    <symbol id="i-arrow-up-right" viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><path d="M7.2 3.5 9.7 8l-2.1 2.2a14.5 14.5 0 0 0 6.2 6.2l2.2-2.1 4.5 2.5-.8 3.5c-.2.8-.9 1.3-1.7 1.2C9.7 20.6 3.4 14.3 2.5 6c-.1-.8.4-1.5 1.2-1.7l3.5-.8Z"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2.4"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></symbol>
+    <symbol id="i-bag" viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8Z"/><path d="M9 9V6a3 3 0 0 1 6 0v3"/></symbol>
+    <symbol id="i-flame" viewBox="0 0 24 24"><path d="M13.5 2.5c.8 4-2.6 5.4-1.5 8.5.7-1.2 1.8-2 3-2.6 2.4 2 4 4.5 3.6 7.4A6.7 6.7 0 0 1 5.4 16c-.4-3.6 1.7-6.8 5-9.1-.2 2.4.4 3.8 1.2 4.5-.3-3.4 2.5-5.2 1.9-8.9Z"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="11" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h2"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 20v-2.2A4.8 4.8 0 0 1 8.3 13h1.4a4.8 4.8 0 0 1 4.8 4.8V20M16 5.2a3 3 0 0 1 0 5.6m2 2.4a4.6 4.6 0 0 1 2.5 4.1V20"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="m9 6 9 6-9 6V6Z"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 2c.7 6.3 3.7 9.3 10 10-6.3.7-9.3 3.7-10 10-.7-6.3-3.7-9.3-10-10 6.3-.7 9.3-3.7 10-10Z"/></symbol>
+  </svg>
+
+  <div class="top-ticker" aria-label="Indus Wok highlights">
+    <div class="ticker-track">
+      <div class="ticker-group">
+        <span>Wok-fired to order</span><b>✦</b><span>Sushi · Ramen · Bao</span><b>✦</b><span>Mumbai-style triple Schezwan</span><b>✦</b><span>Pickup &amp; delivery</span><b>✦</b><span>Live order tracking</span><b>✦</b><span>Veg &amp; non-veg favourites</span><b>✦</b>
+      </div>
+      <div class="ticker-group" aria-hidden="true">
+        <span>Wok-fired to order</span><b>✦</b><span>Sushi · Ramen · Bao</span><b>✦</b><span>Mumbai-style triple Schezwan</span><b>✦</b><span>Pickup &amp; delivery</span><b>✦</b><span>Live order tracking</span><b>✦</b><span>Veg &amp; non-veg favourites</span><b>✦</b>
+      </div>
+    </div>
+  </div>
+
+  <header class="site-header" id="top">
+    <div class="nav-shell">
+      <a class="brand" href="#top" aria-label="Indus Wok home">
+        <img src="./assets/img/induswok-logo.webp" width="480" height="285" alt="Indus Wok — Pan-Asian Cuisine">
+      </a>
+      <nav class="desktop-nav" aria-label="Primary navigation">
+        <a href="#signatures" class="is-active">Signatures</a>
+        <a href="#kitchen">Our kitchen</a>
+        <a href="#table-builder">Set your table</a>
+        <a href="#menu">Menu book</a>
+        <a href="#visit">Visit</a>
+      </nav>
+      <div class="nav-actions">
+        <a class="nav-call" href="tel:+918850241377" title="Call Indus Wok">
+          <svg class="icon"><use href="#i-phone"/></svg><span>Call us</span>
+        </a>
+        <a class="btn btn-gold btn-sm" href="https://induswok-pos.induswok.workers.dev/customer-order.html" data-order-link target="_blank" rel="noopener">
+          <span>Order online</span><svg class="icon"><use href="#i-arrow-up-right"/></svg>
+        </a>
+        <button class="menu-toggle" id="navToggle" type="button" aria-label="Open navigation" aria-controls="mobileMenu" aria-expanded="false">
+          <svg class="icon icon-menu"><use href="#i-menu"/></svg>
+          <svg class="icon icon-close"><use href="#i-close"/></svg>
+        </button>
+      </div>
+    </div>
+    <nav class="mobile-menu" id="mobileMenu" aria-label="Mobile navigation" hidden>
+      <a href="#signatures">Signatures <span>01</span></a>
+      <a href="#kitchen">Our kitchen <span>02</span></a>
+      <a href="#table-builder">Set your table <span>03</span></a>
+      <a href="#menu">Menu book <span>04</span></a>
+      <a href="#experience">At the pass <span>05</span></a>
+      <a href="#visit">Visit &amp; tables <span>06</span></a>
+      <a href="tel:+918850241377" class="mobile-call"><svg class="icon"><use href="#i-phone"/></svg> +91 88502 41377</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="signatures" aria-labelledby="heroTitle">
+      <div class="hero-ember ember-one" aria-hidden="true"></div>
+      <div class="hero-ember ember-two" aria-hidden="true"></div>
+      <div class="hero-grid page-shell">
+        <div class="hero-copy">
+          <div class="eyebrow eyebrow-light">
+            <span class="mini-seal">IW</span>
+            <span>Pan-Asian kitchen · Mumbai</span>
+          </div>
+          <p class="hero-manifesto">Desi fire. <em>Pan-Asian soul.</em></p>
+
+          <div class="feature-kicker">
+            <span id="heroIndex">01 / 08</span>
+            <span class="kicker-line"></span>
+            <span id="heroChapter">Full-flame favourite</span>
+          </div>
+          <div class="hero-title-wrap">
+            <h1 class="hero-dish-title" id="heroTitle">Dragon<br>Chicken</h1>
+            <span class="diet-mark nonveg" id="heroDiet" role="img" aria-label="Non-vegetarian"><i></i></span>
+          </div>
+          <p class="hero-desc" id="heroDesc">Crisp chicken tossed over high flame with dried red chillies, toasted cashews, sesame and spring onion.</p>
+          <div class="hero-tags" id="heroTags" aria-label="Flavour notes"></div>
+
+          <div class="hero-buy">
+            <div class="hero-price-wrap">
+              <span>Signature plate</span>
+              <strong id="heroPrice">₹290</strong>
+            </div>
+            <button class="btn btn-paper" id="heroView" type="button">
+              View the dish <svg class="icon"><use href="#i-arrow-right"/></svg>
+            </button>
+            <button class="btn btn-outline-light hero-add" id="heroAdd" type="button">
+              <svg class="icon"><use href="#i-plus"/></svg> Shortlist
+            </button>
+          </div>
+
+          <div class="hero-controls">
+            <button class="round-btn" id="heroPrev" type="button" aria-label="Previous signature dish">
+              <svg class="icon"><use href="#i-arrow-left"/></svg>
+            </button>
+            <div class="hero-dots" id="heroDots" role="tablist" aria-label="Choose a signature dish"></div>
+            <button class="round-btn" id="heroNext" type="button" aria-label="Next signature dish">
+              <svg class="icon"><use href="#i-arrow-right"/></svg>
+            </button>
+            <button class="autoplay-btn" id="heroAutoplay" type="button" aria-pressed="true" title="Pause or resume automatic dish rotation">
+              <svg class="icon"><use href="#i-pause"/></svg><span>Auto</span>
+            </button>
+          </div>
+          <p class="drag-hint"><span class="drag-ring" aria-hidden="true"></span> Drag the table · use ← → · tap any plate</p>
+        </div>
+
+        <div class="hero-table-column">
+          <div class="table-topline">
+            <span>The signature round</span>
+            <span id="heroPlateCaption">01 · Dragon Chicken</span>
+          </div>
+          <div class="table-viewport" id="tableViewport" tabindex="0" role="group" aria-label="Rotating table of signature dishes. Drag, swipe, or use left and right arrow keys.">
+            <div class="table-disc" id="tableDisc">
+              <div class="table-weave" aria-hidden="true"></div>
+              <svg class="table-lettering" viewBox="0 0 600 600" aria-hidden="true">
+                <defs><path id="tableTextPath" d="M300,300 m-226,0 a226,226 0 1,1 452,0 a226,226 0 1,1 -452,0"/></defs>
+                <text><textPath href="#tableTextPath" startOffset="2%">WOK HEI · DESI FIRE · SUSHI &amp; RICE · RAMEN BROTH · STEAMED BAO · HOT SIZZLERS · </textPath></text>
+              </svg>
+              <div class="table-inner-ring" aria-hidden="true"></div>
+              <div class="active-seat" aria-hidden="true">
+                <svg viewBox="0 0 160 160"><circle cx="80" cy="80" r="70"/><circle cx="81" cy="79" r="73"/></svg>
+              </div>
+              <div class="table-rotor" id="tableRotor"></div>
+              <div class="table-stamp" aria-hidden="true">
+                <svg class="icon"><use href="#i-flame"/></svg>
+                <span>WOK<br>HEI</span>
+                <small>FULL FLAME</small>
+              </div>
+            </div>
+          </div>
+          <div class="table-service-row">
+            <div class="service-pill">
+              <span class="live-dot" aria-hidden="true"></span>
+              <span>Pickup &amp; delivery · <strong>25–35 min</strong> prep estimate</span>
+            </div>
+            <a href="https://induswok-pos.induswok.workers.dev/customer-order.html" data-order-link target="_blank" rel="noopener" class="text-link-light">Live menu &amp; tracking <svg class="icon"><use href="#i-arrow-up-right"/></svg></a>
+          </div>
+        </div>
+      </div>
+      <div class="hero-steps">
+        <div class="page-shell hero-steps-inner">
+          <div><span>01</span><p><strong>Pick your mood</strong>Wok fire, sushi, broth or bao</p></div>
+          <div><span>02</span><p><strong>Set your table</strong>Shortlist favourites for the group</p></div>
+          <div><span>03</span><p><strong>Order &amp; track live</strong>Pickup or delivery from our live POS</p></div>
+          <a href="#table-builder" class="steps-jump">Start your table <svg class="icon"><use href="#i-arrow-right"/></svg></a>
+        </div>
+      </div>
+    </section>
+
+    <section class="kitchen-section section-pad" id="kitchen" aria-labelledby="kitchenTitle">
+      <div class="page-shell">
+        <div class="section-heading split-heading reveal">
+          <div>
+            <div class="eyebrow"><span class="eyebrow-rule"></span> Inside the kitchen</div>
+            <h2 class="display-title" id="kitchenTitle">Roaring wok.<br><em>Quiet knife.</em></h2>
+          </div>
+          <div class="heading-aside">
+            <p>One side runs on high flame, garlic and smoky soy. The other slows down for seasoned rice, precise rolls and clean cuts. Drag the line between them.</p>
+            <div class="spice-legend"><span class="diet-mark veg"><i></i></span> Veg <span class="diet-mark nonveg"><i></i></span> Non-veg <span class="legend-sep">·</span> Cooked to order</div>
+          </div>
+        </div>
+
+        <div class="craft-compare reveal" id="compareFrame" style="--split: 52%">
+          <img class="compare-base" src="./assets/img/sushi-craft.webp" width="1280" height="800" alt="Sushi chef slicing a roll at a warmly lit counter" loading="lazy">
+          <div class="compare-top" aria-hidden="true">
+            <picture>
+              <source media="(max-width: 700px)" srcset="./assets/img/kitchen-fire-mobile.webp">
+              <img src="./assets/img/kitchen-fire.webp" width="1280" height="800" alt="" loading="lazy">
+            </picture>
+          </div>
+          <div class="compare-shade" aria-hidden="true"></div>
+          <div class="compare-label compare-label-left">
+            <span>Station 01 · Wok</span>
+            <strong>Full flame &amp; wok hei</strong>
+          </div>
+          <div class="compare-label compare-label-right">
+            <span>Station 02 · Sushi</span>
+            <strong>Knife, rice &amp; restraint</strong>
+          </div>
+          <div class="compare-handle" aria-hidden="true">
+            <div><svg class="icon"><use href="#i-arrow-left"/></svg><svg class="icon"><use href="#i-arrow-right"/></svg></div>
+          </div>
+          <input class="compare-range" id="compareRange" type="range" min="10" max="90" value="52" aria-label="Compare wok station and sushi counter">
+          <p class="compare-caption"><span>Concept kitchen imagery</span><strong>Desi Chinese roots. A wider Pan-Asian table.</strong></p>
+        </div>
+
+        <div class="craft-pillars reveal">
+          <article>
+            <span class="pillar-num">01</span>
+            <svg class="pillar-icon"><use href="#i-flame"/></svg>
+            <h3>Wok hei first</h3>
+            <p>High flame, quick tosses and sauces that coat rather than drown.</p>
+            <button class="text-btn" type="button" data-jump-chapter="1">Wok &amp; starters <svg class="icon"><use href="#i-arrow-right"/></svg></button>
+          </article>
+          <article>
+            <span class="pillar-num">02</span>
+            <span class="pillar-glyph" aria-hidden="true">maki</span>
+            <h3>Cool counter craft</h3>
+            <p>Sushi rolls with prawn, chicken, fish, tofu and tempura vegetables.</p>
+            <button class="text-btn" type="button" data-jump-chapter="3">Explore sushi <svg class="icon"><use href="#i-arrow-right"/></svg></button>
+          </article>
+          <article>
+            <span class="pillar-num">03</span>
+            <span class="pillar-glyph" aria-hidden="true">broth</span>
+            <h3>Broth, bao &amp; sizzle</h3>
+            <p>One-bowl ramen, three-piece bao and hot platters for bigger appetites.</p>
+            <button class="text-btn" type="button" data-jump-chapter="4">Bowls &amp; plates <svg class="icon"><use href="#i-arrow-right"/></svg></button>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <div class="flame-divider" aria-hidden="true">
+      <div><span>CHILLI</span><i>✦</i><span>GARLIC</span><i>✦</i><span>SESAME</span><i>✦</i><span>WOK HEI</span><i>✦</i><span>NORI</span><i>✦</i><span>MISO</span><i>✦</i><span>SHOYU</span><i>✦</i><span>SPRING ONION</span><i>✦</i><span>CHILLI</span><i>✦</i><span>GARLIC</span><i>✦</i><span>SESAME</span><i>✦</i><span>WOK HEI</span></div>
+    </div>
+
+    <section class="builder-section section-pad" id="table-builder" aria-labelledby="builderTitle">
+      <div class="page-shell">
+        <div class="builder-heading reveal">
+          <div>
+            <div class="eyebrow"><span class="eyebrow-rule"></span> Plan the feast</div>
+            <h2 class="display-title" id="builderTitle">Set your<br><span>own table.</span></h2>
+          </div>
+          <div class="builder-presets-wrap">
+            <p>Tap dishes to place them on the table and get a running estimate — or start with a ready-made mood.</p>
+            <div class="preset-list" id="presetList" aria-label="Table shortlist presets"></div>
+          </div>
+        </div>
+
+        <div class="builder-grid reveal">
+          <div class="mini-table-column">
+            <div class="mini-table" id="miniTable" aria-label="Visual preview of your shortlisted table">
+              <div class="mini-table-rim" aria-hidden="true"></div>
+              <svg class="mini-table-text" viewBox="0 0 500 500" aria-hidden="true">
+                <defs><path id="miniTablePath" d="M250,250 m-194,0 a194,194 0 1,1 388,0 a194,194 0 1,1 -388,0"/></defs>
+                <text><textPath href="#miniTablePath">YOUR TABLE · INDUS WOK · PASS THE CHILLI · SAVE ROOM FOR BAO · </textPath></text>
+              </svg>
+              <div class="mini-table-empty" id="miniTableEmpty">
+                <svg class="icon"><use href="#i-plus"/></svg>
+                <strong>Your table is open</strong>
+                <span>Add a dish from the list</span>
+              </div>
+              <div class="mini-table-plates" id="builderTablePlates"></div>
+              <div class="mini-table-centre" aria-hidden="true"><span>TABLE</span><strong id="builderTableCount">03</strong></div>
+            </div>
+            <p class="mini-table-hint">Tap a plate on the table to remove one.</p>
+          </div>
+
+          <div class="dish-picker">
+            <div class="picker-toolbar">
+              <div class="chip-row" id="builderCats" role="tablist" aria-label="Filter dishes by category"></div>
+              <div class="diet-filter" id="dietFilter" role="group" aria-label="Filter by vegetarian preference">
+                <button type="button" class="is-on" data-diet-filter="all" aria-pressed="true">All</button>
+                <button type="button" data-diet-filter="veg" aria-pressed="false"><span class="diet-mark veg"><i></i></span>Veg</button>
+                <button type="button" data-diet-filter="nonveg" aria-pressed="false"><span class="diet-mark nonveg"><i></i></span>Non-veg</button>
+              </div>
+            </div>
+            <div class="picker-list" id="builderList"></div>
+          </div>
+
+          <aside class="table-ticket" aria-labelledby="ticketTitle">
+            <div class="ticket-head">
+              <div>
+                <span id="ticketCount">3 items</span>
+                <h3 id="ticketTitle">Your table</h3>
+              </div>
+              <button type="button" id="clearTable" class="ticket-clear">Clear</button>
+            </div>
+            <div class="ticket-body">
+              <div class="ticket-lines" id="ticketLines"></div>
+              <p class="ticket-empty" id="ticketEmpty" hidden>No dishes shortlisted yet. Add something delicious from the list.</p>
+            </div>
+            <div class="ticket-totals">
+              <div><span>Subtotal</span><strong id="ticketSubtotal">₹810</strong></div>
+              <div><span>Est. GST (5%)</span><strong id="ticketGst">₹41</strong></div>
+              <div class="ticket-grand"><span>Est. total</span><strong id="ticketTotal">₹851</strong></div>
+            </div>
+            <div class="ticket-actions">
+              <a class="btn btn-red btn-block" href="https://induswok-pos.induswok.workers.dev/customer-order.html" data-order-link target="_blank" rel="noopener">
+                Order on live menu <svg class="icon"><use href="#i-arrow-up-right"/></svg>
+              </a>
+              <div class="ticket-secondary">
+                <button type="button" class="btn btn-soft" id="copyShortlist"><svg class="icon"><use href="#i-copy"/></svg> Copy list</button>
+                <button type="button" class="btn btn-soft" id="ticketBook"><svg class="icon"><use href="#i-calendar"/></svg> With table</button>
+              </div>
+              <p class="ticket-note" id="ticketNote">Preview shortlist only — select your dishes on the live ordering page to apply spice/add-ons, place the order and track it live.</p>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <section class="menu-section section-pad" id="menu" aria-labelledby="menuTitle">
+      <div class="page-shell">
+        <div class="menu-heading reveal">
+          <div class="eyebrow centered"><span class="eyebrow-rule"></span> The kitchen menu <span class="eyebrow-rule"></span></div>
+          <h2 class="display-title" id="menuTitle">Open the <em>book.</em></h2>
+          <p>Six chapters, from full-flame Indo-Chinese to sushi, ramen, bao and sizzlers.</p>
+        </div>
+
+        <div class="book-shell reveal">
+          <div class="book-stage" id="book" tabindex="0" role="region" aria-label="Interactive menu book. Use chapter tabs or left and right arrow keys.">
+            <div class="book-shadow" aria-hidden="true"></div>
+            <div class="book-spread">
+              <div class="book-page book-page-left" id="bookLeft"></div>
+              <div class="book-gutter" aria-hidden="true"></div>
+              <div class="book-page book-page-right" id="bookRight"></div>
+            </div>
+            <div class="flip-layer" id="flipLayer" aria-hidden="true"></div>
+            <div class="book-ribbon" aria-hidden="true"></div>
+          </div>
+
+          <div class="book-controls">
+            <button type="button" class="round-btn round-btn-red" id="bookPrev" aria-label="Previous menu chapter"><svg class="icon"><use href="#i-arrow-left"/></svg></button>
+            <div class="chapter-tabs" id="chapterTabs" role="tablist" aria-label="Menu chapters"></div>
+            <button type="button" class="round-btn round-btn-red" id="bookNext" aria-label="Next menu chapter"><svg class="icon"><use href="#i-arrow-right"/></svg></button>
+          </div>
+          <div class="book-footer-row">
+            <span id="bookProgress">00 / 06 · Welcome</span>
+            <span>Concept prices · live availability &amp; add-ons at checkout</span>
+            <a href="https://induswok-pos.induswok.workers.dev/customer-order.html" data-order-link target="_blank" rel="noopener">Full live menu &amp; order <svg class="icon"><use href="#i-arrow-up-right"/></svg></a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="moods-section section-pad" id="moods" aria-labelledby="moodsTitle">
+      <div class="moods-glow" aria-hidden="true"></div>
+      <div class="page-shell">
+        <div class="moods-heading reveal">
+          <div>
+            <div class="eyebrow eyebrow-light"><span class="eyebrow-rule"></span> Pick a lane — or cross them all</div>
+            <h2 class="display-title light" id="moodsTitle">What’s your<br><em>mood tonight?</em></h2>
+          </div>
+          <div class="reel-controls">
+            <p>Scroll sideways through six cravings. Each card opens its menu chapter.</p>
+            <div>
+              <button type="button" class="round-btn" id="reelPrev" aria-label="Scroll cravings left"><svg class="icon"><use href="#i-arrow-left"/></svg></button>
+              <button type="button" class="round-btn" id="reelNext" aria-label="Scroll cravings right"><svg class="icon"><use href="#i-arrow-right"/></svg></button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="reel-wrap reveal">
+        <div class="reel-track" id="reelTrack" tabindex="0" aria-label="Food moods carousel"></div>
+        <div class="page-shell reel-progress-row">
+          <span id="reelCurrent">01 / 06</span>
+          <div class="reel-progress"><i id="reelProgress"></i></div>
+          <span>Drag / scroll</span>
+        </div>
+      </div>
+
+      <div class="jelly-ribbon" id="jellyRibbon" aria-hidden="true">
+        <svg viewBox="0 0 1440 130" preserveAspectRatio="none">
+          <defs><path id="ribbonPath" d="M-80 72 Q 160 42 400 70 T 880 68 T 1520 66"/></defs>
+          <use href="#ribbonPath" class="ribbon-line"/>
+          <text><textPath id="ribbonText" href="#ribbonPath" startOffset="0%">HOT WOK · COOL SUSHI · SLOW BROTH · PILLOWY BAO · SIZZLING PLATES · MUMBAI SPICE · HOT WOK · COOL SUSHI · SLOW BROTH · PILLOWY BAO · SIZZLING PLATES · MUMBAI SPICE · </textPath></text>
+        </svg>
+      </div>
+    </section>
+
+    <section class="experience-section section-pad" id="experience" aria-labelledby="experienceTitle">
+      <div class="page-shell">
+        <div class="section-heading centered-heading reveal">
+          <div class="eyebrow centered"><span class="eyebrow-rule"></span> From the pass <span class="eyebrow-rule"></span></div>
+          <h2 class="display-title" id="experienceTitle">Every plate has<br><span>its own rhythm.</span></h2>
+          <p>Hover or tap through the stations. Real restaurant and team photographs can take these frames before launch.</p>
+        </div>
+        <div class="strips reveal" id="stripsList"></div>
+      </div>
+    </section>
+
+    <section class="order-banner" aria-labelledby="orderBannerTitle">
+      <div class="order-banner-bg" aria-hidden="true"></div>
+      <div class="page-shell order-banner-inner reveal">
+        <div>
+          <div class="eyebrow eyebrow-light"><span class="live-dot"></span> Connected to our live ordering page</div>
+          <h2 id="orderBannerTitle">Craving it now?<br><em>Put the wok on.</em></h2>
+        </div>
+        <div class="order-banner-actions">
+          <p>Live menu &amp; sold-out updates · spice &amp; add-on customisation · UPI / pay on delivery · live order status</p>
+          <div>
+            <a class="btn btn-gold btn-lg" href="https://induswok-pos.induswok.workers.dev/customer-order.html" data-order-link target="_blank" rel="noopener">
+              <svg class="icon"><use href="#i-bag"/></svg> Order pickup or delivery <svg class="icon"><use href="#i-arrow-up-right"/></svg>
+            </a>
+            <a class="btn btn-outline-light btn-lg" href="tel:+918850241377"><svg class="icon"><use href="#i-phone"/></svg> Call to order</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="visit-section section-pad" id="visit" aria-labelledby="visitTitle">
+      <div class="page-shell visit-grid">
+        <div class="visit-info reveal">
+          <div class="eyebrow"><span class="eyebrow-rule"></span> Find your way here</div>
+          <h2 class="display-title" id="visitTitle">Come hungry.<br><em>Leave plotting<br>your next order.</em></h2>
+          <p class="visit-lead">Quick wok lunches, sushi-and-ramen nights, family spreads and big Indo-Chinese cravings — right here in Mumbai.</p>
+
+          <div class="contact-list">
+            <a href="https://www.google.com/maps/search/?api=1&query=19.1363%2C72.8296" target="_blank" rel="noopener">
+              <span class="contact-icon"><svg class="icon"><use href="#i-pin"/></svg></span>
+              <span><small>Neighbourhood</small><strong>Andheri West, Mumbai</strong><em>Open map area ↗</em></span>
+            </a>
+            <a href="tel:+918850241377">
+              <span class="contact-icon"><svg class="icon"><use href="#i-phone"/></svg></span>
+              <span><small>Call / WhatsApp</small><strong>+91 88502 41377</strong><em>Tap to call</em></span>
+            </a>
+            <div>
+              <span class="contact-icon"><svg class="icon"><use href="#i-clock"/></svg></span>
+              <span><small>Kitchen &amp; prep</small><strong>Lunch &amp; dinner</strong><em>Call to confirm today’s hours · 25–35 min prep estimate</em></span>
+            </div>
+          </div>
+
+          <div class="visit-services">
+            <span>Dine-in</span><span>Self pickup</span><span>Delivery</span><span>Table QR ordering</span>
+          </div>
+          <p class="launch-note">Preview note: exact street address, map pin and opening hours will be confirmed with the team before launch.</p>
+        </div>
+
+        <div class="booking-card reveal">
+          <div class="booking-cover">
+            <img src="./assets/img/kitchen-fire.webp" alt="" loading="lazy">
+            <div><span>Table request</span><strong>Save your seats</strong></div>
+          </div>
+          <form id="bookingForm" class="booking-form">
+            <div class="booking-form-grid">
+              <div class="field">
+                <label for="bkDate">Date</label>
+                <input id="bkDate" name="date" type="date" required>
+              </div>
+              <div class="field">
+                <label for="bkTime">Time</label>
+                <select id="bkTime" name="time" required>
+                  <option value="12:30 PM">12:30 PM · Lunch</option>
+                  <option value="1:30 PM">1:30 PM · Lunch</option>
+                  <option value="3:00 PM">3:00 PM · Afternoon</option>
+                  <option value="7:00 PM">7:00 PM · Dinner</option>
+                  <option value="8:00 PM" selected>8:00 PM · Dinner</option>
+                  <option value="9:00 PM">9:00 PM · Dinner</option>
+                  <option value="10:00 PM">10:00 PM · Late dinner</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="bkZone">Seating mood</label>
+                <select id="bkZone" name="zone">
+                  <option value="No preference">No preference</option>
+                  <option value="Quiet corner">Quiet corner</option>
+                  <option value="Family table">Family table</option>
+                  <option value="Near the action">Near the action</option>
+                </select>
+              </div>
+              <div class="field">
+                <label id="guestsLabel">Guests</label>
+                <div class="guest-stepper" role="group" aria-labelledby="guestsLabel">
+                  <button type="button" id="guestMinus" aria-label="Fewer guests"><svg class="icon"><use href="#i-minus"/></svg></button>
+                  <output id="bkGuests" aria-live="polite">2 guests</output>
+                  <button type="button" id="guestPlus" aria-label="More guests"><svg class="icon"><use href="#i-plus"/></svg></button>
+                </div>
+              </div>
+              <div class="field">
+                <label for="bkName">Your name *</label>
+                <input id="bkName" name="name" type="text" autocomplete="name" placeholder="Name for the table" required maxlength="60">
+              </div>
+              <div class="field">
+                <label for="bkPhone">WhatsApp / phone *</label>
+                <input id="bkPhone" name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="+91 …" required minlength="8" maxlength="18">
+              </div>
+              <div class="field field-full">
+                <label for="bkNote">Anything we should know? <span>(optional)</span></label>
+                <input id="bkNote" name="note" type="text" placeholder="Birthday, high chair, dietary note…" maxlength="140">
+              </div>
+            </div>
+
+            <div class="booking-ticket" aria-label="Your table request summary">
+              <div class="booking-ticket-top"><span>REQUEST TICKET</span><span>NOT YET CONFIRMED</span></div>
+              <div class="booking-summary-grid">
+                <div><small>When</small><strong id="sumDate">Choose a date</strong><span id="sumTime">8:00 PM</span></div>
+                <div><small>Party</small><strong id="sumGuests">2 guests</strong><span id="sumZone">No preference</span></div>
+              </div>
+              <p id="sumShortlist">No food shortlist attached · <a href="#table-builder">Set your table</a></p>
+            </div>
+
+            <button class="btn btn-red btn-block btn-lg" type="submit">
+              Request via WhatsApp <svg class="icon"><use href="#i-arrow-up-right"/></svg>
+            </button>
+            <p class="booking-disclaimer">Opens a pre-filled WhatsApp request to Indus Wok. Your table is confirmed once the team replies.</p>
+            <div class="booking-status" id="bookingStatus" role="status" hidden></div>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="page-shell">
+      <div class="footer-top">
+        <div class="footer-brand">
+          <img src="./assets/img/induswok-logo.webp" width="480" height="285" alt="Indus Wok — Pan-Asian Cuisine" loading="lazy">
+          <p>Desi fire. Pan-Asian soul.<br>Wok classics · Sushi · Ramen · Bao · Sizzlers</p>
+        </div>
+        <div class="footer-col">
+          <h3>Explore</h3>
+          <a href="#signatures">Signature round</a>
+          <a href="#table-builder">Set your table</a>
+          <a href="#menu">Menu book</a>
+          <a href="#experience">From the pass</a>
+        </div>
+        <div class="footer-col">
+          <h3>Order &amp; visit</h3>
+          <a href="https://induswok-pos.induswok.workers.dev/customer-order.html" data-order-link target="_blank" rel="noopener">Order online &amp; track ↗</a>
+          <a href="#visit">Request a table</a>
+          <a href="tel:+918850241377">+91 88502 41377</a>
+          <span>Andheri West, Mumbai</span>
+        </div>
+        <div class="footer-cta">
+          <span>Tonight’s plan, sorted.</span>
+          <a class="btn btn-gold" href="https://induswok-pos.induswok.workers.dev/customer-order.html" data-order-link target="_blank" rel="noopener">Start an order <svg class="icon"><use href="#i-arrow-right"/></svg></a>
+        </div>
+      </div>
+      <div class="footer-wordmark" aria-hidden="true">INDUS <span>W</span><svg class="icon"><use href="#i-flame"/></svg>K</div>
+      <div class="footer-bottom">
+        <p>© <span id="year">2026</span> Indus Wok · Pan-Asian Cuisine</p>
+        <p>Website concept preview · AI-generated food &amp; kitchen imagery · Final prices, taxes &amp; availability appear on the live ordering page.</p>
+      </div>
+    </div>
+  </footer>
+
+  <div class="mobile-order-dock" aria-label="Quick order bar">
+    <button type="button" class="dock-shortlist" id="dockSummary" title="View your table shortlist">
+      <span class="sr-only">View table shortlist: </span><span id="dockCount">3 items</span><strong id="dockTotal">₹851</strong>
+    </button>
+    <a class="btn btn-gold" href="https://induswok-pos.induswok.workers.dev/customer-order.html" data-order-link target="_blank" rel="noopener">Order online <svg class="icon"><use href="#i-arrow-up-right"/></svg></a>
+  </div>
+
+  <dialog class="dish-dialog" id="dishDialog" aria-labelledby="dialogTitle">
+    <button type="button" class="dialog-close" id="dialogClose" aria-label="Close dish details"><svg class="icon"><use href="#i-close"/></svg></button>
+    <div class="dialog-media">
+      <img id="dialogImage" src="./assets/img/dragon-chicken.webp" alt="">
+      <span>Illustrative plating</span>
+    </div>
+    <div class="dialog-content">
+      <div class="dialog-kicker-row"><span id="dialogKicker">Full-flame favourite</span><span class="diet-mark nonveg" id="dialogDiet" role="img" aria-label="Non-vegetarian"><i></i></span></div>
+      <h2 id="dialogTitle">Dragon Chicken</h2>
+      <p id="dialogDesc"></p>
+      <div class="dialog-tags" id="dialogTags"></div>
+      <div class="dialog-buy">
+        <strong id="dialogPrice">₹290</strong>
+        <button type="button" class="btn btn-dark" id="dialogAdd"><svg class="icon"><use href="#i-plus"/></svg> Add to my table</button>
+      </div>
+      <a class="btn btn-red btn-block" id="dialogOrder" href="https://induswok-pos.induswok.workers.dev/customer-order.html" data-order-link target="_blank" rel="noopener">Customise &amp; order on live menu <svg class="icon"><use href="#i-arrow-up-right"/></svg></a>
+      <p class="dialog-note">Spice level, add-ons, live availability and final total are confirmed on the ordering page.</p>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+  <noscript>
+    <div class="noscript-note">JavaScript powers the interactive table and menu book. You can still <a href="https://induswok-pos.induswok.workers.dev/customer-order.html">open the live Indus Wok ordering page</a> or call <a href="tel:+918850241377">+91 88502 41377</a>.</div>
+  </noscript>
+</body>
+</html>
