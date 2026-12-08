@@ -23,8 +23,11 @@
     phoneDisplay: '+91 88502 41377',
     phoneTel: '+918850241377',
     whatsappNumber: '918850241377',
-    area: 'Andheri West, Mumbai',
-    mapsUrl: 'https://www.google.com/maps/search/?api=1&query=19.1363%2C72.8296',
+    area: window.INDUSWOK_AREA || 'Shivar Garden, Mira Road',
+    addressLine: 'Shivar Garden, Mira Road East, Mira Bhayandar, Maharashtra 401107',
+    bookArea: 'Shivar Garden · Mira Road',
+    // Area search until the exact storefront Google Maps pin / Plus Code is supplied (never reuse Andheri coords).
+    mapsUrl: window.INDUSWOK_MAPS_URL || 'https://www.google.com/maps/search/?api=1&query=Shivar%20Garden%2C%20Mira%20Road%20East%2C%20Mira%20Bhayandar%2C%20Maharashtra%20401107',
     prepTime: '25–35 min',
     gstRate: 0.05 // matches customer-order.html: Math.round(subtotal * 0.05)
   };
