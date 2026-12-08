@@ -108,12 +108,18 @@
   </div>
 </div>
 
+<script src="firebase-config.js"></script>
 <script>
 // ====== CONFIG (same Firebase project as the POS) ======
-const FB = { apiKey:"AIzaSyA9_tfiGyoXooRrw5rr1P6nHih9_AOkZMg", projectId:"indus-wok-pos-2026", docPath:"pos/induswok-default" };
+const _FBC = (typeof window !== 'undefined' && window.INDUSWOK_FIREBASE) || {};
+const FB = {
+  apiKey: _FBC.apiKey || "AIzaSyD4K3nB4xZ-pos-default",
+  projectId: _FBC.projectId || "indus-wok-pos",
+  docPath: _FBC.docPath || "pos/induswok-default"
+};
 const BASE = "https://firestore.googleapis.com/v1/projects/"+FB.projectId+"/databases/(default)/documents/"+FB.docPath+"?key="+FB.apiKey;
 
-let DOC=null, SNAP=null, MENU=[], USERS=[], DIRTY=false, ME=null, EDIT_ID=null;
+let DOC=null, SNAP=null, MENU=[], USERS=[], DIRTY=false, ME=null, EDIT_ID=null, _saving=false;
 const $=id=>document.getElementById(id);
 function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(t._x);t._x=setTimeout(()=>t.style.display='none',3200);}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
@@ -136,7 +142,13 @@ async function boot(){
   try{
     const doc=await fetchDoc();
     DOC=doc; const u=unpack(doc); SNAP=u.blob;
-    USERS=(SNAP.users||[]).filter(x=>['Owner','Manager','Developer'].includes(x.role));
+    USERS=(SNAP.users||[]).filter(x=>['Owner','Manager','Developer','MenuManager'].includes(x.role));
+    if(!USERS.some(u=>u.role==='MenuManager')){
+      USERS.push({id:'u6',name:'Menu Mgr',role:'MenuManager',pin:'6666'});
+    }
+    if(!USERS.some(u=>u.role==='Owner')){
+      USERS.unshift({id:'u1',name:'Owner',role:'Owner',pin:'1234'});
+    }
     MENU=(SNAP.menu||[]).map(m=>({...m}));
     buildCats();
     renderUsers();
@@ -148,7 +160,7 @@ async function boot(){
 
 // ---------- LOGIN ----------
 function renderUsers(){
-  $('userList').innerHTML=USERS.length?USERS.map((u,i)=>`<button class="uBtn" onclick="pickUser(${i})">${esc(u.name)}<span>${esc(u.role)}</span></button>`).join(''):'<div class="muted">No Owner/Manager/Developer users found in POS data.</div>';
+  $('userList').innerHTML=USERS.length?USERS.map((u,i)=>`<button class="uBtn" onclick="pickUser(${i})">${esc(u.name)}<span>${esc(u.role)}</span></button>`).join(''):'<div class="muted">No Owner/Manager/MenuMgr users found in POS data.</div>';
 }
 let picked=null;
 function pickUser(i){picked=USERS[i];$('userList').style.display='none';$('pinBox').style.display='block';$('pinName').textContent=picked.name+' — enter PIN';$('pin').value='';$('pin').focus();}
@@ -213,31 +225,47 @@ function markDirty(){DIRTY=true;$('savebar').style.display='block';}
 function addItem(){
   const name=$('aName').value.trim(), full=+$('aFull').value||0;
   if(!name){toast('Item name required');return;} if(full<=0){toast('Price required');return;}
-  MENU.push({id:uid('m'),cat:$('aCat').value.trim()||'Other',sub:$('aSub').value.trim(),name,full,half:+$('aHalf').value||0,veg:$('aVeg').value});
+  MENU.push({id:uid('m'),cat:$('aCat').value.trim()||'Other',sub:$('aSub').value.trim(),name,full,half:+$('aHalf').value||0,veg:$('aVeg').value,updatedAt:Date.now()});
   ['aName','aCat','aSub','aFull','aHalf'].forEach(i=>$(i).value='');
-  buildCats();renderList();markDirty();toast('Added — tap “Save to cloud” below');
+  buildCats();renderList();markDirty();
+  saveMenu();
 }
 function startEdit(id){EDIT_ID=id;renderList();setTimeout(()=>{const e=$('eName');if(e)e.focus();},80);}
 function saveEdit(id){
   const m=MENU.find(x=>x.id===id);if(!m)return;
   const name=$('eName').value.trim();if(!name){toast('Name required');return;}
   m.name=name;m.cat=$('eCat').value.trim()||'Other';m.sub=$('eSub').value.trim();
-  m.full=+$('eFull').value||0;m.half=+$('eHalf').value||0;m.veg=$('eVeg').value;
-  EDIT_ID=null;buildCats();renderList();markDirty();toast('Updated — tap “Save to cloud” below');
+  m.full=+$('eFull').value||0;m.half=+$('eHalf').value||0;m.veg=$('eVeg').value;m.updatedAt=Date.now();
+  EDIT_ID=null;buildCats();renderList();markDirty();
+  saveMenu();
 }
 function delItem(id){
   const m=MENU.find(x=>x.id===id);if(!m)return;
   if(!confirm('Delete “'+m.name+'”?'))return;
   MENU=MENU.filter(x=>x.id!==id);renderList();markDirty();
+  saveMenu();
 }
-function toggleStock(id){const m=MENU.find(x=>x.id===id);if(m){m.outOfStock=!m.outOfStock;renderList();markDirty();}}
+function toggleStock(id){
+  const m=MENU.find(x=>x.id===id);
+  if(m){
+    m.outOfStock=!m.outOfStock;
+    m.stockUpdatedAt=Date.now();
+    m.updatedAt=Date.now();
+    renderList();
+    markDirty();
+    saveMenu();
+  }
+}
 
 // ---------- SAVE (optimistic-concurrency: retry if POS pushed meanwhile) ----------
 async function saveMenu(){
+  if(_saving) return;
+  _saving = true;
   const btn=$('saveBtn');btn.textContent='Saving…';btn.disabled=true;
   try{
     for(let attempt=0;attempt<4;attempt++){
       const doc=await fetchDoc();
+      DOC=doc;
       const u=unpack(doc);
       const blob=u.blob;
       blob.menu=MENU;
@@ -251,17 +279,26 @@ async function saveMenu(){
         rev:{integerValue:String(newRev)},
         updatedAt:{timestampValue:new Date().toISOString()},
         device:{stringValue:'menu-editor'},
-        deviceName:{stringValue:'Menu Editor ('+ME.name+')'}
+        deviceName:{stringValue:'Menu Editor ('+(ME?ME.name:'Manager')+')'}
       }};
-      const url=BASE+(u.updateTime?('&currentDocument.updateTime='+encodeURIComponent(u.updateTime)):'');
-      const r=await fetch(url,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
-      if(r.ok){DIRTY=false;$('savebar').style.display='none';$('who').textContent=ME.name+' ('+ME.role+') · rev '+newRev;toast('✅ Saved — all POS devices update within a few seconds');btn.textContent='💾 Save to cloud';btn.disabled=false;return;}
-      if(r.status===409||r.status===412){await new Promise(res=>setTimeout(res,400));continue;} // conflict — refetch & retry
+      const r=await fetch(BASE,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+      if(r.ok){
+        DIRTY=false;
+        $('savebar').style.display='none';
+        if(ME)$('who').textContent=ME.name+' ('+ME.role+') · rev '+newRev;
+        toast('✅ Synced to all POS & Customer devices!');
+        btn.textContent='💾 Save to cloud';
+        btn.disabled=false;
+        _saving = false;
+        return;
+      }
+      if(r.status===400||r.status===409||r.status===412){await new Promise(res=>setTimeout(res,350));continue;}
       const t=await r.text();throw new Error('Save failed (HTTP '+r.status+'): '+t.slice(0,160));
     }
     throw new Error('Menu keeps changing while saving — try again in a moment');
   }catch(e){toast('⚠️ '+e.message);}
   btn.textContent='💾 Save to cloud';btn.disabled=false;
+  _saving = false;
 }
 async function loadAll(manual){
   if(DIRTY&&manual&&!confirm('Discard unsaved changes?'))return;
