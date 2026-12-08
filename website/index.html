@@ -15,8 +15,11 @@
   <link rel="preload" as="font" type="font/woff2" href="./assets/fonts/dm-sans-latin-400-normal.woff2" crossorigin>
   <link rel="preload" as="image" href="./assets/img/dragon-chicken.webp" fetchpriority="high">
   <link rel="stylesheet" href="./styles.css">
+  <script src="./menu-model.js" defer></script>
+  <script src="./menu-snapshot.js" defer></script>
   <script src="./data.js" defer></script>
   <script src="./app.js" defer></script>
+  <script src="./pos-menu.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -40,6 +43,7 @@
     <symbol id="i-play" viewBox="0 0 24 24"><path d="m9 6 9 6-9 6V6Z"/></symbol>
     <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
     <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 2c.7 6.3 3.7 9.3 10 10-6.3.7-9.3 3.7-10 10-.7-6.3-3.7-9.3-10-10 6.3-.7 9.3-3.7 10-10Z"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></symbol>
   </svg>
 
   <div class="top-ticker" aria-label="Indus Wok highlights">
@@ -115,7 +119,7 @@
 
           <div class="hero-buy">
             <div class="hero-price-wrap">
-              <span>Signature plate</span>
+              <span id="heroPriceLabel">POS menu price</span>
               <strong id="heroPrice">₹290</strong>
             </div>
             <button class="btn btn-paper" id="heroView" type="button">
@@ -176,7 +180,7 @@
       </div>
       <div class="hero-steps">
         <div class="page-shell hero-steps-inner">
-          <div><span>01</span><p><strong>Pick your mood</strong>Wok fire, sushi, broth or bao</p></div>
+          <div><span>01</span><p><strong>Pick your mood</strong>Browse what’s on our POS menu</p></div>
           <div><span>02</span><p><strong>Set your table</strong>Shortlist favourites for the group</p></div>
           <div><span>03</span><p><strong>Order &amp; track live</strong>Pickup or delivery from our live POS</p></div>
           <a href="#table-builder" class="steps-jump">Start your table <svg class="icon"><use href="#i-arrow-right"/></svg></a>
@@ -227,21 +231,21 @@
             <svg class="pillar-icon"><use href="#i-flame"/></svg>
             <h3>Wok hei first</h3>
             <p>High flame, quick tosses and sauces that coat rather than drown.</p>
-            <button class="text-btn" type="button" data-jump-chapter="1">Wok &amp; starters <svg class="icon"><use href="#i-arrow-right"/></svg></button>
+            <button class="text-btn" type="button" data-pillar-kinds="wok,mains" data-default-label="Wok &amp; starters" data-jump-chapter="1">Wok &amp; starters <svg class="icon"><use href="#i-arrow-right"/></svg></button>
           </article>
           <article>
             <span class="pillar-num">02</span>
             <span class="pillar-glyph" aria-hidden="true">maki</span>
             <h3>Cool counter craft</h3>
-            <p>Sushi rolls with prawn, chicken, fish, tofu and tempura vegetables.</p>
-            <button class="text-btn" type="button" data-jump-chapter="3">Explore sushi <svg class="icon"><use href="#i-arrow-right"/></svg></button>
+            <p>Precise knife work, seasoned rice and a calmer rhythm beside the flame.</p>
+            <button class="text-btn" type="button" data-pillar-kinds="sushi,rice,noodles" data-default-label="Explore sushi" data-jump-chapter="3">Explore sushi <svg class="icon"><use href="#i-arrow-right"/></svg></button>
           </article>
           <article>
             <span class="pillar-num">03</span>
             <span class="pillar-glyph" aria-hidden="true">broth</span>
-            <h3>Broth, bao &amp; sizzle</h3>
-            <p>One-bowl ramen, three-piece bao and hot platters for bigger appetites.</p>
-            <button class="text-btn" type="button" data-jump-chapter="4">Bowls &amp; plates <svg class="icon"><use href="#i-arrow-right"/></svg></button>
+            <h3>Broth, bites &amp; sizzle</h3>
+            <p>Hot bowls, steamed bites and sharing platters for bigger appetites.</p>
+            <button class="text-btn" type="button" data-pillar-kinds="ramen,soup,bao,sizzler" data-default-label="Bowls &amp; plates" data-jump-chapter="4">Bowls &amp; plates <svg class="icon"><use href="#i-arrow-right"/></svg></button>
           </article>
         </div>
       </div>
@@ -259,7 +263,7 @@
             <h2 class="display-title" id="builderTitle">Set your<br><span>own table.</span></h2>
           </div>
           <div class="builder-presets-wrap">
-            <p>Tap dishes to place them on the table and get a running estimate — or start with a ready-made mood.</p>
+            <p>Tap dishes from the POS menu to place them on the table and get a running estimate — or start with a ready-made combination.</p>
             <div class="preset-list" id="presetList" aria-label="Table shortlist presets"></div>
           </div>
         </div>
@@ -285,11 +289,24 @@
 
           <div class="dish-picker">
             <div class="picker-toolbar">
-              <div class="chip-row" id="builderCats" role="tablist" aria-label="Filter dishes by category"></div>
-              <div class="diet-filter" id="dietFilter" role="group" aria-label="Filter by vegetarian preference">
-                <button type="button" class="is-on" data-diet-filter="all" aria-pressed="true">All</button>
-                <button type="button" data-diet-filter="veg" aria-pressed="false"><span class="diet-mark veg"><i></i></span>Veg</button>
-                <button type="button" data-diet-filter="nonveg" aria-pressed="false"><span class="diet-mark nonveg"><i></i></span>Non-veg</button>
+              <div class="picker-status-row">
+                <div class="menu-sync-pill is-connecting" id="menuSyncStatus" role="status" aria-live="polite">
+                  <span class="sync-dot" aria-hidden="true"></span><span id="menuSyncText">Connecting to live POS menu…</span>
+                </div>
+                <span class="picker-result-count" id="builderResultCount"></span>
+              </div>
+              <div class="chip-row" id="builderCats" role="tablist" aria-label="Filter dishes by POS category"></div>
+              <div class="picker-filter-row">
+                <label class="picker-search" for="builderSearch">
+                  <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+                  <span class="sr-only">Search dish or category</span>
+                  <input id="builderSearch" type="search" placeholder="Search dish or category…" autocomplete="off">
+                </label>
+                <div class="diet-filter" id="dietFilter" role="group" aria-label="Filter by vegetarian preference">
+                  <button type="button" class="is-on" data-diet-filter="all" aria-pressed="true">All</button>
+                  <button type="button" data-diet-filter="veg" aria-pressed="false"><span class="diet-mark veg"><i></i></span>Veg</button>
+                  <button type="button" data-diet-filter="nonveg" aria-pressed="false"><span class="diet-mark nonveg"><i></i></span>Non-veg</button>
+                </div>
               </div>
             </div>
             <div class="picker-list" id="builderList"></div>
@@ -332,11 +349,11 @@
         <div class="menu-heading reveal">
           <div class="eyebrow centered"><span class="eyebrow-rule"></span> The kitchen menu <span class="eyebrow-rule"></span></div>
           <h2 class="display-title" id="menuTitle">Open the <em>book.</em></h2>
-          <p>Six chapters, from full-flame Indo-Chinese to sushi, ramen, bao and sizzlers.</p>
+          <p id="menuSummary">Loading dishes &amp; categories from our POS menu…</p>
         </div>
 
         <div class="book-shell reveal">
-          <div class="book-stage" id="book" tabindex="0" role="region" aria-label="Interactive menu book. Use chapter tabs or left and right arrow keys.">
+          <div class="book-stage" id="book" tabindex="0" role="region" aria-label="Interactive POS menu book. Use category tabs or left and right arrow keys.">
             <div class="book-shadow" aria-hidden="true"></div>
             <div class="book-spread">
               <div class="book-page book-page-left" id="bookLeft"></div>
@@ -348,14 +365,14 @@
           </div>
 
           <div class="book-controls">
-            <button type="button" class="round-btn round-btn-red" id="bookPrev" aria-label="Previous menu chapter"><svg class="icon"><use href="#i-arrow-left"/></svg></button>
-            <div class="chapter-tabs" id="chapterTabs" role="tablist" aria-label="Menu chapters"></div>
-            <button type="button" class="round-btn round-btn-red" id="bookNext" aria-label="Next menu chapter"><svg class="icon"><use href="#i-arrow-right"/></svg></button>
+            <button type="button" class="round-btn round-btn-red" id="bookPrev" aria-label="Previous menu spread"><svg class="icon"><use href="#i-arrow-left"/></svg></button>
+            <div class="chapter-tabs" id="chapterTabs" role="tablist" aria-label="Menu categories"></div>
+            <button type="button" class="round-btn round-btn-red" id="bookNext" aria-label="Next menu spread"><svg class="icon"><use href="#i-arrow-right"/></svg></button>
           </div>
           <div class="book-footer-row">
-            <span id="bookProgress">00 / 06 · Welcome</span>
-            <span>Concept prices · live availability &amp; add-ons at checkout</span>
-            <a href="https://induswok-pos.induswok.workers.dev/customer-order.html" data-order-link target="_blank" rel="noopener">Full live menu &amp; order <svg class="icon"><use href="#i-arrow-up-right"/></svg></a>
+            <span id="bookProgress">Welcome · POS menu</span>
+            <span id="bookPriceNote">POS menu prices · half/full &amp; add-ons at checkout</span>
+            <a href="https://induswok-pos.induswok.workers.dev/customer-order.html" data-order-link target="_blank" rel="noopener">Order &amp; customise live <svg class="icon"><use href="#i-arrow-up-right"/></svg></a>
           </div>
         </div>
       </div>
@@ -370,7 +387,7 @@
             <h2 class="display-title light" id="moodsTitle">What’s your<br><em>mood tonight?</em></h2>
           </div>
           <div class="reel-controls">
-            <p>Scroll sideways through six cravings. Each card opens its menu chapter.</p>
+            <p id="moodsSummary">Scroll sideways through picks from our POS menu. Each card opens its category.</p>
             <div>
               <button type="button" class="round-btn" id="reelPrev" aria-label="Scroll cravings left"><svg class="icon"><use href="#i-arrow-left"/></svg></button>
               <button type="button" class="round-btn" id="reelNext" aria-label="Scroll cravings right"><svg class="icon"><use href="#i-arrow-right"/></svg></button>
@@ -558,7 +575,7 @@
       <div class="footer-wordmark" aria-hidden="true">INDUS <span>W</span><svg class="icon"><use href="#i-flame"/></svg>K</div>
       <div class="footer-bottom">
         <p>© <span id="year">2026</span> Indus Wok · Pan-Asian Cuisine</p>
-        <p>Website concept preview · AI-generated food &amp; kitchen imagery · Final prices, taxes &amp; availability appear on the live ordering page.</p>
+        <p>AI concept food &amp; kitchen imagery · Menu items &amp; prices sync read-only from our POS when online · Spice, add-ons, taxes &amp; final total are confirmed on the live ordering page.</p>
       </div>
     </div>
   </footer>
@@ -586,7 +603,7 @@
         <button type="button" class="btn btn-dark" id="dialogAdd"><svg class="icon"><use href="#i-plus"/></svg> Add to my table</button>
       </div>
       <a class="btn btn-red btn-block" id="dialogOrder" href="https://induswok-pos.induswok.workers.dev/customer-order.html" data-order-link target="_blank" rel="noopener">Customise &amp; order on live menu <svg class="icon"><use href="#i-arrow-up-right"/></svg></a>
-      <p class="dialog-note">Spice level, add-ons, live availability and final total are confirmed on the ordering page.</p>
+      <p class="dialog-note" id="dialogNote">Spice level, add-ons, live availability and final total are confirmed on the ordering page.</p>
     </div>
   </dialog>
 
