@@ -2,7 +2,7 @@
 
 A standalone, responsive restaurant website inspired by the interaction ideas in `alagappan567/restaurant-premium`, redesigned around Indus Wok’s own logo, colours and **POS-driven menu**.
 
-> **POS safety:** all changes are additive under `website/`. Root POS files (`index.html`, `customer-order.html`, `menu-editor.html`, `firebase-config.js`, `firestore.rules`, service worker, manifest, `netlify.toml`, and Android/iOS wrappers) are not modified, and the website never writes to Firestore.
+> **POS safety:** the website lives under `website/` and never writes to Firestore. In the root POS, only location text has been updated to the real Shivar Garden, Mira Road address: `customer-order.html`’s `RESTAURANT.address` (replacing unused Andheri `lat`/`lng` with `mapsQuery`; ordering, UPI, WhatsApp and sync code do not read those fields) and the `#qrPickupAddr` input placeholder in `index.html`. `menu-editor.html`, `firebase-config.js`, `firestore.rules`, service worker, manifest, `netlify.toml`, Android/iOS wrappers and all POS/QR logic are unchanged.
 
 ## Live URL (GitHub Pages)
 
@@ -83,8 +83,10 @@ node website/tools/sync-pos-menu.mjs /path/to/indus-wok-menu.csv --out website/m
 
 ```html
 <script>
-  // Before data.js: change where every [data-order-link] CTA points.
+  // Before data.js: change where every [data-order-link] / [data-map-link] CTA points.
   window.INDUSWOK_ORDER_URL = "https://induswok-pos.induswok.workers.dev/customer-order.html";
+  window.INDUSWOK_AREA = "Shivar Garden, Mira Road";
+  window.INDUSWOK_MAPS_URL = "https://maps.app.goo.gl/your-exact-storefront-pin"; // when available
 
   // Before pos-menu.js (all optional):
   window.INDUSWOK_LIVE_MENU = false; // snapshot-only mode (no network call)
@@ -110,14 +112,14 @@ The on-site ticket is deliberately labelled as a **preview shortlist / estimate*
 
 - **Order on live menu** opens `customer-order.html`, where customers choose items, spice/add-ons, pickup or delivery, and get live order tracking.
 - **Copy list** copies the shortlist and estimate; **With table** attaches it as reference text to the WhatsApp request.
-- It does **not** pre-fill the live cart or place a kitchen order. Cart prefill would require a backward-compatible change in `customer-order.html` that validates IDs/portions against the live menu; that file was intentionally left untouched.
+- It does **not** pre-fill the live cart or place a kitchen order. Cart prefill would require a backward-compatible change in `customer-order.html` that validates IDs/portions against the live menu; its cart/order logic was intentionally left untouched.
 - The 5% GST line (`Math.round(subtotal × 0.05)`) mirrors `customer-order.html`’s estimate; final taxes, add-ons and totals are confirmed at live checkout.
 
 ## Restaurant content & launch confirmations
 
-Phone/WhatsApp (`+91 88502 41377`), Andheri West area, map coordinates and 25–35 min prep estimate come from `customer-order.html`. Before treating the site as final production marketing copy, confirm:
+Phone/WhatsApp (`+91 88502 41377`) and the 25–35 min prep estimate come from `customer-order.html`. The restaurant locality is confirmed as **Shivar Garden, Mira Road East, Mira Bhayandar, Maharashtra 401107** (updated across `website/` and `customer-order.html`’s `RESTAURANT.address`; the old Andheri West coordinates were removed). Map buttons use a Google Maps area search for Shivar Garden, Mira Road East so customers are never sent to the old Andheri pin. Still to confirm:
 
-1. Exact street address, Google Maps pin and daily opening hours.
+1. Exact shop / unit number & landmark, the storefront **Google Maps link or Plus Code** (set `restaurant.mapsUrl` / `window.INDUSWOK_MAPS_URL` once available), and daily opening hours.
 2. Canonical public ordering URL / custom domain.
 3. Replace or supplement the **AI-generated concept food and kitchen images** (disclosed in the footer, comparison caption and dialog) with real Indus Wok dish, team and venue photos. Only the 8 editorial dishes depict their named dish; other dishes use representative imagery.
 4. Whether table requests stay on WhatsApp or move to a reservation workflow.

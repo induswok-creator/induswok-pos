@@ -75,6 +75,15 @@
     return 'https://induswok-pos.induswok.workers.dev/customer-order.html';
   }
 
+  function resolvedMapsUrl() {
+    const fallback = 'https://www.google.com/maps/search/?api=1&query=Shivar%20Garden%2C%20Mira%20Road%20East%2C%20Mira%20Bhayandar%2C%20Maharashtra%20401107';
+    try {
+      const url = new URL(restaurant.mapsUrl || fallback, window.location.href);
+      if (url.protocol === 'https:' || url.protocol === 'http:') return url.href;
+    } catch (_) { /* keep safe fallback */ }
+    return fallback;
+  }
+
   function wireOrderLinks(root = document) {
     const url = resolvedOrderUrl();
     $$('[data-order-link]', root).forEach((link) => {
@@ -83,6 +92,16 @@
         link.target = '_blank';
         link.rel = 'noopener';
       }
+    });
+    const mapsUrl = resolvedMapsUrl();
+    $$('[data-map-link]', root).forEach((link) => {
+      link.href = mapsUrl;
+      link.target = '_blank';
+      link.rel = 'noopener';
+    });
+    const area = String(restaurant.area || 'Shivar Garden, Mira Road');
+    $$('[data-restaurant-area]', root).forEach((el) => {
+      if (el.textContent !== area) el.textContent = area;
     });
   }
 
@@ -1071,7 +1090,7 @@
     if (chapter.isWelcome) {
       const guideLine = chapter.guideParts > 1
         ? `Menu guide ${chapter.guidePart} / ${chapter.guideParts} · ${plural(stats.total || allDishes.length, 'dish')}`
-        : 'Andheri West · Mumbai';
+        : (restaurant.bookArea || restaurant.area || 'Shivar Garden · Mira Road');
       return `
         <div class="page-photo"><img src="${chapter.image}" alt="Wok tossed over open flame" loading="lazy"><span>Desi fire · Pan-Asian soul</span></div>
         <p class="page-kicker">Welcome to Indus Wok</p>
