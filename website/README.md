@@ -2,7 +2,7 @@
 
 A standalone, responsive restaurant website inspired by the interaction ideas in `alagappan567/restaurant-premium`, redesigned around Indus Wok’s own logo, colours and **POS-driven menu**.
 
-> **POS safety:** the website lives under `website/` and never writes to Firestore. In the root POS, only location text has been updated to the real Shivar Garden, Mira Road address: `customer-order.html`’s `RESTAURANT.address` (replacing unused Andheri `lat`/`lng` with `mapsQuery`; ordering, UPI, WhatsApp and sync code do not read those fields) and the `#qrPickupAddr` input placeholder in `index.html`. `menu-editor.html`, `firebase-config.js`, `firestore.rules`, service worker, manifest, `netlify.toml`, Android/iOS wrappers and all POS/QR logic are unchanged.
+> **POS safety:** the website lives under `website/` and never writes to Firestore. In the root POS, only location text has been updated to the real Shivar Garden, Mira Road address: `customer-order.html`’s `RESTAURANT.address` (replacing unused Andheri `lat`/`lng` with `mapsQuery`; ordering, UPI, WhatsApp and sync code do not read those fields) and the `#qrPickupAddr` input placeholder in `index.html`. `menu-editor.html` now reads the shared `window.IW_FIREBASE_CONFIG` (previously it looked only for `INDUSWOK_FIREBASE` and fell back to a placeholder project) and guards its cloud save with Firestore’s `currentDocument.updateTime` precondition. `firebase-config.js`, `firestore.rules`, service worker, manifest, `netlify.toml`, Android/iOS wrappers and all POS/QR logic are unchanged.
 
 ## Live URL (GitHub Pages)
 
