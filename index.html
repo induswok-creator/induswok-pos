@@ -31,8 +31,10 @@
     --shadow:0 6px 18px rgba(126,12,26,.10);
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  html,body{margin:0;height:100%;overflow-x:hidden;max-width:100%}
-  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:15px}
+  html,body{margin:0;height:100%;overflow-x:hidden;max-width:100%;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:14px}
+  body.ui-compact{zoom:0.88}
+  body.ui-xcompact{zoom:0.80}
   button{font-family:inherit;cursor:pointer;border:none;border-radius:10px;font-size:14px;padding:10px 14px;background:#eee;transition:.12s}
   button:active{transform:translateY(1px)}
   input,select,textarea{font-family:inherit;font-size:14px;padding:9px 11px;border:1px solid var(--line);border-radius:10px;width:100%;background:#fff;color:var(--ink)}
@@ -184,60 +186,71 @@
 
   /* ================= MOBILE / PHONE LAYOUT ================= */
   @media(max-width:640px){
-    body{font-size:14px}
-    main{padding:10px}
-    header.top{flex-wrap:wrap;gap:6px;padding:8px 10px}
-    .top .title{font-size:15px}
-    .who{font-size:11px}
-    nav.tabs{top:auto;padding:6px 10px}
-    nav.tabs button{padding:7px 12px;font-size:13px}
-    h2{font-size:16px}
+    body{font-size:12.5px}
+    main{padding:7px}
+    header.top{flex-wrap:wrap;gap:5px;padding:5px 8px}
+    .top .title{font-size:13.5px}
+    .top .title small{font-size:9.5px}
+    .daybadge{font-size:10.5px;padding:3px 7px}
+    .who{font-size:10.5px}
+    nav.tabs{top:auto;padding:4px 8px;gap:4px}
+    nav.tabs button{padding:5px 10px;font-size:11.5px}
+    h2{font-size:14.5px;margin-bottom:8px}
+    h3{font-size:13.5px;margin-bottom:6px}
     /* forms stack full-width; rows wrap instead of overflowing */
-    .grid2{grid-template-columns:1fr !important}
-    .row{flex-wrap:wrap}
-    .field{min-width:0}
+    .grid2{grid-template-columns:1fr !important;gap:8px}
+    .row{flex-wrap:wrap;gap:6px}
+    .field{min-width:0;margin-bottom:7px}
     .field input,.field select,.field textarea{width:100%}
+    input,select,textarea{padding:7px 9px;font-size:13px;border-radius:8px}
     /* rows that are pure inputs/selects stack full width */
     .card .row>input,.card .row>select{flex:1 1 100%;min-width:0}
     .disc-row{flex-wrap:wrap}
-    .disc-row button{flex:1;min-width:56px}
+    .disc-row button{flex:1;min-width:48px;padding:5px 8px;font-size:11px}
     /* keep horizontal scroll bars usable */
-    .cat-bar,.sub-bar,.area-tabs{flex-wrap:nowrap}
-    .area-tabs{overflow:auto}
+    .cat-bar,.sub-bar,.area-tabs{flex-wrap:nowrap;gap:5px}
+    .area-tabs{overflow:auto;margin-bottom:8px}
     /* tighter card grids — minmax(0,1fr) lets cards shrink instead of overflowing */
-    .tables-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-    .menu-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-    .stat{grid-template-columns:1fr 1fr;gap:8px}
-    .stat .v{font-size:20px}
-    .card{padding:12px;border-radius:12px}
+    .tables-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+    .table-cell{padding:8px 6px;border-radius:10px}
+    .table-cell .tn{font-size:16px}
+    .table-cell .ts,.table-cell .ta{font-size:10px}
+    .table-cell .amt{font-size:11px}
+    .menu-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+    .stat{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:8px}
+    .stat .card{padding:7px 8px}
+    .stat .k{font-size:10px}
+    .stat .v{font-size:15px}
+    .card{padding:9px;border-radius:10px}
     /* data tables: only THIS box scrolls sideways, never the whole page */
     .scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
-    .scroll table{min-width:520px}
-    /* billing: comfortable tap targets */
+    .scroll table{min-width:480px}
+    th,td{padding:6px 6px;font-size:12px}
+    /* billing: comfortable tap targets without oversized buttons */
     .billing-wrap{grid-template-columns:1fr;display:block}
-    .menu-item{padding:8px;font-size:13px}
-    .menu-item .name{font-size:13px;line-height:1.2}
-    .size-btns button{padding:10px 4px;font-size:13px;min-width:0}
-    .qbtn{width:34px;height:34px}
-    button{padding:11px 14px}
+    .menu-item{padding:7px;font-size:12px;border-radius:10px}
+    .menu-item .name{font-size:12px;line-height:1.2}
+    .size-btns button{padding:6px 4px;font-size:11.5px;min-width:0;border-radius:6px}
+    .qbtn{width:28px;height:28px}
+    button{padding:7px 10px;font-size:12px;border-radius:8px}
     /* extra space so floating bar doesn't cover last menu items */
-    #page-billing.active{padding-bottom:80px}
+    #page-billing.active{padding-bottom:74px}
     /* CART becomes a slide-up sheet from the bottom */
     .cart{position:fixed;left:0;right:0;bottom:0;top:auto;z-index:70;
-      border-radius:18px 18px 0 0;max-height:85vh;overflow:auto;
+      border-radius:16px 16px 0 0;max-height:85vh;overflow:auto;
       transform:translateY(110%);transition:transform .28s ease;box-shadow:0 -8px 30px rgba(0,0,0,.3);margin:0}
     .cart.open{transform:translateY(0)}
     .cart-items{max-height:38vh}
     .cart-close{display:inline-block}
     /* floating bar at bottom showing count + total */
-    #cartBar{display:flex;align-items:center;gap:10px;position:fixed;left:10px;right:10px;bottom:10px;z-index:60;
-      background:var(--red);color:#fff;padding:14px 16px;border-radius:14px;font-weight:800;
+    #cartBar{display:flex;align-items:center;gap:8px;position:fixed;left:8px;right:8px;bottom:8px;z-index:60;
+      background:var(--red);color:#fff;padding:11px 14px;border-radius:12px;font-weight:800;
       box-shadow:0 6px 20px rgba(200,29,37,.4);cursor:pointer}
     #cartBar.hidden{display:none}
-    #cartBarTotal{margin-left:auto;font-size:17px}
-    .cart-bar-view{font-size:12px;opacity:.9;font-weight:700}
+    #cartBarTotal{margin-left:auto;font-size:15px}
+    .cart-bar-view{font-size:11.5px;opacity:.9;font-weight:700}
     /* modals fit screen */
-    .modal .box{width:96vw;max-height:92vh}
+    .modal .box{width:95vw;max-height:90vh;padding:14px}
 
     /* mobile-friendly forms across Settings/Vendors/Payroll/etc. */
     .row>.grow.field{flex:1 1 100%}
@@ -247,31 +260,33 @@
     #page-staff .row,
     #page-customers .row,
     #page-inv .row,
-    #page-exp .row{gap:8px}
-    #page-settings .row>button,
-    #page-settings .row>label.btn-ghost,
+    #page-exp .row{gap:6px}
     #page-settings .row>input,
-    #page-settings .row>select,
-    #page-vendors .row>button,
-    #page-payroll .row>button,
-    #page-customers .row>button,
-    #page-inv .row>button,
-    #page-exp .row>button{flex:1 1 100%;max-width:none!important;width:100%}
+    #page-settings .row>select{flex:1 1 100%;max-width:none!important;width:100%}
     #page-settings input[style*="max-width"],
     #page-settings select[style*="max-width"]{max-width:none!important}
-    #page-settings .card .card{padding:10px;margin-left:-2px;margin-right:-2px}
-    #page-settings .card>button{width:100%;margin-top:4px}
-    #page-settings ol{padding-left:16px;line-height:1.45}
-    #page-settings label{line-height:1.35}
+    #page-settings .card .card{padding:8px;margin-left:-2px;margin-right:-2px}
+    #page-settings ol{padding-left:16px;line-height:1.4}
+    #page-settings label{line-height:1.3}
     #page-settings label input[type="checkbox"]{flex:0 0 auto}
     #syncStatusLine{text-align:left!important;flex-basis:100%}
-    #usersTable{min-width:430px!important}
+    #usersTable{min-width:400px!important}
 
-    .login-card{width:92vw}
+    /* Compact Login Card on Android phones */
+    .login-card{width:90vw;max-width:315px;padding:14px 12px;max-height:94vh;overflow-y:auto}
+    .login-card .logo img{width:68px!important;border-radius:12px!important}
+    .brand{font-size:18px;margin-top:2px}
+    .brand-sub{font-size:10.5px;margin-bottom:8px}
+    .user-select{gap:5px;margin-bottom:6px}
+    .user-select button{padding:6px 8px!important;font-size:11.5px!important;min-width:70px!important;margin:2px!important;border-radius:8px!important}
+    .pin-dots{margin:6px 0 8px}
+    .pin-dots span{width:11px;height:11px}
+    .keypad{gap:6px}
+    .keypad button{padding:10px!important;font-size:16px!important;border-radius:10px!important}
   }
   @media(max-width:380px){
-    .menu-grid{grid-template-columns:1fr}
-    .stat{grid-template-columns:1fr}
+    .menu-grid{grid-template-columns:1fr 1fr}
+    .stat{grid-template-columns:1fr 1fr}
   }
 
   /* ================= 80mm THERMAL PRINT ================= */
@@ -327,6 +342,7 @@
     <div class="title">🥢 Indus Wok<small id="topTagline">Restaurant POS</small></div>
     <span class="daybadge" id="dayBadge"></span>
     <span id="syncBadge" style="display:none;font-size:11px;font-weight:700;padding:4px 9px;border-radius:999px"></span>
+    <button id="uiScaleBtn" class="btn-ghost" style="padding:3px 7px;font-size:10.5px;border-radius:999px;font-weight:700" onclick="cycleUiScale()" title="Adjust UI size for mobile/tablet">🔍 UI Size</button>
     <div class="who" id="whoBox"></div>
   </header>
 
@@ -346,6 +362,7 @@
       </div>
       <div id="daySessionInfo"></div>
       <div class="stat" id="dashStats"></div>
+      <div id="ownerInactiveCustDash" style="display:none;margin-bottom:14px"></div>
       <div class="grid2">
         <div class="card"><h3>🧾 Today's Bills</h3><div class="scroll"><table id="todayBills"><thead><tr><th>Bill</th><th>Table</th><th>Type</th><th>Total</th><th>Mode</th><th>Time</th></tr></thead><tbody></tbody></table></div></div>
         <div class="card"><h3>🔥 Top Items Today</h3><div class="scroll"><table id="topItems"><thead><tr><th>Item</th><th>Qty</th><th>Sales</th></tr></thead><tbody></tbody></table></div></div>
@@ -435,8 +452,8 @@
           <div class="row" style="align-items:center"><h3 style="margin:0">🛒 Cart</h3><div class="grow"></div><span class="muted" id="cartCount">0 items</span><button class="cart-close" onclick="toggleCart(false)">✕</button></div>
           <div class="cart-items" id="cartItems"><div class="muted" style="text-align:center;padding:20px">Select items from the menu</div></div>
           <div class="field"><input id="custPhone" placeholder="📱 Customer phone (type to auto-fill)" list="custPhoneList" inputmode="tel"><datalist id="custPhoneList"></datalist></div>
-          <div class="field"><input id="custName" placeholder="Customer name (optional)"></div>
-          <div class="field" id="addrField" style="display:none"><input id="custAddr" placeholder="Delivery address"></div>
+          <div class="field"><input id="custName" placeholder="👤 Customer name (type to auto-fill saved address)" list="custNameList"><datalist id="custNameList"></datalist></div>
+          <div class="field" id="addrField" style="display:none"><input id="custAddr" placeholder="📍 Delivery address"></div>
           <div class="disc-row" id="discRow">
             <button onclick="applyDisc('p',5)">5%</button><button onclick="applyDisc('p',10)">10%</button>
             <button onclick="applyDisc('p',15)">15%</button><button onclick="applyDisc('f',50)">₹50</button>
@@ -708,11 +725,33 @@
 
     <!-- ===== CUSTOMERS ===== -->
     <section class="page" id="page-customers">
-      <h2>👤 Customers — auto-saved + Excel upload</h2>
+      <h2>👤 Customers — Database, Win-Back &amp; WhatsApp Messaging</h2>
+
+      <!-- OWNER / DEVELOPER: 7+ DAYS INACTIVE CUSTOMERS & 10% OFF TEMPLATE -->
+      <div id="ownerWinbackCard" class="card" style="display:none;margin-bottom:14px;border:2px solid var(--red);background:linear-gradient(135deg,#fff7f5,#fff)">
+        <div class="row" style="align-items:center;justify-content:space-between;margin-bottom:6px">
+          <div>
+            <h3 style="margin:0;color:var(--red)">⏰ Inactive Customers (Not Visited in 7+ Days) &amp; 10% OFF Offer</h3>
+            <div class="muted" style="font-size:11.5px;margin-top:2px">Visible to Owner &amp; Developer · Send a 1-tap 10% OFF WhatsApp invite to customers who haven't ordered in a week.</div>
+          </div>
+          <span class="pill" id="inactiveCustBadge" style="background:var(--red);color:#fff;font-size:12px;padding:5px 11px">0 Inactive (7+ Days)</span>
+        </div>
+        <div class="field" style="margin-top:8px">
+          <label>🎁 10% OFF WhatsApp Message Template <small class="muted">(Use <code>{name}</code> for customer name, <code>{link}</code> for online order URL)</small></label>
+          <textarea id="winbackTplInput" style="min-height:74px;font-size:12.5px;line-height:1.4"></textarea>
+        </div>
+        <div class="row" style="gap:6px">
+          <button class="btn-primary" onclick="saveWinbackTemplate()">💾 Save 10% Off Template</button>
+          <button class="btn-ghost" onclick="copyWinbackTemplate()">📋 Copy Template</button>
+          <button class="btn-ghost" onclick="resetWinbackTemplate()">🔄 Reset Default</button>
+          <button class="btn-ok" onclick="setCustFilter('inactive7')">⏰ Show Only 7+ Days Inactive</button>
+        </div>
+      </div>
+
       <div class="grid2">
         <div class="card">
           <h3>⬆️ Upload Customer List (Excel / CSV)</h3>
-          <p class="muted" style="font-size:12px;margin-top:0">Columns: <b>Name, Phone, Address</b>. Existing phones get updated, new ones added. Then on a delivery order, just type the phone and the name + address auto-fill.</p>
+          <p class="muted" style="font-size:12px;margin-top:0">Columns: <b>Name, Phone, Address</b>. Existing phones get updated, new ones added. Then on a delivery order, just type the phone or name and the address auto-fills.</p>
           <div class="field"><label>📊 Excel / CSV file</label><input type="file" id="custExcelInput" accept=".xlsx,.xls,.csv"></div>
           <button class="btn-ghost" onclick="downloadCustTemplate()">⬇️ Download Template</button>
           <button class="btn-ghost" onclick="exportCustomersCSV()">⬇️ Export All</button>
@@ -726,8 +765,15 @@
         </div>
       </div>
       <div class="card" style="margin-top:14px">
-        <div class="row" style="align-items:center"><h3 style="margin:0">📋 Customer Database (<span id="custCount">0</span>)</h3><div class="grow"></div><input id="custSearch" placeholder="Search name / phone / address" style="max-width:260px" oninput="renderCustomers()"></div>
-        <div class="scroll" style="margin-top:8px"><table id="custTable"><thead><tr><th>Name</th><th>Phone</th><th>Address</th><th>Orders</th><th>Spend</th><th>Last Order</th><th></th></tr></thead><tbody></tbody></table></div>
+        <div class="row" style="align-items:center;gap:8px;margin-bottom:8px">
+          <h3 style="margin:0">📋 Customer Database (<span id="custCount">0</span>)</h3>
+          <button class="btn-ghost" id="cfAll" onclick="setCustFilter('all')" style="padding:5px 10px;font-size:11.5px;font-weight:700">👥 All</button>
+          <button class="btn-ghost" id="cfInactive7" onclick="setCustFilter('inactive7')" style="padding:5px 10px;font-size:11.5px;font-weight:700;color:#b91327">⏰ Not Visited in 7+ Days</button>
+          <button class="btn-ghost" id="cfActive7" onclick="setCustFilter('active7')" style="padding:5px 10px;font-size:11.5px;font-weight:700;color:#138a4a">🟢 Visited This Week</button>
+          <div class="grow"></div>
+          <input id="custSearch" placeholder="🔍 Search name / phone / address" style="max-width:260px" oninput="renderCustomers()">
+        </div>
+        <div class="scroll" style="margin-top:8px"><table id="custTable"><thead><tr><th>Name</th><th>Phone</th><th>Address</th><th>Orders</th><th>Spend</th><th>Last Visit</th><th>💬 Message / Edit</th></tr></thead><tbody></tbody></table></div>
       </div>
     </section>
 
@@ -1163,7 +1209,7 @@ const LS='induswok_pos_v1';
 // not a security boundary; protect Firestore and rotate this value before use.
 const DEV_SECRET_PIN='8746';
 const MENU_VERSION=3; // kept for legacy data; no longer triggers any auto-replace
-const APP_VERSION='15.3.0'; // v15.3.0: Firestore sync reliability overhaul — REST fallback, conflict re-push, WebChannel long-polling, empty-doc auto-init, deletion tombstones & clock-skew protection
+const APP_VERSION='15.5.0'; // v15.5.0: Menu Manager Out-of-Stock sync fix, 7-day inactive customer win-back & WhatsApp messaging, saved customer address auto-fill by name, Restaurant Delivery option, compact Android UI
 // v14: hardcoded defaults of the OLD Firebase project — scrubbed from saved data so
 // upgraded devices can't silently reconnect to the retired database.
 const OLD_FB_DEFAULTS={firebaseApiKey:'AIzaSyBHYkp_aqgewS7MUy2cfk3r98aXEftlcsM',firebaseProjectId:'induswokpos',firebaseAppId:'1:761865480325:web:2ff33ec8a2e00dd057e1ec'};
@@ -1968,6 +2014,7 @@ function renderDash(){
   const items={};sBills.forEach(b=>(b.items||[]).forEach(i=>{const k=i.name+(i.size==='half'?' (H)':'');items[k]=items[k]||{q:0,s:0};items[k].q+=i.qty;items[k].s+=(+i.price||0)*(+i.qty||0);}));
   const top=Object.entries(items).sort((a,b)=>b[1].q-a[1].q).slice(0,10);
   const ti=$('#topItems tbody');ti.innerHTML=top.map(([n,v])=>`<tr><td>${n}</td><td>${v.q}</td><td>${money(v.s)}</td></tr>`).join('')||'<tr><td colspan="3" class="muted">No data</td></tr>';
+  try{ if(typeof renderOwnerInactiveDashCard==='function') renderOwnerInactiveDashCard(); }catch(e){}
 }
 const stat=(k,v)=>`<div class="card"><div class="k">${k}</div><div class="v">${v}</div></div>`;
 
@@ -3623,19 +3670,110 @@ async function settleBill(){
 function startTakeaway(){curOrder={type:'Takeaway'};loadCartFor('TA_'+DEVICE_ID.slice(-2).toUpperCase()+'_'+uid());enterBilling('Takeaway Order','🛍️ Takeaway');}
 function startDelivery(){curOrder={type:'Delivery'};loadCartFor('DL_'+DEVICE_ID.slice(-2).toUpperCase()+'_'+uid());enterBilling('Delivery Order','🚚 Delivery');}
 
-/* ---------- CUSTOMER DATABASE (auto-fill by phone) ---------- */
+/* ---------- UI SCALE (COMPACT ANDROID MODE) ---------- */
+const UI_SCALE_KEY = 'iw_ui_scale';
+function getUiScaleMode(){
+  try{
+    const saved = localStorage.getItem(UI_SCALE_KEY);
+    if(saved === 'normal' || saved === 'compact' || saved === 'xcompact') return saved;
+  }catch(e){}
+  // Default to compact on Android devices where system display/font scaling makes POS look too large
+  return /Android/i.test(navigator.userAgent||'') ? 'compact' : 'normal';
+}
+function applyUiScale(mode){
+  const m = mode || getUiScaleMode();
+  document.body.classList.remove('ui-compact', 'ui-xcompact');
+  if(m === 'compact') document.body.classList.add('ui-compact');
+  else if(m === 'xcompact') document.body.classList.add('ui-xcompact');
+  const btn = document.getElementById('uiScaleBtn');
+  if(btn){
+    btn.textContent = m === 'xcompact' ? '🔍 Size: Mini' : (m === 'compact' ? '🔍 Size: Compact' : '🔍 Size: Normal');
+  }
+}
+function cycleUiScale(){
+  const cur = getUiScaleMode();
+  const next = cur === 'normal' ? 'compact' : (cur === 'compact' ? 'xcompact' : 'normal');
+  try{ localStorage.setItem(UI_SCALE_KEY, next); }catch(e){}
+  applyUiScale(next);
+  toast('🔍 UI Size: ' + (next === 'xcompact' ? 'Mini (80%)' : next === 'compact' ? 'Compact (88%)' : 'Normal (100%)'));
+}
+window.cycleUiScale = cycleUiScale;
+try{ applyUiScale(); }catch(e){}
+
+/* ---------- CUSTOMER DATABASE (auto-fill by phone/name + 7-day win-back) ---------- */
+let _custFilter = 'all';
+const DEFAULT_WINBACK_TEMPLATE = `Hi *{name}*! 👋🥢\n\nWe’ve missed seeing you at *Indus Wok*! Going by our records, it’s been a little over a week since your last visit, and our woks are ready to cook up your favourites again. 🍜🔥\n\nHere is a special *10% OFF* just for you on your next Dine-In or Direct Online Order! 🎉\n\n🏷️ *Offer Code:* *WELCOME10* (Show this message at the counter or mention it in your online order note)\n📱 *Order Online Direct:* {link}\n\nHope to serve you soon! ❤️\n— *Team Indus Wok*`;
+
+function getWinbackTemplate(){
+  return (DB && DB.settings && DB.settings.winbackTemplate && DB.settings.winbackTemplate.trim())
+    ? DB.settings.winbackTemplate
+    : DEFAULT_WINBACK_TEMPLATE;
+}
+function saveWinbackTemplate(){
+  const el = document.getElementById('winbackTplInput');
+  if(!el) return;
+  if(!DB.settings) DB.settings = {};
+  DB.settings.winbackTemplate = el.value.trim() || DEFAULT_WINBACK_TEMPLATE;
+  markMeta('settingsAt');
+  save();
+  toast('✅ 10% Off Win-Back template saved');
+}
+function resetWinbackTemplate(){
+  if(!DB.settings) DB.settings = {};
+  DB.settings.winbackTemplate = DEFAULT_WINBACK_TEMPLATE;
+  const el = document.getElementById('winbackTplInput');
+  if(el) el.value = DEFAULT_WINBACK_TEMPLATE;
+  markMeta('settingsAt');
+  save();
+  toast('🔄 Reset to default 10% Off template');
+}
+function copyWinbackTemplate(){
+  const txt = buildWinbackMessage({ name: 'Valued Guest' });
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(()=>toast('📋 10% Off Template copied!')).catch(()=>prompt('Copy template:', txt));
+  } else {
+    prompt('Copy template:', txt);
+  }
+}
+function buildWinbackMessage(c){
+  const tpl = getWinbackTemplate();
+  const name = (c && c.name && c.name.trim()) ? c.name.trim() : 'Friend';
+  const link = typeof getCustomerOrderUrl === 'function' ? getCustomerOrderUrl('delivery') : 'https://induswok-pos.induswok.workers.dev/customer-order.html';
+  const days = customerDaysSinceLastVisit(c);
+  return tpl
+    .replace(/\{name\}/gi, name)
+    .replace(/\{\{Customer Name\}\}/gi, name)
+    .replace(/\{link\}/gi, link)
+    .replace(/\{days\}/gi, days != null ? String(days) : '7+');
+}
+
 function normPhone(p){return String(p||'').replace(/\D/g,'');}
-function findCustomer(phone){const n=normPhone(phone);if(n.length<4)return null;return DB.customers.find(c=>normPhone(c.phone)===n);}
+function findCustomer(phone){const n=normPhone(phone);if(n.length<4)return null;return DB.customers.find(c=>normPhone(c.phone)===n || normPhone(c.phone).slice(-10)===n.slice(-10));}
+function findCustomerByName(name){
+  const q = String(name||'').trim().toLowerCase();
+  if(q.length < 2) return null;
+  return (DB.customers||[]).find(c => String(c.name||'').trim().toLowerCase() === q) || null;
+}
 function refreshCustomerDatalist(){
-  const dl=$('#custPhoneList');if(!dl)return;
-  dl.innerHTML=DB.customers.slice(0,500).map(c=>`<option value="${c.phone}">${(c.name||'')}${c.addr?' — '+c.addr:''}</option>`).join('');
+  const dl=$('#custPhoneList');
+  if(dl) dl.innerHTML=DB.customers.slice(0,500).map(c=>`<option value="${escHTML(c.phone||'')}">${escHTML(c.name||'')}${c.addr?' — '+escHTML(c.addr):''}</option>`).join('');
+  const nl=$('#custNameList');
+  if(nl) nl.innerHTML=DB.customers.filter(c=>c&&c.name).slice(0,500).map(c=>`<option value="${escHTML(c.name)}">${escHTML(c.phone||'')}${c.addr?' — '+escHTML(c.addr):''}</option>`).join('');
 }
 function autoFillCustomer(phone){
   const c=findCustomer(phone);
   if(c){
     if(!$('#custName').value || $('#custName').value===cart.cust){$('#custName').value=c.name||'';cart.cust=c.name||'';}
-    if(!$('#custAddr').value || $('#custAddr').value===cart.addr){$('#custAddr').value=c.addr||'';cart.addr=c.addr||'';}
+    if(c.addr && (!$('#custAddr').value || $('#custAddr').value===cart.addr)){$('#custAddr').value=c.addr||'';cart.addr=c.addr||'';}
     toast('👤 '+(c.name||'Customer')+' auto-filled');
+  }
+}
+function autoFillCustomerByName(name){
+  const c=findCustomerByName(name);
+  if(c){
+    if(c.phone && !$('#custPhone').value){$('#custPhone').value=c.phone;cart.phone=c.phone;}
+    if(c.addr && !$('#custAddr').value){$('#custAddr').value=c.addr;cart.addr=c.addr;}
+    toast('📍 Saved address loaded for '+(c.name||'Customer'));
   }
 }
 function saveCustomerFromBill(b){
@@ -3645,16 +3783,219 @@ function saveCustomerFromBill(b){
   // update details if new info provided
   if(b.cust)c.name=b.cust;
   if(b.addr)c.addr=b.addr;
-  c.orders=(c.orders||0)+1;c.spend=(c.spend||0)+b.total;c.lastOrder=b.date;c.updatedAt=Date.now();
+  c.orders=(c.orders||0)+1;c.spend=(c.spend||0)+b.total;
+  if(!c.lastOrder || (b.date && b.date >= c.lastOrder)) c.lastOrder=b.date||todayStr();
+  c.updatedAt=Date.now();
   save();
 }
-function upsertCustomer(phone,name,addr){
+function upsertCustomer(phone,name,addr,lastOrderDate){
   const n=normPhone(phone);if(n.length<4)return false;
   let c=DB.customers.find(x=>normPhone(x.phone)===n);
-  if(!c){c={id:uid('c'),phone,name:name||'',addr:addr||'',orders:0,spend:0,lastOrder:'',updatedAt:Date.now()};DB.customers.push(c);}
-  else{if(name)c.name=name;if(addr)c.addr=addr;c.updatedAt=Date.now();}
+  if(!c){c={id:uid('c'),phone,name:name||'',addr:addr||'',orders:0,spend:0,lastOrder:lastOrderDate||'',updatedAt:Date.now()};DB.customers.push(c);}
+  else{
+    if(name)c.name=name;
+    if(addr)c.addr=addr;
+    if(lastOrderDate && (!c.lastOrder || lastOrderDate > c.lastOrder)) c.lastOrder = lastOrderDate;
+    c.updatedAt=Date.now();
+  }
   return true;
 }
+
+// Backfill / enrich customer visit history from bills + QR orders so Owner/Developer sees accurate 7-day inactivity
+function enrichCustomersFromBillsAndQr(){
+  try{
+    if(!Array.isArray(DB.customers)) DB.customers = [];
+    const byPhone = {};
+    DB.customers.forEach(c => {
+      if(!c) return;
+      if(!c.id) c.id = uid('c');
+      const n = normPhone(c.phone).slice(-10);
+      if(n.length >= 4) byPhone[n] = c;
+    });
+    const allBills = (DB.bills || []).concat(DB.archivedBills || []);
+    const seenBillsByCust = {};
+    allBills.forEach(b => {
+      if(!b || isDeletedBill(b.no||b.id)) return;
+      const n = normPhone(b.phone).slice(-10);
+      if(n.length < 4) return;
+      let c = byPhone[n];
+      if(!c){
+        c = { id: uid('c'), phone: b.phone, name: b.cust||'', addr: b.addr||'', orders: 0, spend: 0, lastOrder: b.date||'', updatedAt: Date.now() };
+        DB.customers.push(c);
+        byPhone[n] = c;
+      } else {
+        if(!c.name && b.cust) c.name = b.cust;
+        if(!c.addr && b.addr) c.addr = b.addr;
+        if(b.date && (!c.lastOrder || b.date > c.lastOrder)) c.lastOrder = b.date;
+      }
+      if(!seenBillsByCust[n]) seenBillsByCust[n] = { count: 0, spend: 0 };
+      seenBillsByCust[n].count++;
+      seenBillsByCust[n].spend += (+b.total || 0);
+    });
+    Object.keys(seenBillsByCust).forEach(n => {
+      const c = byPhone[n];
+      if(c){
+        if((c.orders||0) < seenBillsByCust[n].count) c.orders = seenBillsByCust[n].count;
+        if((c.spend||0) < seenBillsByCust[n].spend) c.spend = Math.round(seenBillsByCust[n].spend);
+      }
+    });
+    // Also enrich from QR orders
+    const qrList = window.qrOrders || [];
+    qrList.forEach(o => {
+      if(!o || o.status === 'rejected' || o.status === 'cancelled') return;
+      const rawPh = o.customerPhone || o.phone || '';
+      const n = normPhone(rawPh).slice(-10);
+      if(n.length < 4) return;
+      const dt = o.createdAtMs ? _localDate(new Date(o.createdAtMs)) : (o.createdAt && o.createdAt.toDate ? _localDate(o.createdAt.toDate()) : '');
+      let c = byPhone[n];
+      if(!c){
+        c = { id: uid('c'), phone: rawPh, name: o.customerName||o.name||'', addr: o.customerAddress||o.address||'', orders: 1, spend: +o.total||0, lastOrder: dt||'', updatedAt: Date.now() };
+        DB.customers.push(c);
+        byPhone[n] = c;
+      } else {
+        if(!c.name && (o.customerName||o.name)) c.name = o.customerName||o.name;
+        if(!c.addr && (o.customerAddress||o.address)) c.addr = o.customerAddress||o.address;
+        if(dt && (!c.lastOrder || dt > c.lastOrder)) c.lastOrder = dt;
+      }
+    });
+  }catch(e){}
+}
+
+function customerDaysSinceLastVisit(c){
+  if(!c) return null;
+  if(c.lastOrder && /^\d{4}-\d{2}-\d{2}$/.test(c.lastOrder)){
+    const lastMs = new Date(c.lastOrder + 'T12:00:00').getTime();
+    const todayMs = new Date(todayStr() + 'T12:00:00').getTime();
+    if(!isNaN(lastMs) && !isNaN(todayMs)){
+      return Math.max(0, Math.round((todayMs - lastMs) / 86400000));
+    }
+  }
+  return null;
+}
+
+function isCustomerInactive7Days(c){
+  if(!c) return false;
+  const days = customerDaysSinceLastVisit(c);
+  if(days !== null) return days >= 7;
+  // If a customer was imported/added without a lastOrder date, treat them as eligible for win-back if they have a phone number
+  return normPhone(c.phone).length >= 10;
+}
+
+function getInactiveCustomers7Days(){
+  enrichCustomersFromBillsAndQr();
+  return (DB.customers || [])
+    .filter(c => c && normPhone(c.phone).length >= 4 && isCustomerInactive7Days(c))
+    .sort((a,b) => {
+      const da = customerDaysSinceLastVisit(a) ?? 999;
+      const db = customerDaysSinceLastVisit(b) ?? 999;
+      return db - da;
+    });
+}
+
+function setCustFilter(f){
+  _custFilter = f || 'all';
+  renderCustomers();
+}
+
+function sendCustomerWinbackWhatsApp(id){
+  const c = (DB.customers || []).find(x => x && x.id === id);
+  if(!c){ toast('Customer not found'); return; }
+  if(normPhone(c.phone).length < 4){ toast('Customer has no phone number'); return; }
+  const msg = buildWinbackMessage(c);
+  openWhatsAppTo(c.phone, msg);
+}
+
+function openCustomerMessageModal(id){
+  const c = (DB.customers || []).find(x => x && x.id === id);
+  if(!c){ toast('Customer not found'); return; }
+  const name = c.name || 'Friend';
+  const link = typeof getCustomerOrderUrl === 'function' ? getCustomerOrderUrl('delivery') : 'https://induswok-pos.induswok.workers.dev/customer-order.html';
+  const winbackMsg = buildWinbackMessage(c);
+  const orderMsg = `Hi *${name}*! 👋🥢\nOrder your favourite freshly cooked Chinese & Asian dishes directly from *Indus Wok* here:\n👉 ${link}\n\n🚚 Direct Restaurant Delivery & Live Order Tracking available!`;
+  const thanksMsg = `Hi *${name}*! 🙏🥢\nThank you for ordering from *Indus Wok*! We hope you loved the food. See you again soon!\n📱 Order anytime: ${link}`;
+  window.__custMsgTarget = c;
+  window.__custMsgPresets = { winback: winbackMsg, order: orderMsg, thanks: thanksMsg };
+  openModal(`<div class="box">
+    <h2 style="margin:0 0 6px;color:var(--red)">💬 Send WhatsApp Message to ${escHTML(c.name || c.phone)}</h2>
+    <div class="muted" style="font-size:12px;margin-bottom:10px">📞 ${escHTML(c.phone)}${c.addr ? ' · 📍 ' + escHTML(c.addr) : ''}</div>
+    <div style="font-size:11.5px;font-weight:700;color:#444;margin-bottom:6px">Choose a Quick Template:</div>
+    <div class="row" style="gap:6px;margin-bottom:10px">
+      <button class="btn-primary" style="font-size:11.5px;padding:6px 10px" onclick="document.getElementById('custCustomMsgBox').value=window.__custMsgPresets.winback">🎁 10% Off (Not Visited)</button>
+      <button class="btn-ghost" style="font-size:11.5px;padding:6px 10px" onclick="document.getElementById('custCustomMsgBox').value=window.__custMsgPresets.order">🍜 Direct Order Link</button>
+      <button class="btn-ghost" style="font-size:11.5px;padding:6px 10px" onclick="document.getElementById('custCustomMsgBox').value=window.__custMsgPresets.thanks">🙏 Thank You</button>
+    </div>
+    <div class="field">
+      <label>Message Text (Editable)</label>
+      <textarea id="custCustomMsgBox" style="min-height:130px;font-size:13px;line-height:1.45">${escHTML(winbackMsg)}</textarea>
+    </div>
+    <div class="row" style="gap:8px;margin-top:10px">
+      <button class="btn-ghost grow" onclick="closeModal()">Cancel</button>
+      <button class="btn-ok grow" style="font-weight:800" onclick="sendCustomMsgFromModal()">💬 Open in WhatsApp &amp; Send</button>
+    </div>
+  </div>`);
+}
+function sendCustomMsgFromModal(){
+  const c = window.__custMsgTarget;
+  const txt = (document.getElementById('custCustomMsgBox') || {}).value || '';
+  if(!c || !txt.trim()){ toast('Message empty'); return; }
+  closeModal();
+  openWhatsAppTo(c.phone, txt.trim());
+}
+window.setCustFilter = setCustFilter;
+window.sendCustomerWinbackWhatsApp = sendCustomerWinbackWhatsApp;
+window.openCustomerMessageModal = openCustomerMessageModal;
+window.sendCustomMsgFromModal = sendCustomMsgFromModal;
+window.saveWinbackTemplate = saveWinbackTemplate;
+window.resetWinbackTemplate = resetWinbackTemplate;
+window.copyWinbackTemplate = copyWinbackTemplate;
+
+function renderOwnerInactiveDashCard(){
+  const box = document.getElementById('ownerInactiveCustDash');
+  if(!box) return;
+  if(!isDeveloper()){
+    box.style.display = 'none';
+    return;
+  }
+  const inactive = getInactiveCustomers7Days();
+  box.style.display = 'block';
+  const topList = inactive.slice(0, 6);
+  box.innerHTML = `<div class="card" style="border:2px solid var(--red);background:linear-gradient(135deg,#fff8f6,#fff)">
+    <div class="row" style="align-items:center;justify-content:space-between;gap:8px">
+      <div>
+        <h3 style="margin:0;color:var(--red)">⏰ Customers Not Visited in 7+ Days (${inactive.length})</h3>
+        <div class="muted" style="font-size:11.5px;margin-top:2px">Owner &amp; Developer View · Send a 10% OFF ("WELCOME10") WhatsApp invite in 1 tap</div>
+      </div>
+      <div class="row" style="gap:6px">
+        <button class="btn-ghost" style="font-size:11.5px;padding:6px 10px" onclick="go('customers');setCustFilter('inactive7')">👥 View All (${inactive.length}) →</button>
+      </div>
+    </div>
+    ${!topList.length
+      ? `<div class="muted" style="margin-top:8px;font-size:12px">✅ All recorded customers have visited within the last 7 days (or no customer history yet).</div>`
+      : `<div class="scroll" style="margin-top:8px">
+          <table>
+            <thead><tr><th>Customer</th><th>Phone</th><th>Last Visit</th><th>Orders / Spend</th><th>Send 10% Off Offer</th></tr></thead>
+            <tbody>
+              ${topList.map(c => {
+                const days = customerDaysSinceLastVisit(c);
+                const dayBadge = days !== null ? `<span class="pill" style="background:#fee2e2;color:#b91327">${days}d ago</span>` : `<span class="pill" style="background:#fef3c7;color:#b45309">No recent order</span>`;
+                return `<tr>
+                  <td><b>${escHTML(c.name || 'Guest')}</b>${c.addr ? `<br><small class="muted">📍 ${escHTML(c.addr)}</small>` : ''}</td>
+                  <td>${escHTML(c.phone || '-')}</td>
+                  <td>${escHTML(c.lastOrder || '-')}<br>${dayBadge}</td>
+                  <td>${c.orders || 0} · ${money(c.spend || 0)}</td>
+                  <td style="white-space:nowrap">
+                    <button class="btn-ok" style="padding:5px 9px;font-size:11.5px;font-weight:800" onclick="sendCustomerWinbackWhatsApp('${escHTML(c.id)}')">🎁 Send 10% Off</button>
+                    <button class="btn-ghost" style="padding:5px 8px;font-size:11.5px" onclick="openCustomerMessageModal('${escHTML(c.id)}')">💬 Custom</button>
+                  </td>
+                </tr>`;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>`
+    }
+  </div>`;
+}
+
 /* Excel/CSV customer import */
 function handleCustExcel(file){
   const ext=file.name.split('.').pop().toLowerCase();
@@ -3687,13 +4028,55 @@ function downloadCustTemplate(){
   dl('indus-wok-customers-template.csv',rows.map(r=>r.map(c=>`"${c}"`).join(',')).join('\n'),'text/csv');
 }
 function renderCustomers(){
+  enrichCustomersFromBillsAndQr();
   const q=(($('#custSearch')&&$('#custSearch').value)||'').toLowerCase();
   const tb=$('#custTable tbody');if(!tb)return;
+  const inactiveAll = getInactiveCustomers7Days();
+  const winCard = document.getElementById('ownerWinbackCard');
+  if(winCard){
+    winCard.style.display = isDeveloper() ? 'block' : 'none';
+    const badge = document.getElementById('inactiveCustBadge');
+    if(badge) badge.textContent = `⏰ ${inactiveAll.length} Not Visited in 7+ Days`;
+    const tplInp = document.getElementById('winbackTplInput');
+    if(tplInp && document.activeElement !== tplInp){
+      tplInp.value = getWinbackTemplate();
+    }
+  }
+  ['All','Inactive7','Active7'].forEach(k => {
+    const btn = document.getElementById('cf'+k);
+    if(btn){
+      const on = _custFilter === k.toLowerCase();
+      btn.style.background = on ? '#b91327' : '';
+      btn.style.color = on ? '#fff' : (k==='Inactive7'?'#b91327':k==='Active7'?'#138a4a':'');
+    }
+  });
   let list=DB.customers.slice().sort((a,b)=>(b.lastOrder||'').localeCompare(a.lastOrder||''));
+  if(_custFilter === 'inactive7') list = list.filter(isCustomerInactive7Days);
+  else if(_custFilter === 'active7') list = list.filter(c => !isCustomerInactive7Days(c));
   if(q)list=list.filter(c=>(c.name||'').toLowerCase().includes(q)||normPhone(c.phone).includes(normPhone(q))||(c.addr||'').toLowerCase().includes(q));
-  if(!list.length)tb.innerHTML='<tr><td colspan="7" class="muted">No customers yet. Upload an Excel/CSV or they save automatically from delivery/takeaway orders.</td></tr>';
-  else tb.innerHTML=list.slice(0,500).map(c=>`<tr><td>${c.name||'-'}</td><td>${c.phone}</td><td>${c.addr||'-'}</td><td>${c.orders||0}</td><td>${money(c.spend||0)}</td><td>${c.lastOrder||'-'}</td><td><button class="btn-ghost" onclick="editCustomer('${c.id}')">✏️</button> <button class="btn-ghost" onclick="delCustomer('${c.id}')">🗑️</button></td></tr>`).join('');
-  if($('#custCount'))$('#custCount').textContent=DB.customers.length;
+  if(!list.length)tb.innerHTML='<tr><td colspan="7" class="muted">No customers match this filter.</td></tr>';
+  else tb.innerHTML=list.slice(0,500).map(c=>{
+    const days = customerDaysSinceLastVisit(c);
+    const isInact = isCustomerInactive7Days(c);
+    const visitBadge = days !== null
+      ? `<span class="pill" style="background:${days>=7?'#fee2e2':'#e8fff1'};color:${days>=7?'#b91327':'#138a4a'};margin-left:4px">${days===0?'Today':days+'d ago'}</span>`
+      : (isInact ? `<span class="pill" style="background:#fef3c7;color:#b45309;margin-left:4px">7+d</span>` : '');
+    return `<tr style="${isInact?'background:#fffafa':''}">
+      <td><b>${escHTML(c.name||'-')}</b></td>
+      <td>${escHTML(c.phone||'-')}</td>
+      <td>${escHTML(c.addr||'-')}</td>
+      <td>${c.orders||0}</td>
+      <td>${money(c.spend||0)}</td>
+      <td>${escHTML(c.lastOrder||'-')}${visitBadge}</td>
+      <td style="white-space:nowrap">
+        <button class="btn-ok" style="padding:5px 8px;font-size:11px;font-weight:800" onclick="sendCustomerWinbackWhatsApp('${escHTML(c.id)}')" title="Send 10% Off Win-Back on WhatsApp">🎁 10% Off</button>
+        <button class="btn-ghost" style="padding:5px 8px;font-size:11px" onclick="openCustomerMessageModal('${escHTML(c.id)}')" title="Send Custom WhatsApp Message">💬 Msg</button>
+        <button class="btn-ghost" style="padding:5px 7px;font-size:11px" onclick="editCustomer('${escHTML(c.id)}')">✏️</button>
+        <button class="btn-ghost" style="padding:5px 7px;font-size:11px" onclick="delCustomer('${escHTML(c.id)}')">🗑️</button>
+      </td>
+    </tr>`;
+  }).join('');
+  if($('#custCount'))$('#custCount').textContent=list.length + (list.length !== DB.customers.length ? ' of ' + DB.customers.length : '');
 }
 let custEditId=null;
 function saveCustomer(){
@@ -3794,16 +4177,25 @@ function renderMenuMgr(){
 function toggleStock(id){
   const m = DB.menu.find(x=>x.id===id); if(!m) return;
   m.outOfStock = !m.outOfStock;
+  m.stockUpdatedAt = Date.now();
+  m.updatedAt = Date.now();
   DB.menuVersion=(typeof DB.menuVersion==='number'?DB.menuVersion:0)+1;
   markMeta('menuAt');
   save(); renderMenuMgr();
   if(typeof renderMenuGrid==='function') renderMenuGrid();
   toast(`${m.name} → ${m.outOfStock ? '🚫 Sold Out' : '🟢 In Stock'}`);
+  // Immediately push menu stock change to cloud
+  try{
+    if(typeof firebaseEnabled==='function' && firebaseEnabled()){
+      clearTimeout(_pushTimer);
+      firebasePush().catch(()=>{});
+    }
+  }catch(e){}
 }
 window.toggleStock = toggleStock;
 let editId=null;
 function editMenu(id){const m=DB.menu.find(x=>x.id===id);editId=id;$('#miName').value=m.name;$('#miCat').value=m.cat;$('#miSub').value=m.sub||'';$('#miFull').value=m.full;$('#miHalf').value=m.half||'';$('#miVeg').value=m.veg;if($('#miQrHalf'))$('#miQrHalf').checked=!!m.qrHalf;window.scrollTo(0,0);}
-function delMenu(id){confirmDlg('Delete this menu item?',function(){DB.menu=DB.menu.filter(x=>x.id!==id);DB.menuVersion=(typeof DB.menuVersion==='number'?DB.menuVersion:0)+1;markMeta('menuAt');save();renderMenuMgr();},'Delete');}
+function delMenu(id){confirmDlg('Delete this menu item?',function(){addDeletedRecordTombstone(id);DB.menu=DB.menu.filter(x=>x.id!==id);DB.menuVersion=(typeof DB.menuVersion==='number'?DB.menuVersion:0)+1;markMeta('menuAt');save();renderMenuMgr();},'Delete');}
 function clearAllMenu(){
   if(!DB.menu.length){toast('Menu is already empty');return;}
   const n=DB.menu.length;
@@ -3817,7 +4209,7 @@ function clearAllMenu(){
 }
 function saveMenuItem(){
   const name=$('#miName').value.trim();if(!name){toast('Name required');return;}
-  const obj={name,cat:$('#miCat').value.trim()||'Other',sub:$('#miSub').value.trim(),full:+$('#miFull').value||0,half:+$('#miHalf').value||0,veg:$('#miVeg').value,qrHalf:!!($('#miQrHalf')&&$('#miQrHalf').checked)};
+  const obj={name,cat:$('#miCat').value.trim()||'Other',sub:$('#miSub').value.trim(),full:+$('#miFull').value||0,half:+$('#miHalf').value||0,veg:$('#miVeg').value,qrHalf:!!($('#miQrHalf')&&$('#miQrHalf').checked),updatedAt:Date.now()};
   if(editId){Object.assign(DB.menu.find(x=>x.id===editId),obj);editId=null;}
   else DB.menu.push({id:uid('m'),...obj});
   DB.menuVersion=(typeof DB.menuVersion==='number'?DB.menuVersion:0)+1;
@@ -5021,16 +5413,10 @@ async function firestoreRestWriteDoc(snap, rev, expectedUpdateTime, docExists){
       deviceName: { stringValue: String((typeof CUR!=='undefined' && CUR && CUR.name) ? CUR.name : (getDeviceName()||'POS')) }
     }
   };
-  let url = baseUrl;
-  if(docExists && expectedUpdateTime){
-    url += '&currentDocument.updateTime=' + encodeURIComponent(expectedUpdateTime);
-  } else if(docExists === false){
-    url += '&currentDocument.exists=false';
-  }
   const ctrl = (typeof AbortController!=='undefined') ? new AbortController() : null;
   const timer = ctrl ? setTimeout(()=>ctrl.abort(), 10000) : null;
   try{
-    const r = await fetch(url, {
+    const r = await fetch(baseUrl, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(body),
@@ -5038,10 +5424,13 @@ async function firestoreRestWriteDoc(snap, rev, expectedUpdateTime, docExists){
     });
     if(timer) clearTimeout(timer);
     if(r.status === 409 || r.status === 412){
-      throw new Error('server_newer_conflict');
+      throw new Error('server_newer_0');
     }
     if(!r.ok){
       const txt = await r.text().catch(()=>'');
+      if(r.status === 400 && /FAILED_PRECONDITION|stored version/i.test(txt)){
+        throw new Error('server_newer_0');
+      }
       throw new Error('Firestore REST write HTTP '+r.status+(txt?(': '+txt.slice(0,120)):''));
     }
     return true;
@@ -5155,6 +5544,8 @@ function schedulePush(){
   clearTimeout(_pushTimer);
   _pushTimer=setTimeout(()=>{ firebasePush().catch(()=>{}); }, 120);
 }
+let _activePushPromise = null;
+let _activePullPromise = null;
 async function firebasePush(){
   if(!firebaseEnabled()) return false;
   if(!_syncEnabled) _syncEnabled = true;
@@ -5176,201 +5567,219 @@ async function firebasePush(){
     return false;
   }
   initFirebase();
-  if(_pushing){ _pendingPush=true; return false; }
-  _pushing=true;
-  let pushedOk = false;
-  let conflictPullNeeded = false;
-  try{
-    const snap = snapshot();
-    const stored = getStoredRev();
-    _rev = Math.max(_rev, stored) + 1;
-    snap.rev = _rev;
-    const devName = (typeof CUR!=='undefined' && CUR && CUR.name) ? CUR.name : (getDeviceName()||'POS');
-    let sdkSuccess = false;
-    if(_firestoreDB){
-      try{
-        const ref = _firestoreDB.doc(getDocPath());
-        await withSyncTimeout(_firestoreDB.runTransaction(async (tx)=>{
-          const doc = await tx.get(ref);
-          if(doc.exists){
-            const d=doc.data()||{};
-            let j=null; try{j=JSON.parse(d.data||'{}');}catch(_){}
-            const serverRev = Math.max(+(d.rev||0), +(j&&j.rev||0));
-            if(serverRev >= _rev){
-              throw new Error('server_newer_'+serverRev);
-            }
-          }
-          tx.set(ref, {
-            data: JSON.stringify(snap),
-            rev: _rev,
-            updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
-            device: DEVICE_ID,
-            deviceName: devName
-          }, {merge:false});
-        }), 7500, 'Firestore push transaction');
-        sdkSuccess = true;
-      }catch(sdkErr){
-        const smsg = String(sdkErr && sdkErr.message || '');
-        if(smsg.startsWith('server_newer_')) throw sdkErr;
-        console.warn('[sync] SDK push failed, trying REST fallback:', smsg);
-      }
+  if(_pushing && _activePushPromise){
+    _pendingPush = true;
+    const prevOk = await _activePushPromise.catch(()=>false);
+    if(_pendingPush){
+      _pendingPush = false;
+      return await firebasePush();
     }
-    if(!sdkSuccess){
-      const rDoc = await firestoreRestGetDoc();
-      if(rDoc.exists){
-        const d = rDoc.data() || {};
-        let j = null; try{ j = JSON.parse(d.data||'{}'); }catch(_){}
-        const serverRev = Math.max(+(d.rev||0), +(j&&j.rev||0));
-        if(serverRev >= _rev){
-          throw new Error('server_newer_'+serverRev);
+    return prevOk;
+  }
+  _pushing=true;
+  _activePushPromise = (async ()=>{
+    let pushedOk = false;
+    let conflictPullNeeded = false;
+    try{
+      const snap = snapshot();
+      const stored = getStoredRev();
+      _rev = Math.max(_rev, stored) + 1;
+      snap.rev = _rev;
+      const devName = (typeof CUR!=='undefined' && CUR && CUR.name) ? CUR.name : (getDeviceName()||'POS');
+      let sdkSuccess = false;
+      if(_firestoreDB){
+        try{
+          const ref = _firestoreDB.doc(getDocPath());
+          await withSyncTimeout(_firestoreDB.runTransaction(async (tx)=>{
+            const doc = await tx.get(ref);
+            if(doc.exists){
+              const d=doc.data()||{};
+              let j=null; try{j=JSON.parse(d.data||'{}');}catch(_){}
+              const serverRev = Math.max(+(d.rev||0), +(j&&j.rev||0));
+              if(serverRev >= _rev){
+                throw new Error('server_newer_'+serverRev);
+              }
+            }
+            tx.set(ref, {
+              data: JSON.stringify(snap),
+              rev: _rev,
+              updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+              device: DEVICE_ID,
+              deviceName: devName
+            }, {merge:false});
+          }), 7500, 'Firestore push transaction');
+          sdkSuccess = true;
+        }catch(sdkErr){
+          const smsg = String(sdkErr && sdkErr.message || '');
+          if(smsg.startsWith('server_newer_')) throw sdkErr;
+          console.warn('[sync] SDK push failed, trying REST fallback:', smsg);
         }
       }
-      await firestoreRestWriteDoc(snap, _rev, rDoc.updateTime, rDoc.exists);
+      if(!sdkSuccess){
+        const rDoc = await firestoreRestGetDoc();
+        if(rDoc.exists){
+          const d = rDoc.data() || {};
+          let j = null; try{ j = JSON.parse(d.data||'{}'); }catch(_){}
+          const serverRev = Math.max(+(d.rev||0), +(j&&j.rev||0));
+          if(serverRev >= _rev){
+            throw new Error('server_newer_'+serverRev);
+          }
+        }
+        await firestoreRestWriteDoc(snap, _rev, rDoc.updateTime, rDoc.exists);
+      }
+      _lastSync = Date.now();
+      _lastSyncError = '';
+      _cloudDocExists = true;
+      _bootSyncReady = true;
+      setStoredRev(_rev);
+      setInitialSyncDoneFlag(true);
+      _initialSyncDone = true;
+      clearPendingWrites();
+      setSyncBadge('ok');
+      _pushFail = 0;
+      pushedOk = true;
+      console.log('[sync] push ok rev', _rev);
+    }catch(e){
+      const msg = String(e && e.message || e || '');
+      if(msg.startsWith('server_newer_')){
+        const srv = parseInt(msg.split('_').pop()||'0')||0;
+        console.warn('[sync] Push conflict — server newer (',srv,' >= ',_rev,'), pulling & merging then re-pushing');
+        _rev = Math.max(getStoredRev(), srv);
+        setSyncBadge('warn');
+        conflictPullNeeded = true;
+      } else {
+        _rev = Math.max(0, _rev-1);
+        _lastSyncError = msg.slice(0, 140);
+        setSyncBadge('off');
+        console.warn('Firebase push failed', e);
+        _pushFail = (_pushFail||0)+1;
+        setTimeout(()=>{ if(_syncEnabled) firebasePush().catch(()=>{}); }, Math.min(500 * Math.pow(2, _pushFail), 8000));
+      }
     }
-    _lastSync = Date.now();
-    _lastSyncError = '';
-    _cloudDocExists = true;
-    _bootSyncReady = true;
-    setStoredRev(_rev);
-    setInitialSyncDoneFlag(true);
-    _initialSyncDone = true;
-    clearPendingWrites();
-    setSyncBadge('ok');
-    _pushFail = 0;
-    pushedOk = true;
-    console.log('[sync] push ok rev', _rev);
-  }catch(e){
-    const msg = String(e && e.message || e || '');
-    if(msg.startsWith('server_newer_')){
-      const srv = parseInt(msg.split('_').pop()||'0')||0;
-      console.warn('[sync] Push conflict — server newer (',srv,' >= ',_rev,'), pulling & merging then re-pushing');
-      _rev = getStoredRev();
-      setSyncBadge('warn');
-      conflictPullNeeded = true;
-    } else {
-      _rev = Math.max(0, _rev-1);
-      _lastSyncError = msg.slice(0, 140);
-      setSyncBadge('off');
-      console.warn('Firebase push failed', e);
-      _pushFail = (_pushFail||0)+1;
-      setTimeout(()=>{ if(_syncEnabled) firebasePush().catch(()=>{}); }, Math.min(500 * Math.pow(2, _pushFail), 8000));
+    _pushing=false;
+    _activePushPromise = null;
+    if(conflictPullNeeded){
+      _pendingPush = false;
+      await firebasePull({force:true, skipAutoPush:true}).catch(()=>{});
+      if(_syncEnabled) return await firebasePush();
+      return false;
     }
-  }
-  _pushing=false;
-  if(conflictPullNeeded){
-    _pendingPush = false;
-    await firebasePull({force:true, skipAutoPush:true}).catch(()=>{});
-    if(_syncEnabled) return await firebasePush();
-    return false;
-  }
-  if(_pendingPush){ _pendingPush=false; setTimeout(()=>{ firebasePush().catch(()=>{}); }, 60); }
-  return pushedOk;
+    if(_pendingPush){ _pendingPush=false; setTimeout(()=>{ firebasePush().catch(()=>{}); }, 60); }
+    return pushedOk;
+  })();
+  return await _activePushPromise;
 }
 async function firebasePull(opts){
   opts = opts || {};
   if(!firebaseEnabled()) return false;
   initFirebase();
-  if(_pulling)return false;
+  if(_pulling && _activePullPromise){
+    return await _activePullPromise.catch(()=>false);
+  }
   _pulling=true;
-  let changed=false;
-  _serverPullOk=false;
-  try{
-    let doc = null;
-    if(_firestoreDB){
-      try{
-        doc = await withSyncTimeout(
-          _firestoreDB.doc(getDocPath()).get({source:opts.force?'server':'default'}),
-          6500,
-          'Firestore pull'
-        );
-      }catch(sdkErr){
-        console.warn('[sync] SDK pull failed, trying REST fallback:', sdkErr && sdkErr.message ? sdkErr.message : sdkErr);
+  _activePullPromise = (async ()=>{
+    let changed=false;
+    _serverPullOk=false;
+    try{
+      let doc = null;
+      if(_firestoreDB){
+        try{
+          doc = await withSyncTimeout(
+            _firestoreDB.doc(getDocPath()).get({source:opts.force?'server':'default'}),
+            6500,
+            'Firestore pull'
+          );
+        }catch(sdkErr){
+          console.warn('[sync] SDK pull failed, trying REST fallback:', sdkErr && sdkErr.message ? sdkErr.message : sdkErr);
+          doc = await firestoreRestGetDoc();
+        }
+      } else {
         doc = await firestoreRestGetDoc();
       }
-    } else {
-      doc = await firestoreRestGetDoc();
-    }
-    _serverPullOk=true;
-    _lastSyncError='';
-    _cloudDocExists=!!doc.exists;
-    if(doc.exists){
-      const d = doc.data();
-      let j=null;
-      try{j=JSON.parse(d.data||'{}');}catch(e){throw new Error('Cloud data is corrupted or unreadable');}
-      if(!j||typeof j!=='object')throw new Error('Cloud data is empty or unreadable');
-      const serverRev = Math.max(+(d.rev||0), +(j&&j.rev||0));
-      const curRev = Math.max(_rev, getStoredRev());
-      if(j && serverRev >= 0){
-        if(serverRev > curRev){
-          console.log('[sync] pull: server newer', serverRev, '>', curRev, '— applying');
-          applyRemote(j,{initial:!!opts.initial});
-          _rev = Math.max(serverRev, _rev);
-          setStoredRev(_rev);
-          _initialSyncDone = true;
-          setInitialSyncDoneFlag(true);
-          changed = true;
-        }else if(serverRev === curRev){
-          if(!_initialSyncDone || opts.initial || (opts.force && pendingWrites()===0)){
-            console.log('[sync] pull force same rev — applying');
+      _serverPullOk=true;
+      _lastSyncError='';
+      _cloudDocExists=!!doc.exists;
+      if(doc.exists){
+        const d = doc.data();
+        let j=null;
+        try{j=JSON.parse(d.data||'{}');}catch(e){throw new Error('Cloud data is corrupted or unreadable');}
+        if(!j||typeof j!=='object')throw new Error('Cloud data is empty or unreadable');
+        const serverRev = Math.max(+(d.rev||0), +(j&&j.rev||0));
+        const curRev = Math.max(_rev, getStoredRev());
+        if(j && serverRev >= 0){
+          if(serverRev > curRev){
+            console.log('[sync] pull: server newer', serverRev, '>', curRev, '— applying');
             applyRemote(j,{initial:!!opts.initial});
-            changed = true;
-          }
-          _rev = Math.max(serverRev, curRev);
-          setStoredRev(_rev);
-          _initialSyncDone = true;
-          setInitialSyncDoneFlag(true);
-        }else if(serverRev < curRev){
-          // We are ahead of server — if we have pending local changes, merge server first and push up.
-          if(_initialSyncDone&&!opts.initial&&pendingWrites()){
-            console.log('[sync] local ahead with pending changes — merging server first');
-            applyRemote(j,{initial:false});
-            _rev=serverRev;
+            _rev = Math.max(serverRev, _rev);
             setStoredRev(_rev);
-            changed=true;
-          }else{
-            // If there are no pending local writes, the server is authoritative
-            // even when an old/corrupt phone reports a larger revision.
-            console.log('[sync] trusting server snapshot',serverRev);
-            applyRemote(j,{initial:true});
-            _rev=serverRev;
-            setStoredRev(_rev);
-            _initialSyncDone=true;
+            _initialSyncDone = true;
             setInitialSyncDoneFlag(true);
-            changed=true;
+            changed = true;
+          }else if(serverRev === curRev){
+            if(!_initialSyncDone || opts.initial || (opts.force && pendingWrites()===0)){
+              console.log('[sync] pull force same rev — applying');
+              applyRemote(j,{initial:!!opts.initial});
+              changed = true;
+            }
+            _rev = Math.max(serverRev, curRev);
+            setStoredRev(_rev);
+            _initialSyncDone = true;
+            setInitialSyncDoneFlag(true);
+          }else if(serverRev < curRev){
+            // We are ahead of server — if we have pending local changes, merge server first and push up.
+            if(_initialSyncDone&&!opts.initial&&pendingWrites()){
+              console.log('[sync] local ahead with pending changes — merging server first');
+              applyRemote(j,{initial:false});
+              _rev=serverRev;
+              setStoredRev(_rev);
+              changed=true;
+            }else{
+              // If there are no pending local writes, the server is authoritative
+              // even when an old/corrupt phone reports a larger revision.
+              console.log('[sync] trusting server snapshot',serverRev);
+              applyRemote(j,{initial:true});
+              _rev=serverRev;
+              setStoredRev(_rev);
+              _initialSyncDone=true;
+              setInitialSyncDoneFlag(true);
+              changed=true;
+            }
           }
         }
+        _lastSync=Date.now();
+        _bootSyncReady=true;
+        setSyncBadge('ok');
+        if(!opts.skipAutoPush && pendingWrites() > 0 && _syncEnabled){
+          setTimeout(()=>{ firebasePush().catch(()=>{}); }, 80);
+        }
+      } else {
+        // Server responded and confirmed no document exists at this path yet.
+        // Auto-initialize the cloud document so a fresh Firestore project syncs immediately.
+        console.warn('[sync] no server document at '+getDocPath()+' — initializing cloud document');
+        _cloudDocExists=false;
+        _allowCloudInit=true;
+        _initialSyncDone=true;
+        setInitialSyncDoneFlag(true);
+        _bootSyncReady=true;
+        markPendingWrite();
+        setSyncBadge('warn');
+        if(!opts.skipAutoPush){
+          _syncEnabled=true;
+          setTimeout(()=>{ firebasePush().catch(()=>{}); }, 100);
+        }
       }
-      _lastSync=Date.now();
-      _bootSyncReady=true;
-      setSyncBadge('ok');
-      if(!opts.skipAutoPush && pendingWrites() > 0 && _syncEnabled){
-        setTimeout(()=>{ firebasePush().catch(()=>{}); }, 80);
-      }
-    } else {
-      // Server responded and confirmed no document exists at this path yet.
-      // Auto-initialize the cloud document so a fresh Firestore project syncs immediately.
-      console.warn('[sync] no server document at '+getDocPath()+' — initializing cloud document');
-      _cloudDocExists=false;
-      _allowCloudInit=true;
-      _initialSyncDone=true;
-      setInitialSyncDoneFlag(true);
-      _bootSyncReady=true;
-      markPendingWrite();
-      setSyncBadge('warn');
-      if(!opts.skipAutoPush){
-        _syncEnabled=true;
-        setTimeout(()=>{ firebasePush().catch(()=>{}); }, 100);
-      }
+    }catch(e){
+      _serverPullOk=false;
+      _lastSyncError=String(e && e.message || e || 'Network/Firestore error').slice(0, 140);
+      setSyncBadge('off');
+      console.warn('Firebase pull failed',e);
     }
-  }catch(e){
-    _serverPullOk=false;
-    _lastSyncError=String(e && e.message || e || 'Network/Firestore error').slice(0, 140);
-    setSyncBadge('off');
-    console.warn('Firebase pull failed',e);
-  }
-  _pulling=false;
-  _initialPullInProgress=false;
-  return changed;
+    _pulling=false;
+    _initialPullInProgress=false;
+    _activePullPromise=null;
+    return changed;
+  })();
+  return await _activePullPromise;
 }
 let _listenerBackoff = 1000;
 
@@ -5812,7 +6221,11 @@ function applyRemote(j,opts){
       let applyIt=false;
       if(initialAuthoritative)applyIt=true;
       else if(k==='users')applyIt=(rAt>=lAt);
-      else if(k==='menu' && (+j.menuVersion||0)!==(+DB.menuVersion||0))applyIt=(+j.menuVersion||0)>(+DB.menuVersion||0);
+      else if(k==='menu'){
+        if(rAt && lAt && rAt !== lAt) applyIt = (rAt > lAt);
+        else if((+j.menuVersion||0)!==(+DB.menuVersion||0)) applyIt = (+j.menuVersion||0) > (+DB.menuVersion||0);
+        else if(rAt||lAt) applyIt = (rAt > lAt);
+      }
       else if(rAt||lAt)applyIt=(rAt>lAt);
       if(applyIt){
         if(k==='settings'){
@@ -5822,9 +6235,32 @@ function applyRemote(j,opts){
         } else if(k==='users'){
           DB.users=j[k]; ensureSystemUsers(DB);
         } else {
-          DB.menu=j[k];
+          // Preserve per-item outOfStock if local stockUpdatedAt is newer than remote stockUpdatedAt
+          const localStockMap = {};
+          (DB.menu||[]).forEach(m=>{ if(m && m.id && m.stockUpdatedAt) localStockMap[m.id] = { outOfStock: !!m.outOfStock, stockUpdatedAt: +m.stockUpdatedAt }; });
+          DB.menu=(j[k]||[]).filter(m=>m && (!m.id || !isDeletedRecord(m.id))).map(m=>{
+            const loc = m && m.id ? localStockMap[m.id] : null;
+            if(loc && loc.stockUpdatedAt > (+(m.stockUpdatedAt||0)) && loc.stockUpdatedAt > rAt){
+              return Object.assign({}, m, { outOfStock: loc.outOfStock, stockUpdatedAt: loc.stockUpdatedAt });
+            }
+            return m;
+          });
         }
         lMeta[rk]=Math.max(rAt,lAt);
+      } else if(k==='menu'){
+        // Local menu is newer: merge in any per-item stockUpdatedAt from remote that is newer than local
+        const remoteStockMap = {};
+        (j[k]||[]).forEach(m=>{ if(m && m.id && m.stockUpdatedAt) remoteStockMap[m.id] = { outOfStock: !!m.outOfStock, stockUpdatedAt: +m.stockUpdatedAt }; });
+        (DB.menu||[]).forEach(m=>{
+          const rem = m && m.id ? remoteStockMap[m.id] : null;
+          if(rem && rem.stockUpdatedAt > (+(m.stockUpdatedAt||0))){
+            m.outOfStock = rem.outOfStock;
+            m.stockUpdatedAt = rem.stockUpdatedAt;
+          }
+        });
+        if(typeof j.menuVersion==='number' && j.menuVersion>=(DB.menuVersion||0)){
+          DB.menuVersion = j.menuVersion + 1;
+        }
       }
       if(k==='menu' && typeof j.menuVersion==='number' && j.menuVersion>(DB.menuVersion||0))DB.menuVersion=j.menuVersion;
       return;
@@ -6290,7 +6726,7 @@ function wire(){
   $('#manageTablesBtn').onclick=manageTables;
   $('#menuSearch').oninput=renderMenuGrid;
   $('#custPhone').oninput=e=>{cart.phone=e.target.value;autoFillCustomer(e.target.value);touchCart();save();saveCustomerLive();};
-  $('#custName').oninput=e=>{cart.cust=e.target.value;touchCart();save();saveCustomerLive();};
+  $('#custName').oninput=e=>{cart.cust=e.target.value;autoFillCustomerByName(e.target.value);touchCart();save();saveCustomerLive();};
   $('#custAddr').oninput=e=>{cart.addr=e.target.value;touchCart();save();saveCustomerLive();};
   $('#menuMgrSearch').oninput=renderMenuMgr;
   $('#excelInput').onchange=e=>{if(e.target.files[0])handleExcel(e.target.files[0]);e.target.value='';};
@@ -6866,6 +7302,14 @@ function removeQrFromCart(o){
 function syncQrToCartAndKot(o, opts){
   opts = opts || {};
   if(typeof DB === 'undefined' || !DB.carts) return;
+  try{
+    const cPh = o.customerPhone || o.phone || '';
+    const cNm = o.customerName || o.name || '';
+    const cAd = o.customerAddress || o.address || '';
+    if(cPh && typeof upsertCustomer === 'function'){
+      upsertCustomer(cPh, cNm, (cAd && !/pickup|dine-in/i.test(cAd)) ? cAd : '', todayStr());
+    }
+  }catch(e){}
   const token = String(o._fid || o.id || ('QR'+Date.now()));
   const table = findTableForQr(o);
   const tableOrder = !!table || isTableQrOrder(o);

@@ -170,25 +170,27 @@ a.btnlink{display:block;text-align:center;margin-top:8px;padding:12px;border-rad
     <div style="margin-top:16px;border-top:1px solid var(--line);padding-top:14px">
       <h3 id="detailsTitle" style="margin:0 0 8px">👤 Delivery details</h3>
       <div class="row">
-        <div class="grow"><label>Your Name *</label><input id="cName" placeholder="Full name"></div>
-        <div class="grow"><label>Phone (WhatsApp) *</label><input id="cPhone" placeholder="+91 …" inputmode="tel"></div>
+        <div class="grow"><label>Your Name *</label><input id="cName" list="savedCustNames" placeholder="Type your name (auto-fills saved address)" autocomplete="name"><datalist id="savedCustNames"></datalist></div>
+        <div class="grow"><label>Phone (WhatsApp) *</label><input id="cPhone" placeholder="+91 …" inputmode="tel" autocomplete="tel"></div>
       </div>
+      <div id="savedAddrBanner" style="display:none;margin-top:8px;padding:10px 12px;background:#eefbf3;border:1.5px solid #138a4a;border-radius:10px;font-size:12.5px"></div>
       <div id="addrWrap" style="margin-top:8px"><label id="addrLabel">Delivery Address *</label><textarea id="cAddr" placeholder="Flat / Building, Street, Landmark, Area, Mumbai"></textarea></div>
       <div style="margin-top:8px"><label>Order Note (optional)</label><input id="cNote" placeholder="Less spicy, no onion, etc."></div>
     </div>
 
     <div style="margin-top:16px;border-top:1px solid var(--line);padding-top:14px">
-      <h3 id="partnerTitle" style="margin:0 0 6px">🚚 Choose delivery partner</h3>
-      <div class="hint" id="partnerHint">We prepare food in 15–20 min. You book the rider from your phone after placing the order – links open automatically. Or choose Self Pickup.</div>
+      <h3 id="partnerTitle" style="margin:0 0 6px">🚚 Choose Delivery Option</h3>
+      <div class="hint" id="partnerHint">Select <b>🛵 Restaurant Delivery</b> for direct doorstep delivery by Indus Wok, <b>🚶 Self Pickup</b>, or a third-party rider app.</div>
       <div class="partners" id="partners">
-        <div class="partner on" data-p="Self Pickup"><b>🚶 Self Pickup</b><small>Collect from counter</small></div>
+        <div class="partner on" data-p="Restaurant Delivery" style="grid-column:1/-1;border-width:2px"><b>🛵 Restaurant Delivery (Indus Wok)</b><small>Direct doorstep delivery by our restaurant team</small></div>
+        <div class="partner" data-p="Self Pickup"><b>🚶 Self Pickup</b><small>Collect from counter</small></div>
         <div class="partner" data-p="Rapido Bike"><b>🛵 Rapido</b><small>Bike – 10-20 min</small></div>
         <div class="partner" data-p="Porter"><b>📦 Porter</b><small>2-wheeler / 3-wheeler</small></div>
         <div class="partner" data-p="Dunzo"><b>⚡ Dunzo</b><small>Instant – Mumbai</small></div>
         <div class="partner" data-p="Swiggy Genie"><b>🟢 Swiggy Genie</b><small>Anything delivered</small></div>
         <div class="partner" data-p="Borzo"><b>🚚 Borzo</b><small>Same-day express</small></div>
       </div>
-      <input type="hidden" id="deliveryPartner" value="Self Pickup">
+      <input type="hidden" id="deliveryPartner" value="Restaurant Delivery">
     </div>
 
     <button id="placeBtn" class="paybtn" onclick="placeOrder()">✅ Place Order – <span id="payTotal">₹0</span></button>
@@ -311,10 +313,162 @@ let MENU = [
   {id:'m12',name:'Dragon Chicken',cat:'Main Course',price:349,veg:'nonveg'}
 ];
 
+let CUSTOMER_DIR = [];
+let _lastAutoFilledAddr = '';
+
+function mergeIntoCustomerDir(list){
+  if(!Array.isArray(list)) return;
+  const normPh = p => String(p||'').replace(/\D/g,'').slice(-10);
+  const normNm = n => String(n||'').trim().toLowerCase();
+  list.forEach(item => {
+    if(!item) return;
+    const name = String(item.name || item.customerName || item.cust || '').trim();
+    const phone = String(item.phone || item.customerPhone || '').trim();
+    const addr = String(item.addr || item.customerAddress || item.address || '').trim();
+    if(!name && !phone) return;
+    if(!addr || /pickup|dine-in|table\s*\d/i.test(addr)) return;
+    const phKey = normPh(phone);
+    const nmKey = normNm(name);
+    const existing = CUSTOMER_DIR.find(x =>
+      (phKey.length >= 6 && normPh(x.phone) === phKey) ||
+      (nmKey.length >= 2 && normNm(x.name) === nmKey)
+    );
+    if(existing){
+      if(name && !existing.name) existing.name = name;
+      if(phone && !existing.phone) existing.phone = phone;
+      if(addr) existing.addr = addr;
+    } else {
+      CUSTOMER_DIR.push({ name, phone, addr });
+    }
+  });
+  refreshSavedCustomerDatalist();
+}
+
+function loadLocalCustomerDir(){
+  try{
+    const dir = JSON.parse(localStorage.getItem('iw_cust_directory')||'[]');
+    if(Array.isArray(dir)) mergeIntoCustomerDir(dir);
+  }catch(_){}
+  try{
+    const p = JSON.parse(localStorage.getItem('iw_cust_profile')||'null');
+    if(p) mergeIntoCustomerDir([p]);
+  }catch(_){}
+  try{
+    const myOrders = JSON.parse(localStorage.getItem('iw_my_orders')||'[]');
+    if(Array.isArray(myOrders)) mergeIntoCustomerDir(myOrders);
+  }catch(_){}
+}
+
+function refreshSavedCustomerDatalist(){
+  const dl = document.getElementById('savedCustNames');
+  if(!dl) return;
+  dl.innerHTML = CUSTOMER_DIR
+    .filter(c => c && c.name && c.addr)
+    .slice(0, 200)
+    .map(c => `<option value="${c.name.replace(/"/g,'&quot;')}">${c.addr.slice(0, 60).replace(/</g,'&lt;')}</option>`)
+    .join('');
+}
+
+function findSavedCustomerByNameOrPhone(nameVal, phoneVal){
+  const qName = String(nameVal||'').trim().toLowerCase();
+  const qPhone = String(phoneVal||'').replace(/\D/g,'').slice(-10);
+  if(qName.length >= 2){
+    // Exact name match first
+    const exact = CUSTOMER_DIR.find(c => c.addr && String(c.name||'').trim().toLowerCase() === qName);
+    if(exact) return exact;
+    // Prefix match if at least 3 chars typed
+    if(qName.length >= 3){
+      const prefixMatches = CUSTOMER_DIR.filter(c => c.addr && String(c.name||'').trim().toLowerCase().startsWith(qName));
+      if(prefixMatches.length === 1) return prefixMatches[0];
+    }
+  }
+  if(qPhone.length >= 6){
+    const byPh = CUSTOMER_DIR.find(c => c.addr && String(c.phone||'').replace(/\D/g,'').slice(-10) === qPhone);
+    if(byPh) return byPh;
+  }
+  return null;
+}
+
+function showSavedAddrPrompt(c){
+  const banner = document.getElementById('savedAddrBanner');
+  if(!banner || isTableQr) return;
+  if(!c || !c.addr){
+    banner.style.display = 'none';
+    return;
+  }
+  const safeName = String(c.name||'you').replace(/[<>&"]/g,'');
+  const safeAddr = String(c.addr||'').replace(/[<>&"]/g,'');
+  window.__matchedSavedCust = c;
+  banner.style.display = 'block';
+  banner.innerHTML = `
+    <div style="font-weight:800;color:#0f6b38;margin-bottom:3px">📍 Saved Delivery Address Found for ${safeName}:</div>
+    <div style="color:#111;font-weight:600;background:#fff;padding:6px 8px;border-radius:7px;border:1px solid #bbf7d0;margin-bottom:6px">${safeAddr}</div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap">
+      <button type="button" onclick="applySavedAddrChoice(true)" style="background:#138a4a;color:#fff;border:none;border-radius:7px;padding:6px 10px;font-size:12px;font-weight:800;cursor:pointer">✅ Deliver to Same Address</button>
+      <button type="button" onclick="applySavedAddrChoice(false)" style="background:#fff;color:#444;border:1px solid #ccc;border-radius:7px;padding:6px 10px;font-size:12px;font-weight:700;cursor:pointer">✏️ Enter Different Address</button>
+    </div>`;
+}
+
+function applySavedAddrChoice(useSame){
+  const c = window.__matchedSavedCust;
+  const adEl = document.getElementById('cAddr');
+  const phEl = document.getElementById('cPhone');
+  const nmEl = document.getElementById('cName');
+  const banner = document.getElementById('savedAddrBanner');
+  if(useSame && c){
+    if(adEl){ adEl.value = c.addr || ''; _lastAutoFilledAddr = adEl.value; }
+    if(phEl && !phEl.value && c.phone) phEl.value = c.phone;
+    if(nmEl && c.name) nmEl.value = c.name;
+    if(banner){
+      banner.innerHTML = `<div style="font-weight:800;color:#0f6b38">✅ Delivering to saved address: <span style="color:#111;font-weight:600">${String(c.addr||'').replace(/[<>&"]/g,'')}</span> <button type="button" onclick="applySavedAddrChoice(false)" style="margin-left:6px;background:none;border:none;color:#b91327;font-weight:800;text-decoration:underline;cursor:pointer;font-size:11.5px">Change</button></div>`;
+    }
+  } else {
+    if(adEl){ adEl.value = ''; adEl.focus(); }
+    if(banner) banner.style.display = 'none';
+  }
+}
+window.applySavedAddrChoice = applySavedAddrChoice;
+
+function onCustomerInputAutoFill(source){
+  if(isTableQr) return;
+  const nmEl = document.getElementById('cName');
+  const phEl = document.getElementById('cPhone');
+  const adEl = document.getElementById('cAddr');
+  const nameVal = nmEl ? nmEl.value : '';
+  const phoneVal = phEl ? phEl.value : '';
+  const matched = findSavedCustomerByNameOrPhone(
+    source === 'name' ? nameVal : '',
+    source === 'phone' ? phoneVal : ''
+  ) || findSavedCustomerByNameOrPhone(nameVal, phoneVal);
+  if(matched && matched.addr){
+    // Automatically populate saved address if address field is empty or still holds a previously auto-filled address
+    if(adEl && (!adEl.value.trim() || adEl.value === _lastAutoFilledAddr)){
+      adEl.value = matched.addr;
+      _lastAutoFilledAddr = matched.addr;
+    }
+    if(source === 'name' && phEl && !phEl.value.trim() && matched.phone){
+      phEl.value = matched.phone;
+    }
+    if(source === 'phone' && nmEl && !nmEl.value.trim() && matched.name){
+      nmEl.value = matched.name;
+    }
+    showSavedAddrPrompt(matched);
+  } else if(!nameVal.trim() && !phoneVal.trim()){
+    const banner = document.getElementById('savedAddrBanner');
+    if(banner) banner.style.display = 'none';
+  }
+}
+
 function applyRawMenuData(raw){
   if(!raw) return false;
   try{
     const j = typeof raw === 'string' ? JSON.parse(raw) : raw;
+    if(j && Array.isArray(j.customers)){
+      mergeIntoCustomerDir(j.customers);
+    }
+    if(j && Array.isArray(j.bills)){
+      mergeIntoCustomerDir(j.bills);
+    }
     if(j && Array.isArray(j.menu) && j.menu.length > 3){
       MENU = j.menu.map(m=>({
         id: m.id,
@@ -387,21 +541,45 @@ const isDeliveryOrder = !isTableQr && (modeParam==='delivery' || !modeParam || m
 if(tableParam){ document.getElementById('tableLabel').textContent = (isTableQr ? 'Dine-in: ' : (isDeliveryOrder?'🚚 Delivery to: ':'🛍️ Pickup at: ')) + decodeURIComponent(tableParam) + ' • Mumbai'; }
 
 function loadSavedCustomerProfile(){
+  loadLocalCustomerDir();
   try{
     const p = JSON.parse(localStorage.getItem('iw_cust_profile')||'null');
     if(!p) return;
     const n = document.getElementById('cName'); if(n && !n.value && p.name) n.value = p.name;
     const ph = document.getElementById('cPhone'); if(ph && !ph.value && p.phone) ph.value = p.phone;
-    const ad = document.getElementById('cAddr'); if(ad && !ad.value && p.addr && !isTableQr) ad.value = p.addr;
+    const ad = document.getElementById('cAddr');
+    if(ad && !ad.value && p.addr && !isTableQr){
+      ad.value = p.addr;
+      _lastAutoFilledAddr = p.addr;
+      showSavedAddrPrompt(p);
+    }
   }catch(_){}
 }
 function saveCustomerProfile(name, phone, addr){
+  const cleanAddr = isTableQr ? '' : (addr||'');
   try{
-    localStorage.setItem('iw_cust_profile', JSON.stringify({ name: name||'', phone: phone||'', addr: isTableQr ? '' : (addr||'') }));
+    localStorage.setItem('iw_cust_profile', JSON.stringify({ name: name||'', phone: phone||'', addr: cleanAddr }));
+    if(cleanAddr){
+      mergeIntoCustomerDir([{ name: name||'', phone: phone||'', addr: cleanAddr }]);
+      localStorage.setItem('iw_cust_directory', JSON.stringify(CUSTOMER_DIR.slice(0, 300)));
+    }
   }catch(_){}
 }
 
 function setupOrderMode(){
+  // Wire name & phone auto-fill listeners once
+  const nmEl = document.getElementById('cName');
+  const phEl = document.getElementById('cPhone');
+  if(nmEl && !nmEl._wiredAutoFill){
+    nmEl._wiredAutoFill = true;
+    nmEl.addEventListener('input', ()=>onCustomerInputAutoFill('name'));
+    nmEl.addEventListener('change', ()=>onCustomerInputAutoFill('name'));
+  }
+  if(phEl && !phEl._wiredAutoFill){
+    phEl._wiredAutoFill = true;
+    phEl.addEventListener('input', ()=>onCustomerInputAutoFill('phone'));
+    phEl.addEventListener('change', ()=>onCustomerInputAutoFill('phone'));
+  }
   if(!isTableQr){
     const set=(id,txt)=>{ const el=document.getElementById(id); if(el) el.textContent=txt; };
     if(isDeliveryOrder){
@@ -410,12 +588,15 @@ function setupOrderMode(){
       set('addrLabel','Delivery Address *');
       const al=document.getElementById('addrLabel'); if(al) al.textContent='Delivery Address *';
       const aw=document.getElementById('addrWrap'); if(aw) aw.style.display='block';
+      const dp=document.getElementById('deliveryPartner'); if(dp) dp.value='Restaurant Delivery';
+      document.querySelectorAll('.partner').forEach(x=>x.classList.toggle('on', x.dataset.p==='Restaurant Delivery'));
     } else {
       set('heroTitle','🛍️ Pickup — Indus Wok');
       set('detailsTitle','👤 Your details');
-      set('addrLabel','Pickup note (optional)');
+      set('addrLabel','Pickup note / Delivery address (optional)');
       const aw=document.getElementById('addrWrap'); if(aw) aw.style.display='none';
       const dp=document.getElementById('deliveryPartner'); if(dp) dp.value='Self Pickup';
+      document.querySelectorAll('.partner').forEach(x=>x.classList.toggle('on', x.dataset.p==='Self Pickup'));
     }
     loadSavedCustomerProfile();
     return;
@@ -619,10 +800,23 @@ function chg(i,d){ cart[i].qty+=d; if(cart[i].qty<=0) cart.splice(i,1); renderCa
 // delivery partner select
 function bindPartnerClicks(){
   document.querySelectorAll('.partner').forEach(p=>{
+    if(p._boundClick) return;
+    p._boundClick = true;
     p.addEventListener('click', ()=>{
       document.querySelectorAll('.partner').forEach(x=>x.classList.remove('on'));
       p.classList.add('on');
-      document.getElementById('deliveryPartner').value = p.dataset.p;
+      const val = p.dataset.p;
+      document.getElementById('deliveryPartner').value = val;
+      if(!isTableQr){
+        const aw = document.getElementById('addrWrap');
+        const al = document.getElementById('addrLabel');
+        if(val === 'Self Pickup'){
+          if(al) al.textContent = 'Pickup Note (optional)';
+        } else {
+          if(aw) aw.style.display = 'block';
+          if(al) al.textContent = 'Delivery Address *';
+        }
+      }
     });
   });
 }
@@ -677,7 +871,12 @@ async function placeOrder(){
   const name = document.getElementById('cName').value.trim();
   const phone = document.getElementById('cPhone').value.trim();
   const addr = document.getElementById('cAddr').value.trim();
-  if(!name || !phone || (isDeliveryOrder && !addr)){ alert(isTableQr ? 'Please fill Name and Phone' : (isDeliveryOrder ? 'Please fill Name, Phone and Delivery Address' : 'Please fill Name and Phone')); return; }
+  const selectedPartner = isTableQr ? 'Dine-in Table' : ((document.getElementById('deliveryPartner')&&document.getElementById('deliveryPartner').value) || (isDeliveryOrder ? 'Restaurant Delivery' : 'Self Pickup'));
+  const needsAddr = !isTableQr && selectedPartner !== 'Self Pickup';
+  if(!name || !phone || (needsAddr && !addr)){
+    alert(isTableQr ? 'Please fill Name and Phone' : (needsAddr ? 'Please fill Name, Phone and Delivery Address' : 'Please fill Name and Phone'));
+    return;
+  }
   if(cart.length===0){ alert('Cart empty'); return; }
   saveCustomerProfile(name, phone, addr);
   try{
@@ -696,16 +895,16 @@ async function placeOrder(){
     id: 'IW' + Date.now().toString().slice(-7),
     customerName: name,
     customerPhone: phone,
-    customerAddress: isTableQr ? (addr || decodeURIComponent(tableParam||'')) : addr,
+    customerAddress: isTableQr ? (addr || decodeURIComponent(tableParam||'')) : (selectedPartner === 'Self Pickup' ? (addr || 'Self Pickup') : addr),
     note: document.getElementById('cNote').value.trim(),
-    table: tableParam ? decodeURIComponent(tableParam) : (isDeliveryOrder ? 'Delivery' : 'Pickup'),
+    table: tableParam ? decodeURIComponent(tableParam) : (selectedPartner === 'Self Pickup' ? 'Pickup' : 'Delivery'),
     tableId: tableIdParam,
     tableNo: tableNoParam,
     tableArea: tableAreaParam,
-    orderType: isTableQr ? 'dinein' : (isDeliveryOrder ? 'delivery' : 'takeaway'),
+    orderType: isTableQr ? 'dinein' : (selectedPartner === 'Self Pickup' ? 'takeaway' : 'delivery'),
     items: cart.map(c=>({id:c.id||'', name:c.name, qty:c.qty, price:c.price, size:c.size||'full', mods:c.mods||[], note:c.note||''})),
     subtotal: sub, gst, total,
-    deliveryPartner: isTableQr ? 'Dine-in Table' : (isDeliveryOrder ? document.getElementById('deliveryPartner').value : 'Self Pickup'),
+    deliveryPartner: selectedPartner,
     status: 'new',
     source: isTableQr ? 'qr_table' : 'qr_customer',
     createdAt: firebase.firestore.FieldValue.serverTimestamp(),
@@ -942,16 +1141,32 @@ function showSuccess(o, autoOpenWhatsApp){
     `;
   }
   startLiveOrderStatus(o.id, o);
-  const links = [
-    {n:'💬 WhatsApp Restaurant (Send Order Details)',u:`https://wa.me/91${RESTAURANT.phone.replace(/\D/g,'').slice(-10)}?text=${encodeURIComponent('Hi Indus Wok, my QR order '+o.id+' is placed. Name: '+(o.customerName||'')+' | Address: '+(o.customerAddress||''))}`},
-    {n:'📞 Call Indus Wok ('+RESTAURANT.phone+')',u:`tel:${RESTAURANT.phone.replace(/\s+/g,'')}`},
+  const isRestDelivery = String(o.deliveryPartner||'') === 'Restaurant Delivery';
+  const baseLinks = [
+    {n:'💬 WhatsApp Restaurant (Send Order Details)',u:`https://wa.me/91${RESTAURANT.phone.replace(/\D/g,'').slice(-10)}?text=${encodeURIComponent('Hi Indus Wok, my QR order '+o.id+' is placed. Name: '+(o.customerName||'')+' | Address: '+(o.customerAddress||'')+' | Delivery: '+(o.deliveryPartner||'Restaurant Delivery'))}`},
+    {n:'📞 Call Indus Wok ('+RESTAURANT.phone+')',u:`tel:${RESTAURANT.phone.replace(/\s+/g,'')}`}
+  ];
+  const thirdPartyLinks = [
     {n:'🛵 Book Rapido',u:`https://www.rapido.bike/`},
     {n:'📦 Book Porter',u:`https://porter.in/`},
     {n:'⚡ Open Dunzo',u:`https://www.dunzo.com/`},
     {n:'🟢 Swiggy Genie',u:`https://www.swiggy.com/genie`}
   ];
-  document.getElementById('riderLinks').innerHTML = links.map(l=>`<a class="btnlink" target="_blank" href="${l.u}">${l.n} →</a>`).join('');
-  if(isTableQr){ const rc=document.getElementById('riderCard'); if(rc) rc.style.display='none'; }
+  const links = isRestDelivery ? baseLinks : baseLinks.concat(thirdPartyLinks);
+  const rc = document.getElementById('riderCard');
+  if(rc){
+    if(isTableQr){
+      rc.style.display = 'none';
+    } else {
+      rc.style.display = 'block';
+      rc.innerHTML = isRestDelivery
+        ? `<div style="background:#eefbf3;border:1px solid #86efac;padding:10px 12px;border-radius:10px;margin-bottom:10px;color:#0f6b38;font-size:13px"><b>🛵 Restaurant Delivery by Indus Wok</b><br><span style="color:#166534;font-size:12px">Our delivery rider will deliver your order directly to <b>${String(o.customerAddress||'your address').replace(/[<>&"]/g,'')}</b>. No need to book a third-party rider!</span></div>
+           <b>Contact Indus Wok:</b>
+           <div id="riderLinks" style="margin-top:8px;display:grid;gap:8px">${links.map(l=>`<a class="btnlink" target="_blank" href="${l.u}">${l.n} →</a>`).join('')}</div>`
+        : `<b>Next steps – book your rider or contact us:</b>
+           <div id="riderLinks" style="margin-top:8px;display:grid;gap:8px">${links.map(l=>`<a class="btnlink" target="_blank" href="${l.u}">${l.n} →</a>`).join('')}</div>`;
+    }
+  }
   document.getElementById('doneSheet').classList.add('open');
   if(autoOpenWhatsApp){
     setTimeout(()=>{

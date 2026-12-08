@@ -4,7 +4,7 @@
    offline persistence), so this SW intentionally caches almost nothing — its
    main purpose is enabling the real "Install app" prompt. Bump CACHE name on
    any caching-strategy change so old clients self-clean. */
-const CACHE = 'iw-pos-v15.4';
+const CACHE = 'iw-pos-v15.5';
 const STATIC = ['./icon-192.png', './icon-512.png', './manifest.webmanifest'];
 
 self.addEventListener('install', (e) => {
