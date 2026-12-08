@@ -8,8 +8,8 @@ android {
         applicationId 'com.induswok.pos'
         minSdk 23
         targetSdk 34
-        versionCode 13
-        versionName '15.6'
+        versionCode 14
+        versionName '15.7'
     }
 
     compileOptions {
