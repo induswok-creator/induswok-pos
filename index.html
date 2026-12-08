@@ -377,11 +377,13 @@
         <h2 style="margin:0">🍳 Kitchen Display (KDS)</h2>
         <span class="pill" style="background:#e8fff1;color:#138a4a;font-size:11px;font-weight:700">🔊 Press to Read Out Mode (No Waiter Interference)</span>
         <div class="grow"></div>
-        <button class="btn-primary" onclick="readAllActiveKots()">🔊 Read All Active KOTs</button>
+        <button class="btn-primary" style="background:#1d4ed8" onclick="readAllActiveKots()">🔊 Read All Active KOTs</button>
         <button class="btn-ghost" onclick="stopKotSpeech()">🔇 Stop Voice</button>
+        <button class="btn-ok" onclick="markAllKotsDone()">✅ Mark All KOT Done</button>
+        <button class="btn-warn" style="background:#dc2626;color:#fff" onclick="clearDoneKOTs()">🧹 Clear All KOT</button>
         <button class="btn-ghost" onclick="renderKDS()">🔄 Refresh</button>
-        <button class="btn-ghost" onclick="clearDoneKOTs()">🧹 Clear Done</button>
       </div>
+      <div id="kdsSpeechBanner" style="display:none;margin-bottom:12px"></div>
       <div id="kdsGrid" class="tables-grid" style="grid-template-columns:repeat(auto-fill,minmax(250px,1fr))"></div>
     </section>
 
@@ -2002,73 +2004,243 @@ function buildKotSpeechText(k){
   if(!k) return '';
   const parts = [];
   const tbl = String(k.table || 'Order').replace(/#/g, ' number ');
-  parts.push(`Kitchen order for ${tbl}, ${k.type || ''}.`);
+  parts.push(`Order for ${tbl}, ${k.type || ''}.`);
   if(k.cust) parts.push(`Customer ${k.cust}.`);
   if(k.addr) parts.push(`Address: ${k.addr}.`);
   if(k.orderNote) parts.push(`Order note: ${k.orderNote}.`);
-  (k.items || []).forEach((i, idx) => {
+  (k.items || []).forEach((i) => {
     const qty = +i.qty || 1;
-    const size = i.size === 'half' ? 'Half' : 'Full';
+    const size = i.size === 'half' ? 'Half' : '';
     const inst = typeof itemInstructionText === 'function' ? itemInstructionText(i) : ((i.mods||[]).concat(i.note?[i.note]:[]).join(', '));
     if(i.cancelled){
-      parts.push(`Cancelled item: ${qty} ${size} ${i.name}.`);
+      parts.push(`Cancelled: ${qty} ${size} ${i.name}.`);
     } else {
-      let line = `Item ${idx + 1}: ${qty} ${size} ${i.name}`;
+      let line = `${qty} ${size ? size + ' ' : ''}${i.name}`;
       if(i.sub) line += `, ${i.sub}`;
-      if(inst) line += `, instruction: ${inst}`;
+      if(inst) line += `, note: ${inst}`;
       parts.push(line + '.');
     }
   });
-  return parts.join(' ');
+  return parts.join(' ').replace(/\s+/g, ' ').trim();
 }
-function stopKotSpeech(){
+
+let __kdsTtsSessionId = 0;
+let __kdsTtsAudio = null;
+let __kdsTtsWatchdog = null;
+
+function playKdsChime(){
   try{
-    if('speechSynthesis' in window) window.speechSynthesis.cancel();
-    toast('🔇 Voice stopped');
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if(!Ctx) return;
+    const ctx = new Ctx();
+    [523.25, 659.25].forEach((freq, idx) => {
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.type = 'sine';
+      o.frequency.value = freq;
+      g.gain.value = 0.18;
+      o.connect(g); g.connect(ctx.destination);
+      const t = ctx.currentTime + idx * 0.12;
+      o.start(t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.11);
+      o.stop(t + 0.11);
+    });
   }catch(e){}
 }
+
+function showKdsSpeechBanner(text, label){
+  const el = document.getElementById('kdsSpeechBanner');
+  if(!el) return;
+  el.style.display = 'block';
+  el.innerHTML = `<div style="background:linear-gradient(135deg,#1e3a8a,#1d4ed8);color:#fff;padding:12px 14px;border-radius:12px;box-shadow:0 4px 14px rgba(29,78,216,0.25);display:flex;align-items:flex-start;justify-content:space-between;gap:12px">
+    <div style="flex:1;min-width:0">
+      <div style="font-size:11px;font-weight:800;letter-spacing:0.6px;text-transform:uppercase;color:#93c5fd">🔊 READING ALOUD — ${escHTML(label || 'KOT')}</div>
+      <div style="font-size:15px;font-weight:700;line-height:1.45;margin-top:4px;color:#fff">${escHTML(text)}</div>
+    </div>
+    <button onclick="stopKotSpeech()" style="background:#fff;color:#1e3a8a;border:none;border-radius:8px;padding:7px 12px;font-weight:800;font-size:12px;cursor:pointer;flex-shrink:0">🔇 Stop</button>
+  </div>`;
+}
+
+function hideKdsSpeechBanner(){
+  const el = document.getElementById('kdsSpeechBanner');
+  if(el){ el.style.display = 'none'; el.innerHTML = ''; }
+}
+
+function splitTextForAudioTts(text){
+  const sentences = String(text || '').replace(/\s+/g, ' ').trim().split(/(?<=[.!?])\s+/);
+  const chunks = [];
+  let cur = '';
+  sentences.forEach(s => {
+    if(!s) return;
+    if((cur + ' ' + s).trim().length <= 165){
+      cur = (cur + ' ' + s).trim();
+    } else {
+      if(cur) chunks.push(cur);
+      if(s.length <= 165){
+        cur = s;
+      } else {
+        // Split long sentence by comma or words
+        const words = s.split(/\s+/);
+        let wcur = '';
+        words.forEach(w => {
+          if((wcur + ' ' + w).trim().length <= 165){
+            wcur = (wcur + ' ' + w).trim();
+          } else {
+            if(wcur) chunks.push(wcur);
+            wcur = w;
+          }
+        });
+        cur = wcur;
+      }
+    }
+  });
+  if(cur) chunks.push(cur);
+  return chunks.length ? chunks : [String(text || '').slice(0, 165)];
+}
+
+function playHtml5AudioTts(text, sessionId){
+  const chunks = splitTextForAudioTts(text);
+  let idx = 0;
+  const playNextChunk = () => {
+    if(sessionId !== __kdsTtsSessionId) return;
+    if(idx >= chunks.length){
+      setTimeout(() => { if(sessionId === __kdsTtsSessionId) hideKdsSpeechBanner(); }, 1500);
+      return;
+    }
+    const q = encodeURIComponent(chunks[idx++]);
+    const urls = [
+      `https://translate.googleapis.com/translate_tts?ie=UTF-8&client=tw-ob&tl=en-IN&q=${q}`,
+      `https://translate.google.com/translate_tts?ie=UTF-8&client=gtx&tl=en-IN&q=${q}`,
+      `https://api.streamelements.com/kappa/v2/speech?voice=Raveena&text=${q}`
+    ];
+    let uIdx = 0;
+    const tryUrl = () => {
+      if(sessionId !== __kdsTtsSessionId) return;
+      if(uIdx >= urls.length){
+        playNextChunk();
+        return;
+      }
+      const audio = document.createElement('audio');
+      audio.referrerPolicy = 'no-referrer';
+      audio.preload = 'auto';
+      audio.src = urls[uIdx++];
+      __kdsTtsAudio = audio;
+      let advanced = false;
+      const next = () => {
+        if(advanced) return;
+        advanced = true;
+        playNextChunk();
+      };
+      const fallback = () => {
+        if(advanced) return;
+        advanced = true;
+        tryUrl();
+      };
+      audio.onended = next;
+      audio.onerror = fallback;
+      const p = audio.play();
+      if(p && typeof p.catch === 'function'){
+        p.catch(() => fallback());
+      }
+    };
+    tryUrl();
+  };
+  playNextChunk();
+}
+
+function speakKotText(text, label){
+  if(!text) return;
+  stopKotSpeech(true);
+  const sessionId = ++__kdsTtsSessionId;
+  showKdsSpeechBanner(text, label);
+  playKdsChime();
+  toast('🔊 Reading: ' + (label || 'KOT'));
+
+  // Tier 1: Native Android Bridge TTS (if available in Android POS app)
+  try{
+    if(window.IWNativePrint && typeof window.IWNativePrint.speak === 'function'){
+      if(window.IWNativePrint.speak(text)) return;
+    }
+  }catch(e){}
+
+  // Tier 2: Browser Web Speech API with 650ms start watchdog (falls back to Tier 3 HTML5 Audio TTS if unsupported or silent in Android WebView)
+  if('speechSynthesis' in window && typeof window.SpeechSynthesisUtterance === 'function'){
+    try{
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+      const inVoice = voices.find(v => /en[-_]?IN/i.test(v.lang)) || voices.find(v => /^en/i.test(v.lang));
+      if(inVoice) u.voice = inVoice;
+      u.lang = (inVoice && inVoice.lang) || 'en-IN';
+      u.rate = 0.92;
+      u.pitch = 1.0;
+      let started = false;
+      u.onstart = () => {
+        started = true;
+        if(__kdsTtsWatchdog){ clearTimeout(__kdsTtsWatchdog); __kdsTtsWatchdog = null; }
+      };
+      u.onend = () => {
+        if(sessionId === __kdsTtsSessionId) hideKdsSpeechBanner();
+      };
+      u.onerror = () => {
+        if(__kdsTtsWatchdog){ clearTimeout(__kdsTtsWatchdog); __kdsTtsWatchdog = null; }
+        if(!started && sessionId === __kdsTtsSessionId){
+          try{ window.speechSynthesis.cancel(); }catch(_){}
+          playHtml5AudioTts(text, sessionId);
+        }
+      };
+      __kdsTtsWatchdog = setTimeout(() => {
+        __kdsTtsWatchdog = null;
+        if(!started && sessionId === __kdsTtsSessionId && !window.speechSynthesis.speaking){
+          try{ window.speechSynthesis.cancel(); }catch(_){}
+          playHtml5AudioTts(text, sessionId);
+        }
+      }, 650);
+      window.speechSynthesis.speak(u);
+      return;
+    }catch(e){}
+  }
+
+  // Tier 3: HTML5 Audio Cloud TTS Stream (works in Android WebView & all browsers without speechSynthesis)
+  playHtml5AudioTts(text, sessionId);
+}
+
+function stopKotSpeech(silent){
+  __kdsTtsSessionId++;
+  if(__kdsTtsWatchdog){ clearTimeout(__kdsTtsWatchdog); __kdsTtsWatchdog = null; }
+  try{
+    if(__kdsTtsAudio){
+      __kdsTtsAudio.pause();
+      __kdsTtsAudio.src = '';
+      __kdsTtsAudio = null;
+    }
+  }catch(e){}
+  try{
+    if(window.IWNativePrint && typeof window.IWNativePrint.stopSpeak === 'function'){
+      window.IWNativePrint.stopSpeak();
+    }
+  }catch(e){}
+  try{
+    if('speechSynthesis' in window) window.speechSynthesis.cancel();
+  }catch(e){}
+  hideKdsSpeechBanner();
+  if(!silent) toast('🔇 Voice stopped');
+}
+
 function readOutKot(id){
   // Local-only TTS readout: never writes to DB or triggers sync, so it NEVER interferes with the waiter app.
-  const k = (DB.kots || []).find(x => x.id === id);
+  const k = (DB.kots || []).find(x => x && String(x.id) === String(id));
   if(!k){ toast('KOT not found'); return; }
   const text = buildKotSpeechText(k);
   if(!text) return;
-  try{
-    if(!('speechSynthesis' in window)){
-      toast('⚠️ Speech synthesis not supported on this browser');
-      return;
-    }
-    window.speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text);
-    const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
-    const inVoice = voices.find(v => /en[-_]?IN/i.test(v.lang)) || voices.find(v => /^en/i.test(v.lang));
-    if(inVoice) u.voice = inVoice;
-    u.lang = (inVoice && inVoice.lang) || 'en-IN';
-    u.rate = 0.92;
-    u.pitch = 1.0;
-    window.speechSynthesis.speak(u);
-    toast('🔊 Reading KOT: ' + (k.table || k.id));
-  }catch(e){ toast('⚠️ Could not read KOT aloud'); }
+  speakKotText(text, k.table || k.id);
 }
+
 function readAllActiveKots(){
-  const active = (DB.kots || []).filter(k => k.status !== 'done').sort((a,b) => a.ts - b.ts);
+  const active = (DB.kots || []).filter(k => k && k.status !== 'done').sort((a,b) => (a.ts||0) - (b.ts||0));
   if(!active.length){ toast('No active KOTs to read'); return; }
   const fullText = `Reading ${active.length} active kitchen order${active.length>1?'s':''}. ` + active.map(buildKotSpeechText).join(' Next order: ');
-  try{
-    if(!('speechSynthesis' in window)){
-      toast('⚠️ Speech synthesis not supported on this browser');
-      return;
-    }
-    window.speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(fullText);
-    const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
-    const inVoice = voices.find(v => /en[-_]?IN/i.test(v.lang)) || voices.find(v => /^en/i.test(v.lang));
-    if(inVoice) u.voice = inVoice;
-    u.lang = (inVoice && inVoice.lang) || 'en-IN';
-    u.rate = 0.92;
-    window.speechSynthesis.speak(u);
-    toast('🔊 Reading all ' + active.length + ' active KOTs');
-  }catch(e){}
+  speakKotText(fullText, `All Active KOTs (${active.length})`);
 }
 window.readOutKot = readOutKot;
 window.readAllActiveKots = readAllActiveKots;
@@ -2076,11 +2248,12 @@ window.stopKotSpeech = stopKotSpeech;
 
 function renderKDS(){
   const g=$('#kdsGrid');if(!g)return;
-  const active=DB.kots.filter(k=>k.status!=='done').sort((a,b)=>a.ts-b.ts);
+  (DB.kots||[]).forEach((k,idx)=>{ if(k && !k.id) k.id = 'k_' + (k.ts||Date.now()) + '_' + idx; });
+  const active=(DB.kots||[]).filter(k=>k && k.status!=='done').sort((a,b)=>(a.ts||0)-(b.ts||0));
   if(!active.length){g.innerHTML='<div class="muted" style="padding:20px">No active kitchen orders. KOTs appear here when sent.</div>';return;}
   g.innerHTML='';
   active.forEach(k=>{
-    const mins=Math.floor((Date.now()-k.ts)/60000);
+    const mins=Math.floor((Date.now()-(k.ts||Date.now()))/60000);
     let slaBadge = '';
     let slaBorder = '#138a4a';
     let slaBg = '#fff';
@@ -2104,17 +2277,18 @@ function renderKDS(){
       ${k.addr?`<div style="margin-top:2px">📍 <b>Address:</b> ${escHTML(k.addr)}</div>`:''}
       ${k.orderNote?`<div style="margin-top:2px;color:#b45309">📝 <b>Note:</b> ${escHTML(k.orderNote)}</div>`:''}
     </div>` : '';
+    const safeId = escHTML(String(k.id||''));
     const card=document.createElement('div');
     card.className='table-cell';
     card.style.cssText='text-align:left;padding:12px;border:2px solid '+slaBorder+';background:'+slaBg+';cursor:default;border-radius:12px;box-shadow:0 3px 10px rgba(0,0,0,.05)';
     card.innerHTML=`<div class="row" style="align-items:center;margin-bottom:4px;gap:6px"><b style="font-size:15px;color:#111">${escHTML(k.table)}</b>${statusPill}<div class="grow"></div>${slaBadge}</div>
       <div class="row" style="justify-content:space-between;font-size:11px;color:var(--muted);margin-bottom:8px;border-bottom:1px dashed var(--line);padding-bottom:4px"><span>${escHTML(k.type)} · by ${escHTML(k.by||'')}</span><span>🕒 ${escHTML(k.time)} (${mins}m ago)</span></div>
       ${custAddrHtml}
-      ${k.items.map(i=>{const d=[i.sub,itemInstructionText(i)].filter(Boolean).join(' · '),can=!!i.cancelled;const nm=`${i.qty}× ${escHTML(i.name)}${i.size==='half'?' <small>(H)</small>':''}`;return `<div style="font-size:14px;font-weight:600;margin-bottom:4px;${can?'color:#777':''}">${can?`<span style="text-decoration:line-through">${nm}</span> <span style="color:var(--red);font-weight:900">(CANCELLED)</span>`:nm}${d?`<div style="font-size:12px;color:${can?'#777':'var(--red-d)'};font-weight:700;margin-left:14px">${escHTML(d)}</div>`:''}</div>`;}).join('')}
+      ${(k.items||[]).map(i=>{const d=[i.sub,itemInstructionText(i)].filter(Boolean).join(' · '),can=!!i.cancelled;const nm=`${i.qty}× ${escHTML(i.name)}${i.size==='half'?' <small>(H)</small>':''}`;return `<div style="font-size:14px;font-weight:600;margin-bottom:4px;${can?'color:#777':''}">${can?`<span style="text-decoration:line-through">${nm}</span> <span style="color:var(--red);font-weight:900">(CANCELLED)</span>`:nm}${d?`<div style="font-size:12px;color:${can?'#777':'var(--red-d)'};font-weight:700;margin-left:14px">${escHTML(d)}</div>`:''}</div>`;}).join('')}
       <div class="row" style="margin-top:10px;gap:6px;flex-wrap:wrap">
-        <button class="btn-primary" style="font-size:12px;padding:8px 10px;border-radius:8px;background:#1d4ed8;width:100%" onclick="readOutKot('${k.id}')">🔊 Read Out KOT</button>
-        ${k.status==='new'?`<button class="btn-warn grow" style="font-size:12px;padding:8px;border-radius:8px" onclick="kotStatus('${k.id}','preparing')">👨‍🍳 Start Preparing</button>`:''}
-        <button class="btn-ok grow" style="font-size:12px;padding:8px;border-radius:8px" onclick="kotStatus('${k.id}','done')">✅ Mark Ready / Done</button>
+        <button class="btn-primary" style="font-size:12px;padding:8px 10px;border-radius:8px;background:#1d4ed8;width:100%" onclick="readOutKot('${safeId}')">🔊 Read Out KOT</button>
+        ${k.status==='new'?`<button class="btn-warn grow" style="font-size:12px;padding:8px;border-radius:8px" onclick="kotStatus('${safeId}','preparing')">👨‍🍳 Start Preparing</button>`:''}
+        <button class="btn-ok grow" style="font-size:12px;padding:8px;border-radius:8px" onclick="kotStatus('${safeId}','done')">✅ Mark Ready / Done</button>
       </div>`;
     g.appendChild(card);
   });
@@ -2123,7 +2297,7 @@ function kotStatus(id,st){
   if(st==='done' && CUR && typeof getRbac==='function' && !getRbac(CUR.role).void && !canAccess('kds')){
     toast('⛔ Permission denied: Role restricted from clearing KOTs'); return;
   }
-  const k=DB.kots.find(x=>x.id===id);
+  const k=(DB.kots||[]).find(x=>x && String(x.id)===String(id));
   if(k){
     k.status=st;k.updatedAt=Date.now();
     // If this KOT belongs to a Customer QR order, sync the live status to induswok_qr_orders
@@ -2133,13 +2307,56 @@ function kotStatus(id,st){
       try{ window.qrSyncKitchenStatus(qrId, st === 'done' ? 'ready' : 'preparing'); }catch(e){}
     }
     save();renderKDS();
+    toast(st === 'done' ? '✅ KOT marked Ready / Done' : '👨‍🍳 KOT marked Preparing');
   }
 }
-function clearDoneKOTs(){
-  (DB.kots||[]).forEach(k=>{ if(k&&k.status==='done'&&k.id) addDeletedRecordTombstone(k.id); });
-  DB.kots=(DB.kots||[]).filter(k=>k.status!=='done');
-  save();renderKDS();
+function markAllKotsDone(){
+  if(CUR && typeof getRbac==='function' && !getRbac(CUR.role).void && !canAccess('kds')){
+    toast('⛔ Permission denied'); return;
+  }
+  const active = (DB.kots||[]).filter(k => k && k.status !== 'done');
+  if(!active.length){
+    toast('No active KOTs on screen');
+    return;
+  }
+  const now = Date.now();
+  active.forEach(k => {
+    k.status = 'done';
+    k.updatedAt = now;
+    const qrId = k.sourceQrId || (String(k.id||'').startsWith('KOT_QR_') ? String(k.id).slice(7) : '');
+    if(qrId && typeof window.qrSyncKitchenStatus === 'function'){
+      try{ window.qrSyncKitchenStatus(qrId, 'ready'); }catch(e){}
+    }
+  });
+  stopKotSpeech(true);
+  save();
+  renderKDS();
+  toast(`✅ Marked all ${active.length} KOT(s) as Done!`);
 }
+function clearDoneKOTs(){
+  if(CUR && typeof getRbac==='function' && !getRbac(CUR.role).void && !canAccess('kds')){
+    toast('⛔ Permission denied'); return;
+  }
+  const all = DB.kots || [];
+  if(!all.length){
+    toast('🧹 KDS is already clear');
+    return;
+  }
+  const count = all.length;
+  const now = Date.now();
+  all.forEach(k => {
+    if(k && k.id) addDeletedRecordTombstone(k.id);
+  });
+  if(!DB._meta) DB._meta = {settingsAt:0,menuAt:0,usersAt:0};
+  DB._meta.kotsClearedAt = Math.max(now, +(DB._meta.kotsClearedAt||0) + 1);
+  DB.kots = [];
+  stopKotSpeech(true);
+  save();
+  renderKDS();
+  toast(`🧹 Cleared all KOTs (${count})`);
+}
+window.markAllKotsDone = markAllKotsDone;
+window.clearDoneKOTs = clearDoneKOTs;
 
 /* ---------- PRINT STATION ---------- */
 let _recentShardedBills=[];
@@ -5419,18 +5636,25 @@ function mergeByIdKeepLocal(remoteArr, localArr){
 
 function mergeKots(remoteKots, localKots){
   const out=[], map={};
+  const clearedAt = +((DB && DB._meta && DB._meta.kotsClearedAt) || 0) || 0;
   const rank={new:1,pending:1,preparing:2,done:3};
   const pick=(a,b)=>{
     const ra=rank[a&&a.status]||1, rb=rank[b&&b.status]||1;
     if(ra!==rb) return ra>rb?a:b;
     return newerRecord(a,b);
   };
+  const isCleared = (k) => {
+    if(!k || !k.id || isDeletedRecord(k.id)) return true;
+    const t = +(k.updatedAt || k.ts || 0) || 0;
+    if(clearedAt > 0 && t > 0 && t <= clearedAt) return true;
+    return false;
+  };
   (remoteKots||[]).forEach(k=>{
-    if(!k||!k.id||isDeletedRecord(k.id))return;
+    if(isCleared(k)) return;
     map[k.id]=k; out.push(k);
   });
   (localKots||[]).forEach(k=>{
-    if(!k||!k.id||isDeletedRecord(k.id))return;
+    if(isCleared(k)) return;
     if(!map[k.id]){ map[k.id]=k; out.push(k); }
     else{
       const w=pick(map[k.id],k);
@@ -5569,6 +5793,10 @@ function applyRemote(j,opts){
   const MERGE_SMART={sessions:1,attendance:1,recipes:1,deductions:1};
   const rMeta=j._meta||{};
   const lMeta=DB._meta||(DB._meta={settingsAt:0,menuAt:0,usersAt:0});
+  if(rMeta.kotsClearedAt || lMeta.kotsClearedAt){
+    const rClear = Math.min(+(rMeta.kotsClearedAt||0), Date.now()+60000);
+    lMeta.kotsClearedAt = Math.max(+(lMeta.kotsClearedAt||0), rClear);
+  }
   SYNC_KEYS.forEach(k=>{
     if(j[k]===undefined)return;
     if(k==='users' && (!j[k]||j[k].length<3))return;
@@ -5605,7 +5833,10 @@ function applyRemote(j,opts){
     // writes must not merge its stale active carts/tables back into the cloud.
     // During normal operation we retain the offline-safe merge behaviour.
     if(initialAuthoritative){
-      if(k==='kots') DB.kots=(j.kots||[]).filter(x=>x&&!isDeletedRecord(x.id));
+      if(k==='kots'){
+        const cutClear = +(lMeta.kotsClearedAt||0);
+        DB.kots=(j.kots||[]).filter(x=>x&&!isDeletedRecord(x.id)&&(!cutClear||(+x.updatedAt||+x.ts||0)>cutClear));
+      }
       else if(MERGE_BY_ID[k]&&Array.isArray(j[k])) DB[k]=j[k].filter(x=>!x||!x.id||!isDeletedRecord(x.id));
       else DB[k]=j[k];
     }

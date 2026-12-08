@@ -54,12 +54,15 @@ public class MainActivity extends Activity {
     private BluetoothSocket socket;
     private OutputStream sockOut;
     private String currentAddr = null;
+    private android.speech.tts.TextToSpeech tts = null;
+    private boolean ttsReady = false;
 
     @SuppressLint({"SetJavaScriptEnabled", "AddJavascriptInterface"})
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         requestBtPermissionIfNeeded();
+        initNativeTts();
 
         currentAddr = prefs().getString(KEY_ADDR, null);
 
@@ -97,6 +100,21 @@ public class MainActivity extends Activity {
 
         requestNotifPermissionIfNeeded();
         startOrderWatcher(); // always-on QR order alerts (Zomato-style)
+    }
+
+    private void initNativeTts() {
+        try {
+            tts = new android.speech.tts.TextToSpeech(getApplicationContext(), status -> {
+                if (status == android.speech.tts.TextToSpeech.SUCCESS && tts != null) {
+                    int r = tts.setLanguage(new java.util.Locale("en", "IN"));
+                    if (r == android.speech.tts.TextToSpeech.LANG_MISSING_DATA || r == android.speech.tts.TextToSpeech.LANG_NOT_SUPPORTED) {
+                        tts.setLanguage(java.util.Locale.ENGLISH);
+                    }
+                    tts.setSpeechRate(0.92f);
+                    ttsReady = true;
+                }
+            });
+        } catch (Throwable ignored) {}
     }
 
     // ---------- background order alerts ----------
@@ -356,6 +374,33 @@ public class MainActivity extends Activity {
             } catch (Throwable t) { return false; }
         }
 
+        /** Native Android TTS for Kitchen KDS readout (works even where WebView lacks speechSynthesis). */
+        @JavascriptInterface public boolean speak(final String text) {
+            if (text == null || text.trim().isEmpty()) return false;
+            try {
+                if (tts != null && ttsReady) {
+                    if (Build.VERSION.SDK_INT >= 21) {
+                        tts.speak(text, android.speech.tts.TextToSpeech.QUEUE_FLUSH, null, "iw_kds_" + System.currentTimeMillis());
+                    } else {
+                        tts.speak(text, android.speech.tts.TextToSpeech.QUEUE_FLUSH, null);
+                    }
+                    return true;
+                }
+            } catch (Throwable ignored) {}
+            return false;
+        }
+
+        /** Stop native Android TTS readout. */
+        @JavascriptInterface public boolean stopSpeak() {
+            try {
+                if (tts != null) {
+                    tts.stop();
+                    return true;
+                }
+            } catch (Throwable ignored) {}
+            return false;
+        }
+
         /** Diagnostics line for the POS help screen. */
         @JavascriptInterface public String alertStatus() {
             String notif;
@@ -423,6 +468,7 @@ public class MainActivity extends Activity {
     }
 
     @Override protected void onDestroy() {
+        try { if (tts != null) { tts.stop(); tts.shutdown(); tts = null; } } catch (Throwable ignored) {}
         closeSocket();
         super.onDestroy();
     }
